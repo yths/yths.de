@@ -32,7 +32,7 @@ import math
 import re
 import sys
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import markdown
@@ -578,7 +578,7 @@ def _hex_to_oklab(h: str) -> tuple[float, float, float]:
         c = v / 255
         return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
     r, g, b = lin(int(h[1:3], 16)), lin(int(h[3:5], 16)), lin(int(h[5:7], 16))
-    l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)  # noqa: E741 (L of LMS)
+    l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
     m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
     s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
     return (
@@ -868,7 +868,7 @@ def render_stream_timeline(docs: list[Doc], today: datetime) -> str:
     density_parts = ['<div class="col-head" style="left:0;">posts/wk</div>']
     for week_idx, count in sorted(week_buckets.items()):
         top_px = week_idx * 7 * PX_PER_DAY
-        width_pct = int(round(count / max_in_week * 100))
+        width_pct = round(count / max_in_week * 100)
         density_parts.append(
             f'<div class="bar" style="top:{top_px}px; width:{width_pct}%;"></div>'
         )
@@ -1348,7 +1348,7 @@ def render_topic_bars(topic_slug: str, entries: list[Doc], today: datetime) -> s
 
     bar_html = []
     for c in counts:
-        h = int(round(c / cmax * 100)) if cmax else 0
+        h = round(c / cmax * 100) if cmax else 0
         bar_html.append(f'        <div class="bar" style="height:{h}%"></div>')
     scale_html = []
     for y, m in months:
@@ -1518,11 +1518,14 @@ def render_updates_log(project: Doc, docs: list[Doc], root: str) -> str:
     pages show the state as known at that time).
     """
     rows = _project_timeline_rows(project, docs)
-    if len(rows) <= 1 and project.is_canonical:
-        # A flat project with no linked posts has only itself in `rows`.
-        # That's not interesting to show; readers see the canonical page.
-        if not rows or all(d.src == project.src for d in rows):
-            return '<p style="color:var(--grey-mid);">No updates yet.</p>'
+    # A flat project with no linked posts has only itself in `rows`.
+    # That's not interesting to show; readers see the canonical page.
+    if (
+        len(rows) <= 1
+        and project.is_canonical
+        and (not rows or all(d.src == project.src for d in rows))
+    ):
+        return '<p style="color:var(--grey-mid);">No updates yet.</p>'
 
     statuses = _rolling_status(rows, project)
 
@@ -1780,7 +1783,7 @@ def reference_date(docs: list[Doc]) -> datetime:
     newest entry at the top of the stream however long ago it was
     written, and makes the output a pure function of the sources."""
     entries = stream_entries(docs)
-    d = entries[0].date if entries else datetime.now(timezone.utc)
+    d = entries[0].date if entries else datetime.now(UTC)
     return datetime(d.year, d.month, d.day)
 
 
@@ -1941,7 +1944,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT, now: datetime | None 
     # Mirror assets/ → docs/
     write_assets(assets, docs_dir)
 
-    date_utc = (now or datetime.now(timezone.utc)).strftime("%Y-%m-%d %H:%M")
+    date_utc = (now or datetime.now(UTC)).strftime("%Y-%m-%d %H:%M")
 
     def total_for(guess: int) -> int:
         # In debug mode the footer carries the prior (pre-debug) state so

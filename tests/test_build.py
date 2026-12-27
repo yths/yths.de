@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import shutil
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -11,8 +11,7 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-import build  # noqa: E402
-
+import build
 
 # ──────────────────────── helpers ────────────────────────
 
@@ -53,8 +52,8 @@ def snapshot(docs_dir: Path) -> dict[Path, bytes]:
     return {f: f.read_bytes() for f in docs_dir.rglob("*") if f.is_file()}
 
 
-T1 = datetime(2021, 1, 1, 12, 0, tzinfo=timezone.utc)
-T2 = datetime(2022, 2, 2, 12, 0, tzinfo=timezone.utc)
+T1 = datetime(2021, 1, 1, 12, 0, tzinfo=UTC)
+T2 = datetime(2022, 2, 2, 12, 0, tzinfo=UTC)
 
 
 # ──────────────────────── filename / layout parsing ────────────────────────
