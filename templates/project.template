@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <link rel="icon" href="{{root}}favicon.ico">
+  <link rel="canonical" href="{{canonical}}">
+  <meta name="description" content="{{description}}">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:type" content="{{og_type}}">
+  <meta property="og:url" content="{{canonical}}">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="{{root}}style.css">
+</head>
+<body class="t-project">
+  <a class="skip" href="#main">skip to content</a>
+  {{nav}}
+  <main id="main" tabindex="-1">
+    <h1>YTHS</h1>
+    <div class="content">
+    <h2 id="project">Project</h2>
+    <div>
+      <div class="crumbs"><a href="{{root}}index.htm">back to stream</a></div>
+      {{snapshot_banner}}
+      {{ctx_strip}}
+
+      <div class="status">
+        {{status_badge}}
+        {{status_meta}}
+      </div>
+
+      <header class="article-head">
+        <h3 class="title">{{title_html}}</h3>
+        <div class="topics">{{topics}}</div>
+      </header>
+
+      <div class="prose">
+{{body}}
+      </div>
+
+      <nav class="pn" aria-label="Adjacent entries">
+        {{prev_block}}
+        {{next_block}}
+      </nav>
+    </div>
+
+    <h2 id="updates">Updates</h2>
+    <div>
+      {{updates_log}}
+    </div>
+
+    <h2 id="related">Related</h2>
+    <div>
+      {{related_entries}}
+    </div>
+    </div>
+  </main>
+  <footer>{{footer_modified}}</footer>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <link rel="icon" href="{{root}}favicon.ico">
+  <link rel="canonical" href="{{canonical}}">
+  <meta name="description" content="{{description}}">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:type" content="{{og_type}}">
+  <meta property="og:url" content="{{canonical}}">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="{{root}}style.css">
+</head>
+<body class="t-post">
+  <a class="skip" href="#main">skip to content</a>
+  {{nav}}
+  <main id="main" tabindex="-1">
+    <h1>YTHS</h1>
+    <div class="content">
+    <h2 id="post">Post</h2>
+    <div>
+      <div class="crumbs"><a href="{{root}}index.htm">back to stream</a></div>
+      {{ctx_strip}}
+
+      <header class="article-head">
+        <div class="kind-row">
+          <span class="kind" data-kind="{{kind}}"><i></i>{{kind}}</span>
+          <span>·</span>
+          <time datetime="{{date_iso}}">{{date_human}}</time>{{read_minutes}}
+        </div>
+        <h3 class="title">{{title_html}}</h3>
+        <div class="topics">{{topics}}</div>
+      </header>
+
+      <div class="prose">
+{{body}}
+      </div>
+
+      <nav class="pn" aria-label="Adjacent entries">
+        {{prev_block}}
+        {{next_block}}
+      </nav>
+    </div>
+    </div>
+  </main>
+  <footer>{{footer_modified}}</footer>
+</body>
+</html>

@@ -1,0 +1,101 @@
+/* — Shared site chrome —
+   Header, nav, hero link. All colors via CSS variables defined in
+   default.css; the theme switch happens automatically when the OS
+   preference changes (prefers-color-scheme). No JS. */
+
+body > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+nav.site {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.9em;
+  flex-wrap: wrap;
+}
+/* Nav items are rounded-rectangle chips (no underline). Active page is an
+   inverted filled block — the qtile TaskList-active analogue. */
+nav.site a {
+  color: var(--grey-strong);
+  background: transparent;
+  padding: 0.08em 0.45em;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+nav.site a:hover {
+  color: var(--fg);
+  border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg));
+  background: color-mix(in oklab, var(--highlight) 12%, var(--bg));
+}
+nav.site a.current {
+  color: var(--bg);
+  background: var(--highlight);
+  border-color: var(--highlight);
+}
+nav.site a.urgent {
+  color: var(--urgent);
+}
+nav.site a.urgent:hover {
+  color: var(--bg);
+  background: var(--urgent);
+  border-color: var(--urgent);
+  filter: none;
+}
+nav.site .sep {
+  color: var(--grey-soft);
+  user-select: none;
+}
+
+/* Sister-site link: outgoing portfolio link, styled the same as the urgent
+   nav item ("connect") — urgent-coloured chip text that fills into a solid
+   block on hover. The ↗ marks it as leaving the site. */
+a.hero-link {
+  color: var(--urgent);
+  padding: 0.08em 0.45em;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 0.9em;
+  text-decoration: none;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+a.hero-link:hover {
+  color: var(--bg);
+  background: var(--urgent);
+  border-color: var(--urgent);
+}
+a.hero-link::after {
+  content: " ↗";
+  font-size: 0.95em;
+}
+
+/* Skip-link for keyboard users (a11y) — visible only when focused. */
+a.skip {
+  position: absolute;
+  left: 0.5rem; top: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  background: var(--bg);
+  border: 1px solid var(--highlight);
+  color: var(--fg);
+  font-size: 0.85em;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  transform: translateY(-200%);
+  transition: transform 120ms ease;
+  z-index: 100;
+}
+a.skip:focus { transform: translateY(0); outline: none; }
+
+/* Section-head accents (eyebrow text) used on About / Post */
+.eyebrow {
+  font-size: 0.7em;
+  letter-spacing: 0.18em;
+  color: var(--grey-soft);
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
