@@ -1924,7 +1924,8 @@ def main(argv: list[str] | None = None, root: Path = ROOT, now: datetime | None 
             final_bytes = page_bytes.replace(PLACEHOLDER_BYTES, prev_footer)
             for out_path in [d.out_path, *d.extra_out_paths]:
                 wanted[out_path] = final_bytes
-        if is_up_to_date(docs_dir, wanted):
+        declared_ok = sum(len(data) for data in wanted.values()) == prev_total
+        if declared_ok and is_up_to_date(docs_dir, wanted):
             print(f"up to date; {len(rendered)} page(s); total {prev_total} bytes")
             return 0
 

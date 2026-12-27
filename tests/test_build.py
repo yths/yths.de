@@ -246,3 +246,15 @@ def test_stream_is_anchored_to_newest_entry(site):
     landing = (site / "docs" / "index.htm").read_text(encoding="utf-8")
     first_article = landing[landing.index("<article"):]
     assert first_article.startswith(f'<article data-kind="update" style="top:{build.ENTRY_PAD_TOP}px;">')
+
+
+def test_footer_size_is_corrected_when_docs_changed_underneath(site):
+    """docs/ matching the sources is not enough to skip the build: the
+    byte count declared in the footer must be right too."""
+    build.main([], root=site, now=T1)
+    for cname in (site / "assets" / "CNAME", site / "docs" / "CNAME"):
+        cname.write_text("x.example\n", encoding="utf-8")
+    build.main([], root=site, now=T2)
+    files = snapshot(site / "docs")
+    total = sum(len(b) for b in files.values())
+    assert f"{total} bytes" in files[site / "docs" / "index.htm"].decode()
