@@ -10,7 +10,7 @@ summary: "A demonstration project showing status badge, started-date, method H3 
 
 status: ongoing                   # "ongoing" | "archived". Anything-not-"archived"
                                   # gets `class="badge"`; "archived" adds `archived`
-                                  # for the muted styling (build.py:1054).
+                                  # for the muted styling.
 
 tags: [cartography, uncertainty, tools]
                                   # Projects use the SAME tag namespace as posts.
@@ -20,8 +20,7 @@ tags: [cartography, uncertainty, tools]
 
 read_minutes: 0                   # Optional. Projects usually omit this — the project
                                   # status line ("project page · ongoing") replaces it
-                                  # in the stream when read_minutes is unset
-                                  # (build.py:571-573).
+                                  # in the stream when read_minutes is unset.
 
 # canonical: …                    # auto-derived; usually omit
 
@@ -34,7 +33,7 @@ draft: true
    · slug ← filename's slug-tail (flat) or parent dir name (versioned).
    · date ← from the filename. The project's date is shown as
             "started DD Mon YYYY" in the status meta row
-            (build.py:1057-1060) and drives stream ordering.
+            and drives stream ordering.
 
   Filename forms:
     content/projects/<YYYY-MM-DD[-HHMM]>-<slug>.md   ← flat, single-version

@@ -21,10 +21,9 @@ draft: true
    · slug ← filename stem.
 
   ⚠ THE FILENAME (= slug) MUST MATCH the tag string used in posts/projects.
-  build.py:1042 looks up the topic page by the tag value. The slug also
-  determines the topic COLOR via TOPIC_COLORS (build.py:57-63). Slugs
-  not in TOPIC_COLORS get var(--grey-strong) and the .t-misc class.
-  Built-in colored slugs: perception, tools, method, uncertainty, cartography.
+  build.py looks up the topic page by the tag value. The slug also
+  determines the topic COLOR: slugs listed in build.py's TOPIC_ORDER keep
+  a fixed colour slot; any other slug is hashed into one of the same slots.
 -->
 
 

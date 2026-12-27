@@ -257,3 +257,91 @@ def test_footer_size_is_corrected_when_docs_changed_underneath(site):
     files = snapshot(site / "docs")
     total = sum(len(b) for b in files.values())
     assert f"{total} bytes" in files[site / "docs" / "index.htm"].decode()
+
+
+def test_change_forms_have_equal_length():
+    """solve_footer relies on the footer's length not depending on the
+    kind of the newest change."""
+    lengths = {len(build.format_change(build.classify(d)).encode()) for d in (-7, 0, 7)}
+    assert len(lengths) == 1
+
+
+def test_footer_state_round_trips(tmp_path):
+    state = build.NO_FOOTER_STATE.after("2021-01-01 12:00", 5000, "0" * 16).after(
+        "2021-01-02 08:30", 4200, "0123456789abcdef"
+    )
+    assert state.changes == (("content_added", 5000), ("content_removed", -800))
+    landing = tmp_path / "index.htm"
+    landing.write_bytes(b"<footer>" + build.render_footer(state) + b"</footer>")
+    assert build.read_footer_state(landing) == state
+    assert build.read_footer_state(tmp_path / "missing.htm") is None
+
+
+@pytest.mark.parametrize("fixed, copies", [(0, 1), (9_700, 3), (99_990, 17), (999_000, 40)])
+def test_solve_footer_counts_itself(fixed, copies):
+    state = build.solve_footer(build.NO_FOOTER_STATE, "2021-01-01 12:00", "f" * 16, fixed, copies)
+    assert state.total == fixed + copies * len(build.render_footer(state))
+
+
+def test_literal_placeholders_in_content_survive(site):
+    write(
+        site / "content" / "posts" / "2020-05-01-templating.md",
+        md("Templating") + "\nWrite `{{title}}`, `{{footer}}` or `{{anything}}` in a template.\n",
+    )
+    build.main([], root=site, now=T1)
+    page = (site / "docs" / "posts" / "templating" / "index.htm").read_text(encoding="utf-8")
+    assert "<code>{{title}}</code>, <code>{{footer}}</code> or <code>{{anything}}</code>" in page
+    assert page.count("This website was modified on") == 1
+
+
+def test_unknown_placeholder_in_template_aborts(site):
+    with (site / "templates" / "post.template").open("a", encoding="utf-8") as f:
+        f.write("{{no_such_value}}")
+    with pytest.raises(SystemExit):
+        build.main([], root=site, now=T1)
+
+
+def test_stray_file_is_reported_but_left_alone(site, capsys):
+    stray = write(site / "docs" / "notes.txt", "mine")
+    build.main([], root=site, now=T1)
+    assert stray.read_text(encoding="utf-8") == "mine"
+    assert "docs/notes.txt is not part of the build" in capsys.readouterr().err
+    files = snapshot(site / "docs")
+    total = sum(len(b) for f, b in files.items() if f != stray)
+    assert f"{total} bytes" in files[site / "docs" / "index.htm"].decode()
+    # ...and it does not force a rebuild either.
+    build.main([], root=site, now=T2)
+    assert snapshot(site / "docs") == files
+
+
+def test_debug_build_goes_to_its_own_directory(site):
+    build.main([], root=site, now=T1)
+    before = snapshot(site / "docs")
+    build.main(["--debug"], root=site, now=T2)
+    assert snapshot(site / "docs") == before
+    debug_page = (site / "docs-debug" / "index.htm").read_text(encoding="utf-8")
+    assert 'id="debug-bounds"' in debug_page
+    assert 'id="debug-bounds"' not in before[site / "docs" / "index.htm"].decode()
+
+
+def test_previous_landing_page_is_enough_to_carry_the_footer_over(site):
+    """What CI does: it has no docs/ from the last build, only the live
+    landing page. Unchanged sources must reproduce the site exactly."""
+    build.main([], root=site, now=T1)
+    before = snapshot(site / "docs")
+    landing = before[site / "docs" / "index.htm"]
+    shutil.rmtree(site / "docs")
+    write(site / "docs" / "index.htm", landing.decode())
+    build.main([], root=site, now=T2)
+    assert snapshot(site / "docs") == before
+
+
+def test_footer_from_before_digests_counts_as_changed(site):
+    build.main([], root=site, now=T1)
+    landing = site / "docs" / "index.htm"
+    text = landing.read_text(encoding="utf-8")
+    old = build.CONTENT_DIGEST_RE.sub("<p>", text)
+    assert old != text
+    landing.write_text(old, encoding="utf-8")
+    build.main([], root=site, now=T2)
+    assert "2022-02-02 12:00" in landing.read_text(encoding="utf-8")

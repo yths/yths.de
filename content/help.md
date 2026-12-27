@@ -57,10 +57,10 @@ That is the entire required surface. Everything else is optional.
 
 | key | applies to | notes |
 | --- | --- | --- |
-| `kind` | post / project | post default → `note` (title + summary). Override to `thought` (italic summary, no title in stream) or `reading` (compact citation line that contributes to the landing's reading sparkline). Project default → `project`; non-oldest snapshots default to `update`. |
+| `kind` | post / project | post default → `note` (title + summary). Override to `thought` (italic summary, no title in stream) or `reading` (compact "Read: …" citation line). Project default → `project`; non-oldest snapshots default to `update`. |
 | `tags` | post / project | list of strings. See "Tags & colors" below. |
 | `status` | project | `ongoing` (default) or `archived`. Anything not `archived` gets the standard badge; `archived` gets muted styling. |
-| `read_minutes` | post (optional) | integer. Shown in stream + post header. For `kind: reading` it is bucketed per week and drives the landing's reading sparkline. |
+| `read_minutes` | post (optional) | integer. Shown in stream + post header. |
 | `nav_label: about` | page | gate that adds the page to the main nav. Only the literal value `about` triggers inclusion; any other value is ignored. |
 | `h2_label` | page | label for the default section heading above pre-`##` content. Default: `"Page"`. |
 | `h2_slug` | page | anchor id for that default heading. Default: the page slug. |
@@ -88,9 +88,9 @@ Older docs may still reference a `description:` key — the build does not read 
 Tags are free-form strings on a post or project. The build does two things with them:
 
 1. **Linkifies** any tag whose value matches a topic page's slug (`content/topics/<slug>.md`). Clicking the chip jumps to that topic's page.
-2. **Colors every chip**. Five editorial topics are hand-picked from the site's accent palette (`perception`, `tools`, `method`, `uncertainty`, `cartography`). Every other tag gets a deterministic colour generated from `oklch()` with the hue derived from a hash of the tag string. Same tag → same colour, across pages and across builds. Theme switching adjusts lightness and chroma via the `--auto-l` / `--auto-c` tokens; the hue is preserved.
+2. **Colors every chip**. There are nine colour slots — three shades each of cyan, violet and magenta — ordered so the first ones are the most distinct. Topics listed in `TOPIC_ORDER` in `build.py` (`perception`, `tools`, `method`, `uncertainty`, `cartography`) take the slots in that order and keep them for good. Every other tag is hashed into one of the same slots: same tag → same colour, across pages and across builds. Each slot has a light-theme and a dark-theme shade, emitted as `light-dark()`.
 
-To make a tag clickable, create a topic page at `content/topics/<tag>.md` whose stem equals the tag string. To make a tag display in a specific curated colour, add a `TOPIC_COLORS` entry in `build.py` and update the `--c` palette comment in `assets/default.css`. Auto-colored tags are stable per build and don't require any configuration.
+To make a tag clickable, create a topic page at `content/topics/<tag>.md` whose stem equals the tag string. To give a tag a fixed, collision-free colour, append it to `TOPIC_ORDER` in `build.py` — append only, so existing topics keep their colours.
 
 ## Markdown
 
@@ -119,7 +119,7 @@ Six kitchen-sink files in `examples/` exercise every feature per type:
 | `page.md` | section-splitting on `##`, the override pattern for `nav_label`/`h2_label`/`og_type` | `content/<slug>.md` |
 | `post-note.md` | the default long-form post — lede, figures, footnotes, tables, defs, abbreviations | `content/posts/<YYYY-MM-DD>-<slug>.md` |
 | `post-thought.md` | a `kind: thought` summary-only entry | `content/posts/<YYYY-MM-DD>-<slug>.md` |
-| `post-reading.md` | a `kind: reading` citation that feeds the reading sparkline | `content/posts/<YYYY-MM-DD>-<slug>.md` |
+| `post-reading.md` | a `kind: reading` citation entry | `content/posts/<YYYY-MM-DD>-<slug>.md` |
 | `project.md` | a project with status, tags, method/results/open-questions H3 sections, versioning notes | `content/projects/<YYYY-MM-DD>-<slug>.md` |
 | `topic.md` | a topic page (slug must match the tag) | `content/topics/<slug>.md` |
 
@@ -129,7 +129,9 @@ Each file carries `draft: true` so it would be excluded from the build even if a
 
 After `python build.py`, check:
 
-1. The build output ends with `built N page(s) / N+1 file(s); total <bytes>; delta <±>`. A non-zero `delta` means published bytes changed since the last build — expected when you added or edited content; investigate if you didn't.
+1. The build output ends with `built N page(s) / M file(s); total <bytes>; delta <±>`, or `up to date; …` if nothing changed — in that case nothing was written and the footer keeps its date.
 2. `docs/<your-new-url>/index.htm` exists at the URL you expected.
 3. The footer byte-counter strip on the landing page reflects the build's `delta`.
-4. Open the page in both light and dark themes (your OS preference, or the `html.theme-dark` / `html.theme-light` class on `<html>`) — colours, especially auto-generated tag colours, are tuned per theme.
+4. Open the page in both light and dark themes (your OS preference, or the `html.theme-dark` / `html.theme-light` class on `<html>`) — colours, especially tag colours, are tuned per theme.
+
+`python build.py --debug` writes a copy with an outline around every element to `docs-debug/` (git-ignored) and leaves `docs/` alone. A file in `docs/` that the build did not write is reported as a warning; static files belong in `assets/`.

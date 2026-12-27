@@ -5,13 +5,12 @@ summary: "Every feature available to a `kind: note` post — lede, figures, foot
 
 # ─── OPTIONAL ────────────────────────────────────────────────────────
 # kind: note                     # note | thought | reading. Posts default to
-                                 # "note" rendering (build.py:1014):
+                                 # "note" rendering:
                                  #   note    = title + summary + read_minutes in stream
                                  #   thought = inline italic summary, no title (post-thought.md)
-                                 #   reading = "Read: …" citation line, contributes to sparkline
+                                 #   reading = "Read: …" citation line (post-reading.md)
                                  # Only set this to override the default.
-read_minutes: 8                  # int. Appears in stream + post header. For kind=reading
-                                 # it also feeds the right-column reading sparkline.
+read_minutes: 8                  # int. Appears in stream + post header.
 tags: [perception, tools, method, misc-uncategorized]
                                  # Free-form list. Tags that have a topics/*.md page
                                  # render as <a> with topic color; tags without a

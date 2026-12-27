@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Build the yths.de static site from content/*.md + templates/*.template.
 
-Markdown sources in content/ carry YAML frontmatter that sets type, slug,
-date, tags, etc. Each doc is routed to one of six page templates
-(landing / page / post / archive / topic / project) and rendered with
-its placeholders filled in. Computed regions (the stream timeline,
-archive year-groups, topic bars, post context strip, prev/next, etc.)
-are produced by pure-Python renderers operating on the loaded docs.
+Markdown sources in content/ carry YAML frontmatter; type, slug and date
+come from the file's location. Each doc fills the template of its type
+(landing / page / post / archive / topic / project), which is placed in
+the shared page skeleton, base.template. Computed regions (the stream
+timeline, archive year-groups, topic bars, post context strip,
+prev/next, etc.) are produced by pure-Python renderers operating on the
+loaded docs.
 
 Static assets (favicon, CNAME) live in assets/ and are copied verbatim
 into docs/; the CSS sources are merged and minified into style.css.
@@ -16,11 +17,12 @@ clock, so the output depends only on the sources.
 
 The footer on every page carries: the UTC timestamp of the last build
 that changed the output, up to the last 5 size-change entries (one new
-entry pushed per changing build, oldest evicted), and the total on-disk
-size of files in docs/. A build that would reproduce docs/ unchanged
-writes nothing. The total is
-solved by fixed-point iteration so the displayed "N bytes" matches the
-real total even though the footer itself counts toward that total.
+entry pushed per changing build, oldest evicted), and the total size of
+the generated site, footers included. That footer is the build's only
+state: it is read back from docs/index.htm (which CI fetches from the
+live site) and carried over when the site is otherwise unchanged.
+
+docs/ is build output and not committed; CI builds and deploys it.
 
 Run from anywhere; paths resolve relative to this file.
 """
@@ -42,17 +44,20 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent
 
-PLACEHOLDER = "{{footer_modified}}"
-PLACEHOLDER_BYTES = PLACEHOLDER.encode("utf-8")
+# Templates use {{name}} placeholders. The footer slot of the base template is
+# filled last, once the size of the whole site is known.
+VAR_RE = re.compile(r"\{\{(\w+)\}\}")
+FOOTER_SLOT = "{{footer}}"
 
+# The footer of the previous build is the build's only persistent state; these
+# read it back out of docs/index.htm (in CI: out of the live site's landing page).
+FOOTER_DATE_RE = re.compile(r'<time class="content_modification_date" datetime="([^"]+)"')
+CONTENT_DIGEST_RE = re.compile(r'<p data-digest="([0-9a-f]{16})">')
 CONTENT_SIZE_RE = re.compile(r'<data class="content_size" value="(\d{8})"')
 CHANGE_RE = re.compile(
     r'<data class="(content_added|content_changed|content_removed)(?: content)? *"'
     r' value="([+\-=]\d{6})"'
 )
-ANY_VAR_RE = re.compile(r"\{\{[^}]+\}\}")
-# The generated footer paragraph, as written into every page by the last build.
-FOOTER_RE = re.compile(r"<footer>(<p>This website was modified on .*?</p>)</footer>")
 
 VALID_KINDS = {"note", "thought", "reading", "project", "update"}
 
@@ -120,12 +125,11 @@ SITE_BASE_URL = "https://yths.de"
 # perturb layout. Six descendant-depth selectors rotate through the
 # rainbow so nesting depth is readable by colour alone.
 #
-# NOTE: debug builds change page sizes, which feeds into the footer's
-# byte counter and the change-history strip. Don't commit debug
-# output — rebuild without --debug before pushing.
+# Debug builds are written to docs-debug/ (git-ignored), never to docs/,
+# so they cannot leak into the published site or its size history.
 
 DEBUG_STYLES = """  <style id="debug-bounds">
-    /* Bounding boxes — added by build.py --debug. Do not commit. */
+    /* Bounding boxes — added by build.py --debug. */
     *           { outline: 1px solid hsla(  0, 90%, 55%, 0.45); }
     * *         { outline: 1px solid hsla( 50, 95%, 55%, 0.45); }
     * * *       { outline: 1px solid hsla(120, 70%, 50%, 0.45); }
@@ -157,8 +161,7 @@ Change = tuple[str, int]  # (klass, signed value clamped to ±999_999)
 # ──────────────────────── HTML / CSS minification ────────────────────────
 #
 # Both minifiers are intentionally regex-based and run inside `build.py`
-# rather than pulling in a dependency. They're deterministic so the
-# footer's fixed-point byte-counter iteration still converges.
+# rather than pulling in a dependency.
 
 _MINIFY_PRESERVE_RE = re.compile(
     r'(<pre[^>]*>.*?</pre>'
@@ -251,8 +254,9 @@ class Doc:
     project_status_change: str | None = None     # frontmatter `project_status:` on a post
 
     @property
-    def title_html(self) -> str:
-        return html.escape(self.title)
+    def kind_name(self) -> str:
+        """The kind used for display and styling; posts default to "note"."""
+        return self.kind or "note"
 
     @property
     def date_human(self) -> str:
@@ -398,7 +402,7 @@ def load_docs(content_dir: Path, docs_dir: Path) -> list[Doc]:
             else ("project" if t == "project" else None)
         )
 
-        # Post→project linkage fields (Phase 3 uses these)
+        # Post→project linkage fields
         if t == "post":
             if meta.get("project"):
                 d.project_link = str(meta["project"])
@@ -730,6 +734,60 @@ def render_topics_inline(tags: list[str], topics_with_pages: set[str], root: str
     return "".join(parts)
 
 
+def prev_month(d: datetime) -> datetime:
+    """First day of the month before `d`'s month."""
+    return datetime(d.year - 1, 12, 1) if d.month == 1 else datetime(d.year, d.month - 1, 1)
+
+
+def next_month(d: datetime) -> datetime:
+    """First day of the month after `d`'s month."""
+    return datetime(d.year + 1, 1, 1) if d.month == 12 else datetime(d.year, d.month + 1, 1)
+
+
+# ──────────────────────── entry lists ────────────────────────
+#
+# Archive, topic pages and project pages all list entries as the same
+# row: date, kind dot, title, and one trailing cell that differs per list.
+
+
+def entry_title(d: Doc) -> str:
+    """An entry's display title. Thoughts have no title of their own, so
+    their summary stands in, in italics."""
+    if d.kind_name == "thought":
+        return f"<em>{render_inline(d.summary or d.title)}</em>"
+    return html.escape(d.title)
+
+
+def render_entry_row(
+    d: Doc, root: str, trailer: str, *, date_fmt: str = "%d %b %Y", link: bool = True
+) -> str:
+    when = d.date.strftime(date_fmt) if d.date else ""
+    if link:
+        href = linkify(root, d.url_path.lstrip("/"))
+        title = f'<a class="title" href="{href}">{entry_title(d)}</a>'
+    else:  # the page the reader is already on
+        title = f"<strong>{entry_title(d)}</strong>"
+    return (
+        f'<li data-kind="{d.kind_name}">\n'
+        f'  <span class="when">{when}</span>\n'
+        f'  <span class="dot"></span>\n'
+        f'  {title}\n'
+        f'  {trailer}\n'
+        f'</li>'
+    )
+
+
+def render_entry_list(rows: list[str], css_class: str) -> str:
+    return f'<ol class="{css_class}">\n' + "\n".join(rows) + "\n</ol>"
+
+
+def kind_label(d: Doc) -> str:
+    return f'<span class="kind-lbl">{d.kind_name}</span>'
+
+
+EMPTY_NOTE = '<p style="color:var(--grey-mid);">{}</p>'
+
+
 # ──────────────────────── nav ────────────────────────
 
 
@@ -833,10 +891,7 @@ def render_stream_timeline(docs: list[Doc], today: datetime) -> str:
     oldest_month_start = datetime(oldest.year, oldest.month, 1)
     while cursor > oldest_month_start:
         top_px = (today - cursor).days * PX_PER_DAY
-        if cursor.month == 1:
-            cursor = datetime(cursor.year - 1, 12, 1)
-        else:
-            cursor = datetime(cursor.year, cursor.month - 1, 1)
+        cursor = prev_month(cursor)
         draw_y = max(top_px, last_label_bottom)
         axis_parts.append(
             f'<div class="month" style="top:{draw_y}px;">{cursor.strftime("%b").upper()}</div>'
@@ -1190,7 +1245,7 @@ def render_topic_stream(entries: list[Doc], positions: list[int], stage_height: 
 def render_archive_year_groups(docs: list[Doc], topics_with_pages: set[str], root: str) -> str:
     entries = stream_entries(docs)
     if not entries:
-        return '<p style="color:var(--grey-mid);">No entries yet.</p>'
+        return EMPTY_NOTE.format("No entries yet.")
 
     # Group by year, then by month
     by_year: dict[int, dict[int, list[Doc]]] = {}
@@ -1198,42 +1253,29 @@ def render_archive_year_groups(docs: list[Doc], topics_with_pages: set[str], roo
         by_year.setdefault(d.date.year, {}).setdefault(d.date.month, []).append(d)
 
     parts: list[str] = []
-    for year in sorted(by_year.keys(), reverse=True):
+    for year in sorted(by_year, reverse=True):
         parts.append(f'<div class="year-sep">{year}</div>')
-        for month in sorted(by_year[year].keys(), reverse=True):
+        for month in sorted(by_year[year], reverse=True):
             month_entries = by_year[year][month]
             month_name = datetime(year, month, 1).strftime("%B")
             count = len(month_entries)
             count_label = f"{count} entries" if count != 1 else "1 entry"
-            parts.append('<div class="month-group">')
+            rows = [
+                render_entry_row(
+                    d,
+                    root,
+                    f'<span class="topics">{render_topics_inline(d.tags, topics_with_pages, root)}</span>',
+                    date_fmt="%d %b",
+                )
+                for d in month_entries
+            ]
             parts.append(
+                '<div class="month-group">\n'
                 f'  <div class="month-head"><span class="name">{month_name}</span>'
-                f'<span class="count">{count_label}</span></div>'
+                f'<span class="count">{count_label}</span></div>\n'
+                f'{render_entry_list(rows, "entries")}\n'
+                '</div>'
             )
-            parts.append('  <ol class="entries">')
-            for d in month_entries:
-                kind = d.kind or "note"
-                when = d.date.strftime("%d %b")
-                topics_html = render_topics_inline(d.tags, topics_with_pages, root)
-                entry_href = linkify(root, d.url_path.lstrip("/"))
-                title_html = (
-                    f'<a class="title" href="{entry_href}">{html.escape(d.title)}</a>'
-                )
-                if kind == "thought":
-                    title_html = (
-                        f'<a class="title" href="{entry_href}">'
-                        f'<em>{render_inline(d.summary or d.title)}</em></a>'
-                    )
-                parts.append(
-                    f'    <li data-kind="{kind}">\n'
-                    f'      <span class="when">{when}</span>\n'
-                    f'      <span class="dot"></span>\n'
-                    f'      {title_html}\n'
-                    f'      <span class="topics">{topics_html}</span>\n'
-                    f'    </li>'
-                )
-            parts.append('  </ol>')
-            parts.append('</div>')
 
     return "\n".join(parts)
 
@@ -1261,10 +1303,7 @@ def render_ctx_strip(post: Doc, docs: list[Doc]) -> str:
         p = pct(cursor)
         if 0 <= p <= 100:
             mo_marks.append((p, cursor.strftime("%b").upper()))
-        if cursor.month == 12:
-            cursor = datetime(cursor.year + 1, 1, 1)
-        else:
-            cursor = datetime(cursor.year, cursor.month + 1, 1)
+        cursor = next_month(cursor)
 
     parts: list[str] = []
     parts.append(
@@ -1308,11 +1347,9 @@ def render_prev_next(post: Doc, docs: list[Doc], root: str) -> tuple[str, str]:
         if not d:
             return f'<span class="{role}"></span>'
         when = d.date.strftime("%d %b %Y")
-        kind = d.kind or "note"
+        kind = d.kind_name
         arrow = "← previous" if role == "prev" else "next →"
-        title = html.escape(d.title)
-        if kind == "thought":
-            title = f"<em>{render_inline(d.summary or d.title)}</em>"
+        title = entry_title(d)
         href = linkify(root, d.url_path.lstrip("/"))
         return (
             f'<a class="{role}" href="{href}">\n'
@@ -1334,10 +1371,7 @@ def render_topic_bars(topic_slug: str, entries: list[Doc], today: datetime) -> s
     cursor = today
     for _ in range(12):
         months.append((cursor.year, cursor.month))
-        if cursor.month == 1:
-            cursor = datetime(cursor.year - 1, 12, 1)
-        else:
-            cursor = datetime(cursor.year, cursor.month - 1, 1)
+        cursor = prev_month(cursor)
     months.reverse()  # oldest first
 
     counts = []
@@ -1390,25 +1424,10 @@ def render_cooc(topic_slug: str, entries: list[Doc], topics_with_pages: set[str]
 def render_topic_entries(topic_slug: str, entries: list[Doc], root: str) -> str:
     matches = [d for d in entries if topic_slug in d.tags]
     if not matches:
-        return '<p style="color:var(--grey-mid);">No entries yet.</p>'
-    parts = ['<ol class="entries">']
-    for d in matches:
-        kind = d.kind or "note"
-        when = d.date.strftime("%d %b %Y") if d.date else ""
-        title = html.escape(d.title)
-        if kind == "thought":
-            title = f"<em>{render_inline(d.summary or d.title)}</em>"
-        href = linkify(root, d.url_path.lstrip("/"))
-        parts.append(
-            f'  <li data-kind="{kind}">\n'
-            f'    <span class="when">{when}</span>\n'
-            f'    <span class="dot"></span>\n'
-            f'    <a class="title" href="{href}">{title}</a>\n'
-            f'    <span class="kind-lbl">{kind}</span>\n'
-            f'  </li>'
-        )
-    parts.append('</ol>')
-    return "\n      ".join(parts)
+        return EMPTY_NOTE.format("No entries yet.")
+    return render_entry_list(
+        [render_entry_row(d, root, kind_label(d)) for d in matches], "entries"
+    )
 
 
 # ──────────────────────── project related ────────────────────────
@@ -1416,35 +1435,16 @@ def render_topic_entries(topic_slug: str, entries: list[Doc], root: str) -> str:
 
 def render_related_entries(project: Doc, docs: list[Doc], root: str) -> str:
     """Posts/projects sharing at least one tag with this project, excluding self."""
-    if not project.tags:
-        return '<p style="color:var(--grey-mid);">No related entries.</p>'
     project_tags = set(project.tags)
-    matches: list[Doc] = []
-    for d in stream_entries(docs):
-        if d.src == project.src:
-            continue
-        if set(d.tags) & project_tags:
-            matches.append(d)
+    matches = [
+        d for d in stream_entries(docs)
+        if d.src != project.src and set(d.tags) & project_tags
+    ]
     if not matches:
-        return '<p style="color:var(--grey-mid);">No related entries.</p>'
-    parts = ['<ol class="related">']
-    for d in matches:
-        kind = d.kind or "note"
-        when = d.date.strftime("%d %b %Y") if d.date else ""
-        title = html.escape(d.title)
-        if kind == "thought":
-            title = f"<em>{render_inline(d.summary or d.title)}</em>"
-        href = linkify(root, d.url_path.lstrip("/"))
-        parts.append(
-            f'  <li data-kind="{kind}">\n'
-            f'    <span class="when">{when}</span>\n'
-            f'    <span class="dot"></span>\n'
-            f'    <a class="title" href="{href}">{title}</a>\n'
-            f'    <span class="kind-lbl">{kind}</span>\n'
-            f'  </li>'
-        )
-    parts.append('</ol>')
-    return "\n      ".join(parts)
+        return EMPTY_NOTE.format("No related entries.")
+    return render_entry_list(
+        [render_entry_row(d, root, kind_label(d)) for d in matches], "related"
+    )
 
 
 # ──────────────────────── project updates log & snapshot banner ────────────────────────
@@ -1510,8 +1510,8 @@ def render_snapshot_banner(project: Doc, docs: list[Doc], root: str) -> str:
 
 def render_updates_log(project: Doc, docs: list[Doc], root: str) -> str:
     """Per-project chronology of snapshots + posts that reference this
-    project. Shows date, kind, title link, optional summary, and a
-    status-change callout when the row introduced one.
+    project: date, title link, and the kind — or, when the row changed
+    the project's status, the new status.
 
     Renders descending. On a non-canonical snapshot page, the log is
     truncated to rows at-or-before the snapshot's date (so historical
@@ -1520,12 +1520,8 @@ def render_updates_log(project: Doc, docs: list[Doc], root: str) -> str:
     rows = _project_timeline_rows(project, docs)
     # A flat project with no linked posts has only itself in `rows`.
     # That's not interesting to show; readers see the canonical page.
-    if (
-        len(rows) <= 1
-        and project.is_canonical
-        and (not rows or all(d.src == project.src for d in rows))
-    ):
-        return '<p style="color:var(--grey-mid);">No updates yet.</p>'
+    if project.is_canonical and all(d.src == project.src for d in rows):
+        return EMPTY_NOTE.format("No updates yet.")
 
     statuses = _rolling_status(rows, project)
 
@@ -1533,60 +1529,51 @@ def render_updates_log(project: Doc, docs: list[Doc], root: str) -> str:
     cutoff = project.date if not project.is_canonical else None
     visible = [d for d in rows if cutoff is None or (d.date and d.date <= cutoff)]
     if not visible:
-        return '<p style="color:var(--grey-mid);">No updates yet.</p>'
-
+        return EMPTY_NOTE.format("No updates yet.")
     visible.sort(key=lambda d: d.date or datetime.min, reverse=True)
 
-    parts = ['<ol class="related">']
-    for d in visible:
-        kind = d.kind or "note"
-        when = d.date.strftime("%d %b %Y") if d.date else ""
-        title = html.escape(d.title)
-        if kind == "thought":
-            title = f"<em>{render_inline(d.summary or d.title)}</em>"
-        href = linkify(root, d.url_path.lstrip("/"))
-        # Mark the current page for the reader.
-        is_current = (d.src == project.src)
-        status_at, changed = statuses.get(d.src, (None, False))
-        change_chip = (
-            f'<span class="kind-lbl">→ {html.escape(status_at or "")}</span>'
-            if changed and status_at
-            else f'<span class="kind-lbl">{kind}</span>'
-        )
-        title_html = (
-            f'<strong>{title}</strong>' if is_current
-            else f'<a class="title" href="{href}">{title}</a>'
-        )
-        parts.append(
-            f'  <li data-kind="{kind}">\n'
-            f'    <span class="when">{when}</span>\n'
-            f'    <span class="dot"></span>\n'
-            f'    {title_html}\n'
-            f'    {change_chip}\n'
-            f'  </li>'
-        )
-    parts.append('</ol>')
-    return "\n      ".join(parts)
+    def trailer(d: Doc) -> str:
+        status_at, changed = statuses[d.src]
+        if changed:
+            return f'<span class="kind-lbl">→ {html.escape(status_at)}</span>'
+        return kind_label(d)
+
+    return render_entry_list(
+        [render_entry_row(d, root, trailer(d), link=d.src != project.src) for d in visible],
+        "related",
+    )
 
 
 # ──────────────────────── footer ────────────────────────
+#
+# Every page ends with the same line: when the site last changed, a strip
+# of up to five size changes (one per changing build), and the total size
+# of the generated site in bytes — a total that includes the footers.
+
+
+@dataclass(frozen=True)
+class FooterState:
+    date_utc: str
+    changes: tuple[Change, ...]
+    total: int
+    digest: str  # fingerprint of everything but the footers; see site_digest
+
+    def after(self, date_utc: str, total: int, digest: str) -> FooterState:
+        """The state after a build that brought the site to `total` bytes."""
+        changes = (*self.changes, classify(total - self.total))[-5:]
+        return FooterState(date_utc, changes, total, digest)
+
+
+NO_FOOTER_STATE = FooterState("", (), 0, "")
 
 
 def parse_change_value(s: str) -> int:
     sign, digits = s[0], s[1:]
-    n = int(digits)
-    if sign == "+":
-        return n
-    if sign == "-":
-        return -n
-    return 0
+    return {"+": 1, "-": -1, "=": 0}[sign] * int(digits)
 
 
 def classify(delta: int) -> Change:
-    if delta > 999_999:
-        delta = 999_999
-    elif delta < -999_999:
-        delta = -999_999
+    delta = max(-999_999, min(999_999, delta))
     if delta > 0:
         return ("content_added", delta)
     if delta < 0:
@@ -1595,6 +1582,8 @@ def classify(delta: int) -> Change:
 
 
 def format_change(c: Change) -> str:
+    # All three forms have the same byte length, so the footer's length
+    # depends only on the number of changes and the digits of the total.
     klass, value = c
     if klass == "content_added":
         return f'<data class="{klass} content  " value="+{value:06d}">┴</data>'
@@ -1603,41 +1592,48 @@ def format_change(c: Change) -> str:
     return f'<data class="{klass} content" value="=000000">─</data>'
 
 
-def render_footer(date_utc: str, changes: list[Change], total_size: int) -> str:
-    changes_html = "".join(format_change(c) for c in changes)
-    sep = " " if changes else ""
+def render_footer(state: FooterState) -> bytes:
+    changes_html = "".join(format_change(c) for c in state.changes)
+    sep = " " if state.changes else ""
     return (
-        f'<p>This website was modified on '
-        f'<time class="content_modification_date" datetime="{date_utc}">{date_utc}</time>'
+        f'<p data-digest="{state.digest}">This website was modified on '
+        f'<time class="content_modification_date" datetime="{state.date_utc}">{state.date_utc}</time>'
         f' and its size is {changes_html}{sep}'
-        f'<data class="content_size" value="{total_size:08d}">{total_size} bytes</data>.</p>'
+        f'<data class="content_size" value="{state.total:08d}">{state.total} bytes</data>.</p>'
+    ).encode()
+
+
+def read_footer_state(landing_htm: Path) -> FooterState | None:
+    """The footer the last build wrote, or None if there is none to read."""
+    try:
+        text = landing_htm.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    date, size = FOOTER_DATE_RE.search(text), CONTENT_SIZE_RE.search(text)
+    if not date or not size:
+        return None
+    changes = tuple((klass, parse_change_value(val)) for klass, val in CHANGE_RE.findall(text))
+    digest = CONTENT_DIGEST_RE.search(text)
+    return FooterState(
+        date.group(1), changes[-5:], int(size.group(1)), digest.group(1) if digest else ""
     )
 
 
-def read_prior_footer(landing_htm: Path) -> bytes | None:
-    """The footer paragraph the last build wrote, or None if there is none."""
-    try:
-        m = FOOTER_RE.search(landing_htm.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError):
-        return None
-    return m.group(1).encode("utf-8") if m else None
+def solve_footer(
+    prev: FooterState, date_utc: str, digest: str, fixed_bytes: int, copies: int
+) -> FooterState:
+    """The footer state whose total counts itself: `fixed_bytes` of
+    everything else plus `copies` footers.
 
-
-def read_prior_state(landing_htm: Path) -> tuple[int, list[Change]]:
-    if not landing_htm.exists():
-        return 0, []
-    try:
-        text = landing_htm.read_text(encoding="utf-8")
-    except UnicodeDecodeError:
-        return 0, []
-    size_match = CONTENT_SIZE_RE.search(text)
-    if not size_match:
-        return 0, []
-    prev_total = int(size_match.group(1))
-    changes: list[Change] = [
-        (klass, parse_change_value(val)) for klass, val in CHANGE_RE.findall(text)
-    ]
-    return prev_total, changes[-5:]
+    The footer's length depends on the total only through its number of
+    digits, so try each digit count and keep the one that is consistent."""
+    for digits in range(1, 9):
+        guess = prev.after(date_utc, 10 ** (digits - 1), digest)
+        total = fixed_bytes + copies * len(render_footer(guess))
+        state = prev.after(date_utc, total, digest)
+        if fixed_bytes + copies * len(render_footer(state)) == total:
+            return state
+    sys.exit("site too large for the footer's 8-digit byte counter")
 
 
 # ──────────────────────── per-doc variable assembly ────────────────────────
@@ -1646,7 +1642,7 @@ def read_prior_state(landing_htm: Path) -> tuple[int, list[Change]]:
 def build_vars_for(
     doc: Doc, docs: list[Doc], topics_with_pages: set[str], today: datetime
 ) -> dict[str, str]:
-    """All placeholder values for a doc, except {{footer_modified}}."""
+    """Placeholder values for a doc's own template and the page head."""
     root = root_prefix(doc.url_path)
     nav = render_nav(doc.url_path, docs, root)
     vars: dict[str, str] = {
@@ -1666,7 +1662,7 @@ def build_vars_for(
 
     elif doc.type == "post":
         vars["ctx_strip"] = render_ctx_strip(doc, docs)
-        vars["kind"] = doc.kind or "note"
+        vars["kind"] = doc.kind_name
         vars["date_iso"] = doc.date_iso
         vars["date_human"] = doc.date_human
         vars["read_minutes"] = (
@@ -1721,23 +1717,66 @@ def build_vars_for(
         prev_b, next_b = render_prev_next(doc, docs, root)
         vars["prev_block"] = prev_b
         vars["next_block"] = next_b
-        # Snapshot banner + updates log are populated in Phase 3 once the
-        # versioned-snapshot loader exists. For now (flat projects only)
-        # both render as empty.
         vars["snapshot_banner"] = render_snapshot_banner(doc, docs, root)
         vars["updates_log"] = render_updates_log(doc, docs, root)
 
     return vars
 
 
-# ──────────────────────── asset & doc tree management ────────────────────────
+# ──────────────────────── templates ────────────────────────
 
+
+def fill(template: str, values: dict[str, str], name: str) -> str:
+    """Substitute every {{key}} in `template` in a single pass, so braces
+    inside substituted values (i.e. in authored content) are left alone."""
+    def value(m: re.Match[str]) -> str:
+        if m.group(1) not in values:
+            sys.exit(f"{name}: unknown placeholder {m.group(0)}")
+        return values[m.group(1)]
+    return VAR_RE.sub(value, template)
+
+
+def load_templates(templates_dir: Path) -> dict[str, str]:
+    templates = {
+        p.stem: p.read_text(encoding="utf-8") for p in sorted(templates_dir.glob("*.template"))
+    }
+    required = {"base", "landing", "page", "post", "topic", "project", "archive"}
+    if missing := required - set(templates):
+        sys.exit(f"missing templates: {sorted(missing)}")
+    if templates["base"].count(FOOTER_SLOT) != 1:
+        sys.exit(f"base.template must contain {FOOTER_SLOT} exactly once")
+    return templates
+
+
+@dataclass
+class Page:
+    """A rendered page, split around the footer slot."""
+    paths: list[Path]
+    before: bytes
+    after: bytes
+
+    def with_footer(self, footer: bytes) -> bytes:
+        return self.before + footer + self.after
+
+
+def render_page(doc: Doc, values: dict[str, str], templates: dict[str, str]) -> Page:
+    """Fill the doc's own template, then the base layout around it."""
+    values = {**values, "type": doc.type}
+    values["content"] = fill(templates[doc.type], values, f"{doc.type}.template").rstrip("\n")
+    before, after = (
+        minify_html(fill(part, values, "base.template")).encode("utf-8")
+        for part in templates["base"].split(FOOTER_SLOT)
+    )
+    return Page([doc.out_path, *doc.extra_out_paths], before, after)
+
+
+# ──────────────────────── output tree ────────────────────────
 
 CSS_SOURCES = ("reset.css", "default.css", "site.css")
 
 
 def collect_assets(assets_dir: Path) -> dict[Path, bytes]:
-    """The static files docs/ should hold, keyed by docs-relative path.
+    """The static files the site should hold, keyed by site-relative path.
 
     assets/ is mirrored verbatim with one exception: the three CSS
     sources are concatenated in cascade order and minified into a single
@@ -1755,28 +1794,6 @@ def collect_assets(assets_dir: Path) -> dict[Path, bytes]:
     return out
 
 
-def write_assets(assets: dict[Path, bytes], docs_dir: Path) -> None:
-    docs_dir.mkdir(exist_ok=True)
-    # Remove obsolete individual CSS files left behind by previous builds.
-    for stale in CSS_SOURCES:
-        (docs_dir / stale).unlink(missing_ok=True)
-    for rel, data in assets.items():
-        dst = docs_dir / rel
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        dst.write_bytes(data)
-
-
-def is_up_to_date(docs_dir: Path, wanted: dict[Path, bytes]) -> bool:
-    """True when docs/ already holds exactly `wanted` (absolute path →
-    bytes): same set of files, same contents."""
-    if not docs_dir.is_dir():
-        return False
-    on_disk = {f for f in docs_dir.rglob("*") if f.is_file()}
-    if on_disk != set(wanted):
-        return False
-    return all(f.read_bytes() == data for f, data in wanted.items())
-
-
 def reference_date(docs: list[Doc]) -> datetime:
     """The day the time-based charts are anchored to: the newest entry's
     date. Anchoring to the content rather than the wall clock keeps the
@@ -1787,43 +1804,45 @@ def reference_date(docs: list[Doc]) -> datetime:
     return datetime(d.year, d.month, d.day)
 
 
-def clean_stale_outputs(keep: set[Path], docs_dir: Path) -> None:
-    """Remove index.htm files under nested folders that aren't in `keep`.
+def site_digest(site: dict[Path, bytes], out_dir: Path) -> str:
+    """Fingerprint of a site rendered with empty footers. Two builds with
+    the same digest differ at most in their footers."""
+    h = hashlib.sha256()
+    for f in sorted(site):
+        h.update(f.relative_to(out_dir).as_posix().encode("utf-8") + b"\0")
+        h.update(len(site[f]).to_bytes(8, "big") + site[f])
+    return h.hexdigest()[:16]
 
-    Only operates under docs/posts/, docs/projects/, docs/topics/, and
-    docs/<slug>/ folders that hold pages (excluding docs/ root files).
-    Empty parent folders are removed after the file deletions.
-    """
-    if not docs_dir.is_dir():
-        return
-    # Determine which subfolders are "managed": any subdir of docs/ whose
-    # contents are page outputs. We discover them via the `keep` set.
-    managed_dirs: set[Path] = set()
-    for path in keep:
-        # walk upward from each kept output to docs/, marking direct subdirs as managed
-        p = path.parent
-        while p != docs_dir and docs_dir in p.parents:
-            managed_dirs.add(p.parent)
-            p = p.parent
 
-    for sub in sorted({p for p in docs_dir.iterdir() if p.is_dir()}):
-        if sub not in managed_dirs:
-            continue
-        # Inside a managed subdir, remove any index.htm under any slug-folder not in keep
-        for cur in list(sub.rglob("index.htm")):
-            if cur not in keep:
-                cur.unlink()
-                # Remove empty parent directories upward until we hit a
-                # non-empty dir or docs_dir. The versioned layout nests
-                # deeper (docs/projects/foo/<date>/index.htm), so one
-                # rmdir is not enough.
-                parent = cur.parent
-                while parent != docs_dir and docs_dir in parent.parents:
-                    try:
-                        parent.rmdir()
-                    except OSError:
-                        break
-                    parent = parent.parent
+def unexpected_files(out_dir: Path, wanted: dict[Path, bytes]) -> tuple[list[Path], list[Path]]:
+    """Files in the output dir the build would not write, as (stale, stray).
+
+    Stale files are pages of content that no longer exists — any
+    `index.htm` is the build's own — and get deleted. Stray files are
+    anything else; the build leaves them alone and does not count them."""
+    if not out_dir.is_dir():
+        return [], []
+    extra = sorted(f for f in out_dir.rglob("*") if f.is_file() and f not in wanted)
+    stale = [f for f in extra if f.name == "index.htm"]
+    return stale, [f for f in extra if f.name != "index.htm"]
+
+
+def is_up_to_date(wanted: dict[Path, bytes]) -> bool:
+    return all(f.is_file() and f.read_bytes() == data for f, data in wanted.items())
+
+
+def write_site(out_dir: Path, wanted: dict[Path, bytes], stale: list[Path]) -> None:
+    for f in stale:
+        f.unlink()
+        # Drop the directories the page leaves empty.
+        for parent in f.relative_to(out_dir).parents[:-1]:
+            try:
+                (out_dir / parent).rmdir()
+            except OSError:
+                break
+    for f, data in wanted.items():
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(data)
 
 
 # ──────────────────────── orchestrator ────────────────────────
@@ -1833,186 +1852,93 @@ def main(argv: list[str] | None = None, root: Path = ROOT, now: datetime | None 
     """Build `root`/docs from `root`/{content,templates,assets}.
 
     `now` is the timestamp stamped into the footer when the output
-    changes (defaults to the current UTC time). A build whose output
-    would be identical to what is already in docs/ writes nothing, so
-    the timestamp and size history only move when the site does."""
+    changes (defaults to the current UTC time). The footer of the
+    previous build — `root`/docs/index.htm, if present — is carried over
+    when the site is otherwise unchanged, so the timestamp and size
+    history only move when the site does.
+
+    `--debug` builds a copy with layout outlines into `root`/docs-debug."""
     argv = sys.argv[1:] if argv is None else argv
     debug = "--debug" in argv
-    content_dir = root / "content"
-    templates_dir = root / "templates"
-    docs_dir = root / "docs"
-    assets_dir = root / "assets"
-    docs = load_docs(content_dir, docs_dir)
+    out_dir = root / ("docs-debug" if debug else "docs")
 
-    # Render markdown bodies
+    docs = load_docs(root / "content", out_dir)
     for d in docs:
         d.body_html = render_markdown(d.body_md)
-
-    # Add synthesised archive doc
-    docs.append(make_archive_doc(docs_dir))
-    today = reference_date(docs)
-
-    # Validate exactly one landing doc
+    docs.append(make_archive_doc(out_dir))
     landings = [d for d in docs if d.type == "landing"]
     if len(landings) != 1:
         sys.exit(f"expected exactly 1 landing doc, got {len(landings)}")
 
+    today = reference_date(docs)
     # Topic slugs that have a page (used to decide whether to link or just style)
     topics_with_pages = {d.slug for d in docs if d.type == "topic"}
+    # A site-wide gutter width, so every page's <main> has the same outer
+    # width regardless of which H2 label it carries.
+    head_extra = f'  <style id="gutter-pin">:root{{--gutter:{compute_gutter_ch(docs)}ch;}}</style>\n'
+    if debug:
+        head_extra += DEBUG_STYLES
 
-    # Compute a site-wide gutter width so every page's <main> has the same
-    # outer width regardless of which H2 label it carries (build.py:339-).
-    # Injected as an inline <style> override on each page below.
-    gutter_ch = compute_gutter_ch(docs)
-    gutter_style = (
-        f'  <style id="gutter-pin">:root{{--gutter:{gutter_ch}ch;}}</style>\n'
-    )
-
-    # Load templates
-    templates: dict[str, bytes] = {}
-    for tpl_path in sorted(templates_dir.glob("*.template")):
-        templates[tpl_path.stem] = tpl_path.read_bytes()
-
-    required = {"landing", "page", "post", "topic", "project", "archive"}
-    missing = required - set(templates)
-    if missing:
-        sys.exit(f"missing templates: {sorted(missing)}")
-
-    # Render each doc: substitute every placeholder EXCEPT {{footer_modified}}.
-    # Validate the remaining placeholders == [{{footer_modified}}].
-    rendered: list[tuple[Doc, bytes]] = []
-    for d in docs:
-        raw = templates[d.type]
-        text = raw.decode("utf-8")
-        vars = build_vars_for(d, docs, topics_with_pages, today)
-        for key, val in vars.items():
-            text = text.replace("{{" + key + "}}", val)
-        text = text.replace("</head>", gutter_style + "</head>", 1)
-        if debug:
-            text = text.replace("</head>", DEBUG_STYLES + "</head>", 1)
-        # Minify HTML once all substitutions are in. The {{footer_modified}}
-        # placeholder survives minification unchanged (no whitespace around
-        # it in the templates).
-        text = minify_html(text)
-        remaining = ANY_VAR_RE.findall(text)
-        if remaining != [PLACEHOLDER]:
-            sys.exit(
-                f"{d.src}: unresolved placeholders after rendering {d.type} template: "
-                f"{[r for r in remaining if r != PLACEHOLDER]}"
-            )
-        rendered.append((d, text.encode("utf-8")))
-
-    # Pre-footer bytes per rendered item (= length of the page with the
-    # footer placeholder still in it, minus the placeholder itself).
-    pre_footer_lengths = [len(b) - len(PLACEHOLDER_BYTES) for _, b in rendered]
-    # Each rendered item is written to its primary out_path plus any
-    # extra_out_paths (canonical mirror for the latest snapshot of a
-    # versioned project/post). The same bytes are written to each path.
-    multiplicity = [1 + len(d.extra_out_paths) for d, _ in rendered]
-    n_pages = len(rendered)
-    n_writes = sum(multiplicity)
-
-    # Read prior state from docs/index.htm
-    prev_total, prev_changes = read_prior_state(docs_dir / "index.htm")
-
-    assets = collect_assets(assets_dir)
-    passthrough_bytes = sum(len(data) for data in assets.values())
-
-    # Nothing to do if re-rendering with the previous footer reproduces
-    # docs/ byte for byte: leave the timestamp and size history alone.
-    prev_footer = read_prior_footer(docs_dir / "index.htm")
-    if prev_footer is not None and not debug:
-        wanted = {docs_dir / rel: data for rel, data in assets.items()}
-        for d, page_bytes in rendered:
-            final_bytes = page_bytes.replace(PLACEHOLDER_BYTES, prev_footer)
-            for out_path in [d.out_path, *d.extra_out_paths]:
-                wanted[out_path] = final_bytes
-        declared_ok = sum(len(data) for data in wanted.values()) == prev_total
-        if declared_ok and is_up_to_date(docs_dir, wanted):
-            print(f"up to date; {len(rendered)} page(s); total {prev_total} bytes")
-            return 0
-
-    # Clean stale rendered files under managed subdirs
-    keep_paths: set[Path] = set()
-    for d, _ in rendered:
-        if d.out_path is not None:
-            keep_paths.add(d.out_path)
-        for p in d.extra_out_paths:
-            keep_paths.add(p)
-    clean_stale_outputs(keep_paths, docs_dir)
-
-    # Mirror assets/ → docs/
-    write_assets(assets, docs_dir)
-
-    date_utc = (now or datetime.now(UTC)).strftime("%Y-%m-%d %H:%M")
-
-    def total_for(guess: int) -> int:
-        # In debug mode the footer carries the prior (pre-debug) state so
-        # the size-history strip isn't polluted by the debug build. The
-        # rendered footer is therefore constant across iterations and the
-        # fixed-point converges immediately.
-        if debug:
-            footer = render_footer(date_utc, prev_changes, prev_total).encode("utf-8")
-        else:
-            delta = guess - prev_total
-            changes = (prev_changes + [classify(delta)])[-5:]
-            footer = render_footer(date_utc, changes, guess).encode("utf-8")
-        per_item = sum(
-            m * (pre + len(footer)) for m, pre in zip(multiplicity, pre_footer_lengths)
+    templates = load_templates(root / "templates")
+    pages = [
+        render_page(
+            d,
+            {**build_vars_for(d, docs, topics_with_pages, today), "head_extra": head_extra},
+            templates,
         )
-        return passthrough_bytes + per_item
+        for d in docs
+    ]
+    assets = {out_dir / rel: data for rel, data in collect_assets(root / "assets").items()}
 
-    n = total_for(prev_total if prev_total else 10000)
-    for _ in range(12):
-        nxt = total_for(n)
-        if nxt == n:
-            break
-        n = nxt
+    def site_with(footer: bytes) -> dict[Path, bytes]:
+        site = dict(assets)
+        for page in pages:
+            site.update(dict.fromkeys(page.paths, page.with_footer(footer)))
+        return site
+
+    def total_bytes(site: dict[Path, bytes]) -> int:
+        return sum(len(data) for data in site.values())
+
+    # The previous footer is the build's state. If the site is otherwise
+    # the same as the one that footer was written for, keep it — timestamp
+    # and size history only move when the site does.
+    bare = site_with(b"")
+    digest = site_digest(bare, out_dir)
+    n_files = sum(len(page.paths) for page in pages)
+    prev = read_footer_state(out_dir / "index.htm")
+    state = prev
+    if prev is None or prev.digest != digest:
+        state = solve_footer(
+            prev or NO_FOOTER_STATE,
+            (now or datetime.now(UTC)).strftime("%Y-%m-%d %H:%M"),
+            digest,
+            fixed_bytes=total_bytes(bare),
+            copies=n_files,
+        )
+    site = site_with(render_footer(state))
+    if total_bytes(site) != state.total:
+        sys.exit(f"footer declares {state.total} bytes, site has {total_bytes(site)}")
+
+    stale, stray = unexpected_files(out_dir, site)
+    _warn_about(stray, root)
+    summary = f"{len(pages)} page(s); total {state.total} bytes"
+    if not stale and is_up_to_date(site):
+        print(f"up to date; {summary}")
+        return 0
+    write_site(out_dir, site, stale)
+    target = f" into {out_dir.name}/" if debug else ""
+    if state is prev:
+        print(f"rebuilt{target}, content unchanged; {summary}")
     else:
-        sys.exit("footer size did not converge")
-
-    if debug:
-        # Footer reflects pre-debug state — history strip stays untouched
-        # so a subsequent normal build sees the same prev_total as before
-        # this debug run.
-        final_changes = prev_changes
-        footer_bytes = render_footer(date_utc, final_changes, prev_total).encode("utf-8")
-    else:
-        final_changes = (prev_changes + [classify(n - prev_total)])[-5:]
-        footer_bytes = render_footer(date_utc, final_changes, n).encode("utf-8")
-
-    # Write all pages — same bytes to each of (out_path + extra_out_paths).
-    for d, page_bytes in rendered:
-        final_bytes = page_bytes.replace(PLACEHOLDER_BYTES, footer_bytes)
-        for out_path in [d.out_path, *d.extra_out_paths]:
-            if out_path is None:
-                continue
-            out_path.parent.mkdir(parents=True, exist_ok=True)
-            out_path.write_bytes(final_bytes)
-
-    # Verify byte count — only in normal mode. In debug mode the footer
-    # intentionally lies about size so the history strip stays clean, so
-    # actual on-disk size won't match the declared total.
-    if not debug:
-        actual = 0
-        for f in docs_dir.rglob("*"):
-            if f.is_file():
-                actual += f.stat().st_size
-        if actual != n:
-            sys.exit(f"size mismatch: declared {n}, actual {actual}")
-
-    delta = n - prev_total
-    if debug:
-        suffix = "  [DEBUG: bounding-box outlines on — history preserved]"
-    else:
-        suffix = ""
-    writes_label = (
-        f"{n_pages} page(s)"
-        if n_writes == n_pages
-        else f"{n_pages} page(s) / {n_writes} file(s)"
-    )
-    print(f"built {writes_label}; total {n} bytes; delta {delta:+d}{suffix}")
+        delta = state.total - (prev.total if prev else 0)
+        print(f"built{target}; {summary}; delta {delta:+d}")
     return 0
+
+
+def _warn_about(stray: list[Path], root: Path) -> None:
+    for f in stray:
+        print(f"warning: {f.relative_to(root)} is not part of the build "
+              f"(put static files in assets/)", file=sys.stderr)
 
 
 if __name__ == "__main__":

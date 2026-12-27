@@ -15,4 +15,4 @@ This project uses the YTHS design template.
 # When extending
 - New page: copy an existing one with the same role (post.html for content, app.html for shell).
 - New widget: add to widgets.html with a usage caption.
-- New token: define in default.css :root, document in tokens.html.
+- New token: define in assets/default.css :root, document in tokens.html.

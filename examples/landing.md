@@ -21,12 +21,12 @@ draft: true                       # REMOVE to publish — but only one landing m
 
   THE LANDING BODY IS NOT RENDERED.
 
-  build.py:1006-1007 wires landing → {{stream_timeline}} only. The
+  build.py wires landing → {{stream_timeline}} only. The
   markdown below is parsed but discarded. To change what appears on
   the landing page, edit:
     • templates/landing.template (HTML scaffolding)
     • build.py::render_stream_timeline   (axis, density, entries, cumulative)
-    • build.py::render_reading_sparkline (right column)
+    • build.py::render_topic_stream      (right column: topics over time)
     • build.py PX_PER_DAY, ENTRY_GAP_PX, ENTRY_HEIGHT_*  (vertical layout)
 
   Entries shown on the timeline come from every doc with

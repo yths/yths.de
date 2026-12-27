@@ -8,7 +8,7 @@ title: "Example · page kitchen sink"
                                   # Without it, the page title is used.
 
 # Default <h2> label for content that appears BEFORE the first ## heading.
-# build.py:204-209 — if h2_label omitted, defaults to type.capitalize() ("Page").
+# If h2_label is omitted, it defaults to type.capitalize() ("Page").
 # The slug (auto-derived from filename) is used as the <h2 id="…"> anchor.
 h2_slug: overview                 # Optional override. Default: slug.
 h2_label: Overview                # Optional override. Default: "Page".
@@ -35,7 +35,7 @@ draft: true
 
 
 <!--
-  PAGE BODY MODEL — build.py::split_body_into_sections (build.py:319-352)
+  PAGE BODY MODEL — build.py::split_body_into_sections
   ── ## headings become <h2 id="…"> children of div.content. The grid CSS
      in templates/page.template puts each <h2> in column 1 and the prose
      that follows it in column 2.

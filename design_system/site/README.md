@@ -9,7 +9,7 @@ Built around a monospace voice, a calibrated chart vocabulary, and a strict 12-t
 
 1. Copy this folder into your project.
 2. Open `index.html` in a browser. Everything works from the filesystem — no build step.
-3. Edit tokens in `default.css`, edit content in the `*.html` pages.
+3. Edit tokens in `../../assets/default.css`, edit content in the `*.html` pages.
 
 There is no JavaScript runtime on the canonical pages. The only JS in the
 folder is a 12-line seed for the calendar heatmap on `widgets.html`.
@@ -19,6 +19,10 @@ folder is a 12-line seed for the calendar heatmap on `widgets.html`.
 ## File map
 
 ### Foundation
+
+The stylesheets live in `../../assets/` — the same files the published
+site is built from — and the pages here link to them directly.
+
 - `reset.css` — minimal browser reset
 - `default.css` — tokens (color, type, spacing, radius, border, shadow, z-index, motion, breakpoints) + base layout
 - `site.css` — shared chrome (header, nav, hero link, skip-link)

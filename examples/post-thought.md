@@ -27,9 +27,9 @@ draft: true
 
 <!--
   WHY THOUGHTS DON'T NEED A LONG BODY
-  ── In the stream timeline, build.py:556-560 emits only the summary
+  ── In the stream timeline, build.py emits only the summary
      (rendered with `render_inline`, so markdown emphasis survives).
-  ── In the archive, build.py:712-716 uses the summary as the link text.
+  ── In the archive, build.py uses the summary as the link text.
   ── In prev/next, the adjacent thought is rendered as italic summary.
 
   The body BELOW is still rendered on the post page itself (the

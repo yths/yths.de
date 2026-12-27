@@ -338,9 +338,8 @@ blockquote small { color: var(--grey-mid); }
 
 /* ════════════════════ Shared article chrome ════════════════════
    Topic chip colours are inlined as `style="--c: …"` per chip by
-   build.py::render_topics_inline. Curated topics use the editorial
-   accent palette (see TOPIC_COLORS); unknown tags get a deterministic
-   oklch() hue derived from the slug. Downstream selectors (.topics a,
+   build.py::render_topics_inline. Each tag gets one of nine
+   colour slots (see TOPIC_ORDER / topic_color in build.py). Downstream selectors (.topics a,
    .topics span, .topic-card, .topic-bars, .cooc) just read var(--c). */
 
 /* Breadcrumb back-link above article content. */

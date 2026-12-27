@@ -5,7 +5,7 @@ summary: "Tukey, _Exploratory Data Analysis_, 1977 — stem-and-leaf, five-numbe
                                   # For kind=reading, write the summary as a CITATION
                                   # line: "Author, _Title_, Year — short note."
                                   # That format renders well in the stream's
-                                  # "Read: …" line (build.py:562-566).
+                                  # "Read: …" line.
 
 # ─── OPTIONAL ────────────────────────────────────────────────────────
 kind: reading                     # Required to get the reading rendering.
@@ -14,12 +14,7 @@ kind: reading                     # Required to get the reading rendering.
                                   # the post header.
 
 read_minutes: 240                 # MINUTES SPENT READING (cumulative, this session).
-                                  # IMPORTANT for kind=reading: this value is bucketed
-                                  # per week and drives the reading sparkline column
-                                  # on the landing page (build.py::render_reading_sparkline).
-                                  # The sparkline x-axis rounds up to the next whole
-                                  # hour, min 1h; a single 240-min entry will dominate
-                                  # its week.
+                                  # Shown in the post header.
 
 tags: [method, perception]
 draft: true
@@ -37,9 +32,6 @@ draft: true
   KIND=READING IS A LOG ENTRY, NOT A REVIEW.
   ── Stream: "Read: <summary>" — no title, just the citation.
   ── Archive: full title link with topic chips.
-  ── Reading sparkline: this entry's read_minutes is added to its
-     weekly bucket and plotted as area+line in the right column of the
-     landing page.
 
   Keep the body short: a paragraph or two of takeaways is the
   norm — the citation IS the payload. For deeper engagement, write
