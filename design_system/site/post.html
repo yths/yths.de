@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en" data-screen-label="03 Post (detail)">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · on the persistence of truncated y-axes</title>
+  <link rel="icon" href="favicon.ico">
+  <meta name="description" content="A bad default does not have to win each argument: it has only to never lose decisively. Correctness travels slower than convention.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="On the persistence of truncated y-axes · YTHS">
+  <meta property="og:description" content="A bad default does not have to win each argument: it has only to never lose decisively. Correctness travels slower than convention.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://yths.de/post.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <style>
+    /* — Detail page —
+       A small horizontal "context strip" at the top is a miniature of
+       the stream's time axis with THIS post highlighted; surrounding
+       entries are dimmed. Below: full prose, a calibrated figure, and
+       prev/next anchored in time. */
+
+    .crumbs {
+      font-size: 0.85em;
+      color: var(--grey-mid);
+      margin-bottom: 0.6rem;
+    }
+    .crumbs a {
+      color: var(--grey-strong); text-decoration: none;
+      padding: 0.08em 0.45em; border: 1px solid transparent; border-radius: var(--radius-md);
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .crumbs a:hover {
+      color: var(--fg);
+      border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg));
+      background: color-mix(in oklab, var(--highlight) 12%, var(--bg));
+    }
+    .crumbs::before { content: "←  "; color: var(--highlight); }
+
+    .ctx {
+      position: relative;
+      margin: 0.6rem 0 1.4rem 0;
+      padding: 1.6rem 0 1.6rem 0;
+      border-top: 1px dashed var(--hairline);
+      border-bottom: 1px dashed var(--hairline);
+    }
+    .ctx .baseline {
+      position: relative;
+      height: 1px;
+      background: var(--grey-soft);
+    }
+    .ctx .mo {
+      position: absolute;
+      top: -1.3rem;
+      transform: translateX(-50%);
+      font-size: 0.7em; letter-spacing: 0.12em; color: var(--grey-mid);
+      text-transform: uppercase;
+    }
+    .ctx .tick {
+      position: absolute;
+      top: -3px; width: 1px; height: 7px;
+      background: var(--grey-soft);
+      transform: translateX(-50%);
+    }
+    .ctx .e {
+      position: absolute;
+      top: -4px;
+      transform: translateX(-50%);
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--bg);
+      box-shadow: 0 0 0 1px var(--grey-soft);
+    }
+    .ctx .e[data-kind="project"] { background: var(--success); box-shadow: 0 0 0 1px var(--success); }
+    .ctx .e[data-kind="note"]    { box-shadow: 0 0 0 1px var(--highlight); }
+    .ctx .e[data-kind="reading"] { box-shadow: 0 0 0 1px var(--accent-lavender); }
+    .ctx .e[data-kind="thought"] { box-shadow: 0 0 0 1px var(--grey-mid); }
+
+    .ctx .e.here {
+      width: 11px; height: 11px;
+      top: -6px;
+    }
+    .ctx .e.here::after {
+      content: "you are here";
+      position: absolute;
+      left: 50%; transform: translateX(-50%);
+      top: 0.9rem;
+      font-size: 0.7em;
+      color: var(--fg);
+      white-space: nowrap;
+    }
+
+    .article-head { margin-bottom: 1rem; }
+    .article-head .kind-row {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-size: 0.78em; color: var(--grey-mid);
+      margin-bottom: 0.6rem;
+    }
+    .article-head .kind {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .article-head .kind i {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--bg); box-shadow: 0 0 0 1px var(--highlight);
+    }
+    .article-head time { font-variant-numeric: tabular-nums; }
+    .article-head h3.title {
+      font-size: 1.6em;
+      font-weight: inherit;
+      text-align: left;
+      letter-spacing: 0;
+      margin: 0;
+      color: var(--fg);
+    }
+    .topics {
+      margin-top: 0.6rem;
+      font-size: 0.78em;
+      color: var(--grey-mid);
+      display: flex; gap: 0.6rem; flex-wrap: wrap;
+    }
+    .topics a, .topics span { display: inline-block; color: color-mix(in oklab, var(--c, var(--grey-strong)) 60%, var(--grey-mid)); }
+    .topics a { text-decoration: none; transition: color 120ms ease; }
+    .topics a:hover { color: var(--c, var(--fg)); }
+    .topics a::before, .topics span::before {
+      content: "▍"; margin-right: 0.2rem; color: var(--c, var(--grey-strong));
+    }
+    .t-perception { --c: var(--accent-pink); }
+    .t-tools      { --c: var(--accent-cyan); }
+    .t-method     { --c: var(--failure); }
+
+    .prose {
+      max-width: 62ch;
+      color: var(--grey-strong);
+    }
+    .prose p { margin: 0.7rem 0; }
+    .prose p.lede {
+      font-size: 1.05em;
+      color: var(--fg);
+      padding-left: 0.6rem;
+      border-left: 2px solid var(--grey-soft);
+      margin-bottom: 1rem;
+    }
+    .prose em { color: var(--fg); font-style: italic; }
+    .prose a { color: var(--highlight); text-decoration: none; border-radius: 2px; padding: 0 0.15em; transition: background 120ms ease; }
+    .prose a:hover { background: color-mix(in oklab, var(--highlight) 12%, var(--bg)); }
+
+    .fig {
+      margin: 1.4rem 0;
+      padding: 1rem 0;
+      border-top: 1px dotted var(--hairline);
+      border-bottom: 1px dotted var(--hairline);
+    }
+    .fig svg { width: 100%; height: auto; color: var(--fg); }
+    .fig .ax { fill: var(--grey-mid); font-size: 6.5px; font-family: inherit; }
+    .fig .ln { stroke: var(--grey-strong); stroke-width: 0.4; opacity: 0.6; }
+    .fig .seq { fill: none; stroke: currentColor; stroke-width: 1.1; }
+    .fig .lbl {
+      display: flex; justify-content: space-between;
+      font-size: 0.75em; color: var(--grey-mid);
+      margin-top: 0.5rem;
+    }
+    .fig .cap {
+      font-size: 0.82em; color: var(--grey-strong);
+      margin-top: 0.6rem;
+      max-width: 60ch;
+    }
+
+    .pn {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--hairline);
+    }
+    .pn a {
+      color: var(--fg);
+      background: transparent;
+      text-decoration: none;
+      display: block;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+    }
+    .pn .label {
+      font-size: 0.72em; letter-spacing: 0.12em;
+      color: var(--grey-mid); text-transform: uppercase;
+    }
+    .pn .when {
+      font-size: 0.78em; color: var(--grey-strong);
+      font-variant-numeric: tabular-nums; margin-top: 0.2rem;
+    }
+    .pn .ttl {
+      margin-top: 0.3rem;
+      display: inline-block;
+      padding: 0.08em 0.45em;
+      margin-left: -0.45em;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+    .pn a:hover .ttl { border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg)); background: color-mix(in oklab, var(--highlight) 12%, var(--bg)); }
+    .pn .next .ttl { margin-left: 0; margin-right: -0.45em; }
+    .pn .next { text-align: right; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="site" aria-label="Main navigation">
+      <a href="index.html">stream</a>
+      <span class="sep">·</span>
+      <a href="archive.html">archive</a>
+      <span class="sep">·</span>
+      <a href="about.html">about</a>
+      <span class="sep">·</span>
+      <a href="widgets.html">widgets</a>
+      <span class="sep">·</span>
+      <a href="glyphs.html">glyphs</a>
+      <span class="sep">·</span>
+      <a class="urgent" href="mailto:yannikATyths.de">connect</a>
+    </nav>
+    <a class="hero-link" href="https://nuunamnir.com" rel="noopener">art portfolio</a>
+  </header>
+
+  <main>
+    <h1>YTHS</h1>
+    <div class="content">
+
+    <h2 id="post">Post</h2>
+    <div>
+      <div class="crumbs"><a href="index.html">back to stream</a></div>
+
+      <div class="ctx" aria-label="Position of this post in the stream timeline">
+        <div class="baseline">
+          <span class="mo" style="left:8%;">FEB</span>
+          <span class="mo" style="left:33%;">MAR</span>
+          <span class="mo" style="left:58%;">APR</span>
+          <span class="mo" style="left:83%;">MAY</span>
+
+          <span class="tick" style="left:0%;"></span>
+          <span class="tick" style="left:25%;"></span>
+          <span class="tick" style="left:50%;"></span>
+          <span class="tick" style="left:75%;"></span>
+          <span class="tick" style="left:100%;"></span>
+
+          <span class="e" data-kind="reading" style="left:4%;"></span>
+          <span class="e" data-kind="project" style="left:30%;"></span>
+          <span class="e" data-kind="thought" style="left:48%;"></span>
+          <span class="e" data-kind="note"    style="left:72%;"></span>
+          <span class="e" data-kind="thought" style="left:78%;"></span>
+          <span class="e" data-kind="project" style="left:82%;"></span>
+          <span class="e" data-kind="reading" style="left:86%;"></span>
+          <span class="e here" data-kind="note" style="left:92%;"></span>
+          <span class="e" data-kind="thought" style="left:95%;"></span>
+        </div>
+      </div>
+
+      <header class="article-head">
+        <div class="kind-row">
+          <span class="kind"><i></i>note</span>
+          <span>·</span>
+          <time datetime="2026-05-19 22:03">19 May 2026 · 22:03</time>
+          <span>·</span>
+          <span>~4 min</span>
+        </div>
+        <h3 class="title">On the persistence of truncated y-axes</h3>
+        <div class="topics">
+          <a class="t-perception" href="topic-perception.html">perception</a>
+          <span class="t-tools">tools</span>
+          <span class="t-method">method</span>
+        </div>
+      </header>
+
+      <div class="prose">
+        <p class="lede">Truncated y-axes have outlived every effort to retire them. The convention is older than every contemporary critique of it, and yet the critiques are correct.</p>
+        <p>The mechanism, I think, is that a bad default does not have to win each argument: it has only to never lose decisively. Correctness travels slower than convention, and the convention is built into the tool that draws the chart in the first place.</p>
+        <p>Below: the same series, plotted twice. The chart on the left obeys the default; the chart on the right starts at zero. The data is identical. The conclusion the eye reaches is not.</p>
+
+        <figure class="fig" aria-label="Two small line charts of the same series, plotted with a truncated axis on the left and a zero-baseline axis on the right.">
+          <svg viewBox="0 0 400 110" preserveAspectRatio="xMidYMid meet">
+            <g transform="translate(20,12)">
+              <line class="ln" x1="0" y1="0" x2="0" y2="80"/>
+              <line class="ln" x1="0" y1="80" x2="150" y2="80"/>
+              <polyline class="seq" points="10,72 35,52 60,48 85,28 110,16 140,4"/>
+              <text class="ax" x="0" y="92">truncated y</text>
+              <text class="ax" x="-2" y="78" text-anchor="end">2.10</text>
+              <text class="ax" x="-2" y="4" text-anchor="end">2.18</text>
+            </g>
+            <g transform="translate(220,12)">
+              <line class="ln" x1="0" y1="0" x2="0" y2="80"/>
+              <line class="ln" x1="0" y1="80" x2="150" y2="80"/>
+              <polyline class="seq" points="10,78 35,77 60,76 85,73 110,72 140,70"/>
+              <text class="ax" x="0" y="92">y from zero</text>
+              <text class="ax" x="-2" y="78" text-anchor="end">0</text>
+              <text class="ax" x="-2" y="4" text-anchor="end">3</text>
+            </g>
+          </svg>
+          <div class="lbl"><span>fig. 1</span><span>same series, two axes</span></div>
+          <p class="cap">Both panels show six consecutive monthly measurements of the same quantity. The change is real, but small. On the left, the change occupies the whole chart; on the right, almost none of it.</p>
+        </figure>
+
+        <p>None of this is novel — Cleveland, Tufte, every textbook says it. What I have not seen explained is why the correction has not stuck. My current best guess: the chart is rarely the unit of distribution. The screenshot is. And a screenshot rewards the version of the chart that makes the change visible. The default optimises for that.</p>
+        <p>The remedy, if there is one, is not a rule. It is a redesign of the tool — one where the y-axis decision is itself a defence the author has to write down. A small annotation: <em>this axis starts at 2.10 because…</em>. The cost is low. The discipline is uncomfortable.</p>
+      </div>
+
+      <nav class="pn" aria-label="Adjacent entries">
+        <a class="prev" href="#">
+          <div class="label">← previous · reading</div>
+          <div class="when">17 May 2026</div>
+          <div class="ttl">Cleveland, <small>The Elements of Graphing Data</small></div>
+        </a>
+        <a class="next" href="#">
+          <div class="label">next · thought →</div>
+          <div class="when">21 May 2026</div>
+          <div class="ttl">A legend is itself a hypothesis…</div>
+        </a>
+      </nav>
+    </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>This website was modified on <time class="content_modification_date" datetime="2026-05-23 07:02">2026-05-23 07:02</time> and its size is <data class="content_added content" value="+000003">┴</data><data class="content_added content" value="+000015">┴</data><data class="content_added content" value="+000192">┴</data><data class="content_added content" value="+000080">┴</data><data class="content_added content" value="+000003">┴</data> <data class="content_size" value="00007842">7842 bytes</data>.</p>
+    <p class="meta"><a href="colophon.html">colophon</a> · <a href="imprint.html">imprint</a> · <a href="feed.xml">feed</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en" data-screen-label="States">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · states</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <meta name="description" content="The non-happy paths — empty, loading, error, validation states across input, table, chart and card.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="States · YTHS">
+  <meta property="og:type" content="website">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <style>
+    /* — States —
+       Empty, loading (skeleton), error, validation. The states that
+       turn a static demo into a real component. */
+
+    .lede { max-width: 62ch; color: var(--grey-strong); margin-bottom: 0.6rem; }
+    .lbl  { font-size: var(--text-micro); letter-spacing: 0.14em; color: var(--grey-mid); text-transform: uppercase; margin-bottom: 0.4rem; }
+
+    .ex-block {
+      padding: 1rem;
+      border: var(--border-thin) solid var(--hairline);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+    .ex-block + .ex-block { margin-top: 0.6rem; }
+
+    /* — Empty state — */
+    .empty {
+      display: grid; justify-items: center; text-align: center;
+      gap: 0.35rem;
+      padding: 2.4rem 1rem;
+      color: var(--grey-mid);
+    }
+    .empty .glyph {
+      font-size: 1.8rem;
+      color: var(--grey-soft);
+      line-height: 1;
+    }
+    .empty .ttl   { color: var(--fg); font-size: var(--text-body); }
+    .empty .desc  { font-size: var(--text-caption); max-width: 36ch; }
+    .empty .actions { margin-top: 0.4rem; display: flex; gap: 0.5rem; }
+    .empty .btn {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      padding: 0.3rem 0.7rem;
+      border: var(--border-thin) solid var(--highlight);
+      border-radius: var(--radius-md);
+      color: var(--highlight);
+      background: color-mix(in oklab, var(--highlight) 8%, var(--bg));
+      font: inherit; font-size: 0.88em;
+      text-decoration: none;
+    }
+    .empty .btn.ghost {
+      border-color: var(--grey-soft);
+      color: var(--grey-mid);
+      background: transparent;
+    }
+
+    /* — Skeleton — */
+    .skel {
+      background:
+        linear-gradient(
+          90deg,
+          var(--surface) 0%,
+          var(--grey-soft) 50%,
+          var(--surface) 100%
+        );
+      background-size: 200% 100%;
+      border-radius: var(--radius-sm);
+      animation: shimmer 1.2s infinite linear;
+      color: transparent;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .skel { animation: none; background: var(--surface); }
+    }
+
+    /* Skeleton compositions */
+    .skel-card {
+      display: grid; gap: 0.45rem;
+      padding: 0.7rem 0.85rem;
+      border: var(--border-thin) solid var(--grey-soft);
+      border-radius: var(--radius-md);
+    }
+    .skel-card .skel { height: 0.7rem; }
+
+    .skel-kpi {
+      display: grid; gap: 0.3rem;
+      padding: 0.7rem 0.85rem;
+      border: var(--border-thin) solid var(--grey-soft);
+      border-radius: var(--radius-md);
+    }
+    .skel-kpi .skel.s1 { height: 0.55rem; width: 50%; }
+    .skel-kpi .skel.s2 { height: 1.5rem; width: 70%; margin: 0.15rem 0; }
+    .skel-kpi .skel.s3 { height: 0.55rem; width: 60%; }
+    .skel-kpi .skel.s4 { height: 1.2rem; width: 100%; margin-top: 0.25rem; }
+
+    table.skel-grid { width: 100%; border-collapse: collapse; font-size: 0.85em; }
+    table.skel-grid td { padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--hairline); }
+    table.skel-grid .skel { height: 0.7rem; }
+    table.skel-grid .skel.w-sm { width: 4rem; }
+    table.skel-grid .skel.w-md { width: 8rem; }
+    table.skel-grid .skel.w-lg { width: 12rem; }
+    table.skel-grid .skel.w-full { width: 100%; }
+
+    /* — Error state — */
+    .err {
+      display: grid; justify-items: center; text-align: center;
+      gap: 0.45rem;
+      padding: 2.2rem 1rem;
+    }
+    .err .glyph { font-size: 1.8rem; color: var(--failure); line-height: 1; }
+    .err .ttl   { color: var(--failure); font-size: var(--text-body); }
+    .err .desc  { color: var(--grey-mid); font-size: var(--text-caption); max-width: 40ch; }
+    .err code   { font-size: 0.85em; padding: 0.05rem 0.3rem; border-radius: var(--radius-md); background: var(--surface); color: var(--fg); }
+    .err .actions { margin-top: 0.4rem; display: flex; gap: 0.5rem; }
+    .err .btn {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      padding: 0.3rem 0.7rem;
+      border: var(--border-thin) solid var(--c, var(--highlight));
+      border-radius: var(--radius-md);
+      color: var(--c, var(--highlight));
+      background: color-mix(in oklab, var(--c, var(--highlight)) 8%, var(--bg));
+      font: inherit; font-size: 0.88em;
+      text-decoration: none;
+    }
+
+    /* — Validation states on inputs — */
+    .field {
+      display: grid; gap: 0.25rem;
+      max-width: 24rem;
+    }
+    .field + .field { margin-top: 0.7rem; }
+    .field .lab {
+      font-size: 0.88em; color: var(--fg);
+      display: flex; align-items: baseline; gap: 0.35rem;
+    }
+    .field .lab .req { color: var(--urgent); font-size: 0.9em; }
+    .field .lab .opt { color: var(--grey-mid); font-size: 0.85em; }
+    .field input, .field textarea, .field select {
+      background: transparent; color: var(--fg);
+      border: var(--border-thin) solid var(--c, var(--grey-soft));
+      border-radius: var(--radius-sm);
+      padding: 0.35rem 0.55rem;
+      font: inherit; font-size: 0.92em;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--highlight); }
+    .field .help {
+      font-size: 0.78em;
+      color: var(--c, var(--grey-mid));
+      display: flex; align-items: baseline; gap: 0.35rem;
+    }
+    .field .help::before { content: var(--ico, "ⓘ"); color: var(--c, var(--grey-mid)); }
+    .field.success { --c: var(--success); --ico: "✓"; }
+    .field.warn    { --c: var(--urgent); --ico: "⚠"; }
+    .field.error   { --c: var(--failure); --ico: "✗"; }
+    .field.error   input { background: color-mix(in oklab, var(--failure) 5%, var(--bg)); }
+    .field.disabled input { color: var(--grey-mid); border-color: var(--hairline); cursor: not-allowed; }
+    .field.disabled .lab { color: var(--grey-mid); }
+
+    /* — Cell / row states in a table — */
+    table.state-grid { width: 100%; border-collapse: collapse; font-size: 0.88em; }
+    table.state-grid th, table.state-grid td {
+      padding: 0.4rem 0.6rem;
+      text-align: left;
+      border-bottom: 1px solid var(--hairline);
+    }
+    table.state-grid th {
+      font-weight: inherit; font-size: 0.72em;
+      letter-spacing: 0.1em; color: var(--grey-mid);
+      text-transform: uppercase;
+      background: var(--surface);
+    }
+    table.state-grid .row-loading td { color: var(--grey-mid); }
+    table.state-grid .row-loading td .skel { display: inline-block; width: 5rem; height: 0.7rem; }
+    table.state-grid .row-error td { color: var(--failure); }
+    table.state-grid .row-error td::before { content: ""; }
+    table.state-grid .row-error .ico { color: var(--failure); margin-right: 0.3rem; }
+
+    /* — Chart loading/error/empty — */
+    .chart-wrap {
+      height: 120px;
+      border: var(--border-thin) dashed var(--hairline);
+      border-radius: var(--radius-md);
+      display: grid; place-items: center;
+      color: var(--grey-mid);
+      font-size: var(--text-caption);
+    }
+    .chart-wrap.loading {
+      border-style: solid;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          var(--surface) 0 12px,
+          transparent 12px 16px
+        );
+      animation: shimmer 1.2s infinite linear;
+    }
+    .chart-wrap .pile {
+      display: grid; gap: 0.35rem; justify-items: center;
+    }
+    .chart-wrap .pile .ico { font-size: 1.4rem; line-height: 1; }
+    .chart-wrap .pile.err .ico { color: var(--failure); }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+  <header>
+    <nav class="site" aria-label="Main navigation">
+      <a href="index.html">stream</a>
+      <span class="sep">·</span>
+      <a href="archive.html">archive</a>
+      <span class="sep">·</span>
+      <a href="about.html">about</a>
+      <span class="sep">·</span>
+      <a href="widgets.html">widgets</a>
+      <span class="sep">·</span>
+      <a href="glyphs.html">glyphs</a>
+      <span class="sep">·</span>
+      <a class="urgent" href="mailto:yannikATyths.de">connect</a>
+    </nav>
+    <a class="hero-link" href="https://nuunamnir.com" rel="noopener">art portfolio</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>YTHS</h1>
+    <div class="content">
+
+    <h2 id="states">States</h2>
+    <div>
+      <p class="lede">Every component should design its non-happy paths first: <strong>empty</strong> (no data yet, or none matched), <strong>loading</strong> (skeleton with the shape of the answer), <strong>error</strong> (with retry or workaround), and <strong>validation</strong> (warnings the reader can act on). When one of these is missing, the component is not finished.</p>
+    </div>
+
+    <!-- ════════════ EMPTY ════════════ -->
+    <h2 id="empty">Empty</h2>
+    <div>
+      <p class="lede">Empty has two flavours: no data has been added yet (offer a way in), and a filter returned nothing (offer a way out).</p>
+      <div class="ex-block">
+        <div class="lbl">first run — no data yet</div>
+        <div class="empty">
+          <div class="glyph">◌</div>
+          <div class="ttl">No sessions yet</div>
+          <div class="desc">When visitors land on a page, sessions appear here in real time. Start the dev server and reload to see the first one.</div>
+          <div class="actions">
+            <a class="btn" href="#">⊕ start tracking</a>
+            <a class="btn ghost" href="#">read the docs</a>
+          </div>
+        </div>
+      </div>
+      <div class="ex-block">
+        <div class="lbl">filter returned nothing</div>
+        <div class="empty">
+          <div class="glyph">⊘</div>
+          <div class="ttl">No entries match these filters</div>
+          <div class="desc">Try widening the date range, or remove the topic filter to see results across all topics.</div>
+          <div class="actions">
+            <a class="btn ghost" href="#">clear filters</a>
+            <a class="btn ghost" href="#">save this view anyway</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ LOADING / SKELETON ════════════ -->
+    <h2 id="loading">Loading</h2>
+    <div>
+      <p class="lede">Skeletons mirror the shape of the answer — same boxes, same proportions, no copy. The user knows what is coming before it arrives.</p>
+
+      <div class="ex-block">
+        <div class="lbl">KPI tile · skeleton</div>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem;">
+          <div class="skel-kpi">
+            <span class="skel s1"></span>
+            <span class="skel s2"></span>
+            <span class="skel s3"></span>
+            <span class="skel s4"></span>
+          </div>
+          <div class="skel-kpi">
+            <span class="skel s1"></span>
+            <span class="skel s2"></span>
+            <span class="skel s3"></span>
+            <span class="skel s4"></span>
+          </div>
+          <div class="skel-kpi">
+            <span class="skel s1"></span>
+            <span class="skel s2"></span>
+            <span class="skel s3"></span>
+            <span class="skel s4"></span>
+          </div>
+          <div class="skel-kpi">
+            <span class="skel s1"></span>
+            <span class="skel s2"></span>
+            <span class="skel s3"></span>
+            <span class="skel s4"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ex-block">
+        <div class="lbl">table · skeleton rows</div>
+        <table class="skel-grid" aria-label="Loading session rows">
+          <tbody>
+            <tr>
+              <td><span class="skel w-sm"></span></td>
+              <td><span class="skel w-md"></span></td>
+              <td><span class="skel w-lg"></span></td>
+              <td style="text-align:right;"><span class="skel w-sm"></span></td>
+              <td><span class="skel w-sm"></span></td>
+            </tr>
+            <tr>
+              <td><span class="skel w-sm"></span></td>
+              <td><span class="skel w-md"></span></td>
+              <td><span class="skel w-lg"></span></td>
+              <td style="text-align:right;"><span class="skel w-sm"></span></td>
+              <td><span class="skel w-sm"></span></td>
+            </tr>
+            <tr>
+              <td><span class="skel w-sm"></span></td>
+              <td><span class="skel w-md"></span></td>
+              <td><span class="skel w-lg"></span></td>
+              <td style="text-align:right;"><span class="skel w-sm"></span></td>
+              <td><span class="skel w-sm"></span></td>
+            </tr>
+            <tr>
+              <td><span class="skel w-sm"></span></td>
+              <td><span class="skel w-md"></span></td>
+              <td><span class="skel w-lg"></span></td>
+              <td style="text-align:right;"><span class="skel w-sm"></span></td>
+              <td><span class="skel w-sm"></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ex-block">
+        <div class="lbl">chart · loading</div>
+        <div class="chart-wrap loading" role="status" aria-label="Loading chart">
+          loading sessions over time…
+        </div>
+      </div>
+
+      <div class="ex-block">
+        <div class="lbl">prose card · skeleton</div>
+        <div class="skel-card">
+          <span class="skel" style="width: 30%; height: 0.55rem;"></span>
+          <span class="skel" style="width: 80%;"></span>
+          <span class="skel" style="width: 100%; height: 0.7rem;"></span>
+          <span class="skel" style="width: 100%; height: 0.7rem;"></span>
+          <span class="skel" style="width: 70%; height: 0.7rem;"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ ERROR ════════════ -->
+    <h2 id="error">Error</h2>
+    <div>
+      <p class="lede">Errors carry three obligations: name the failure, suggest a recovery, expose the technical detail for someone to act on.</p>
+
+      <div class="ex-block">
+        <div class="lbl">section error · with retry</div>
+        <div class="err">
+          <div class="glyph">‼</div>
+          <div class="ttl">Could not fetch sessions</div>
+          <div class="desc">The analytics endpoint timed out after 8 seconds. Most of the time a retry is enough; if it fails again, check the status page.</div>
+          <code>net/timeout · /api/sessions?range=24h</code>
+          <div class="actions">
+            <a class="btn" style="--c: var(--highlight);" href="#">↻ retry</a>
+            <a class="btn" style="--c: var(--grey-mid);" href="#">status page ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="ex-block">
+        <div class="lbl">table · per-row error</div>
+        <table class="state-grid">
+          <thead>
+            <tr><th>when</th><th>session</th><th>page</th><th>status</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>09:14:22</td><td>s_8f3a…</td><td>/post.html</td>
+              <td><span style="color: var(--success);">● ok</span></td>
+              <td></td>
+            </tr>
+            <tr class="row-error">
+              <td colspan="5"><span class="ico">‼</span>Row s_d12c… failed to load · <a href="#" style="color: var(--failure); text-decoration: none;">retry just this one</a></td>
+            </tr>
+            <tr>
+              <td>08:55:12</td><td>s_a1bf…</td><td>/index.html</td>
+              <td><span style="color: var(--success);">● ok</span></td>
+              <td></td>
+            </tr>
+            <tr class="row-loading">
+              <td><span class="skel" style="width: 4rem;"></span></td>
+              <td><span class="skel" style="width: 5rem;"></span></td>
+              <td><span class="skel" style="width: 8rem;"></span></td>
+              <td><span class="skel" style="width: 3rem;"></span></td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ex-block">
+        <div class="lbl">chart · error</div>
+        <div class="chart-wrap" role="alert">
+          <div class="pile err">
+            <div class="ico">‼</div>
+            <div>Could not render — <a href="#" style="color: var(--failure); text-decoration: none;">retry</a></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ex-block">
+        <div class="lbl">chart · empty (no data in range)</div>
+        <div class="chart-wrap" role="status">
+          <div class="pile">
+            <div class="ico" style="color: var(--grey-soft);">⊘</div>
+            <div>No sessions in this range</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ VALIDATION ════════════ -->
+    <h2 id="validation">Validation</h2>
+    <div>
+      <p class="lede">Field-level feedback in the four semantic colors. The label carries the required-marker; the helper carries the message.</p>
+
+      <div class="ex-block">
+        <div class="field">
+          <label class="lab"><span>Email</span><span class="opt">· optional</span></label>
+          <input type="email" placeholder="you@somewhere.org">
+          <div class="help" style="--ico: 'ⓘ'; color: var(--grey-mid);">We'll only use this for replies to your notes.</div>
+        </div>
+
+        <div class="field success">
+          <label class="lab"><span>Slug</span></label>
+          <input type="text" value="truncated-y-axes">
+          <div class="help">Available — this URL is not taken.</div>
+        </div>
+
+        <div class="field warn">
+          <label class="lab"><span>Title</span><span class="req">*</span></label>
+          <input type="text" value="On the persistence of truncated y-axes which are a kind of decision that authors keep making">
+          <div class="help">Long titles wrap on phones — consider trimming to 60 characters.</div>
+        </div>
+
+        <div class="field error">
+          <label class="lab"><span>Publish date</span><span class="req">*</span></label>
+          <input type="text" value="2026-13-32" aria-invalid="true">
+          <div class="help">Not a valid date — use YYYY-MM-DD.</div>
+        </div>
+
+        <div class="field disabled">
+          <label class="lab"><span>Author</span></label>
+          <input type="text" value="yannik" disabled>
+          <div class="help" style="color: var(--grey-mid);">Locked — sign in as someone else to change.</div>
+        </div>
+      </div>
+
+      <div class="ex-block">
+        <div class="lbl">form-level error summary</div>
+        <div class="err" style="text-align: left; padding: 0.9rem 1rem; justify-items: start;">
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="glyph" style="font-size: 1.2rem;">‼</span>
+            <span class="ttl">2 fields need attention</span>
+          </div>
+          <div class="desc" style="max-width: none;">
+            <ul style="list-style: none; padding: 0; margin: 0;">
+              <li><a href="#" style="color: var(--failure); text-decoration: none;">Publish date</a> — not a valid date</li>
+              <li><a href="#" style="color: var(--urgent); text-decoration: none;">Title</a> — wraps awkwardly on phones (warning)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <nav class="see-also" aria-label="See also">
+      <div class="lbl-row">See also</div>
+      <a href="forms.html"><span class="nm">Forms</span><span class="ds">Validation states applied to fields.</span></a>
+      <a href="overlays.html"><span class="nm">Overlays</span><span class="ds">Where modals and drawers live.</span></a>
+      <a href="widgets.html"><span class="nm">Widgets</span><span class="ds">Every widget should design its non-happy paths.</span></a>
+    </nav>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>This website was modified on <time class="content_modification_date" datetime="2026-05-23 07:02">2026-05-23 07:02</time>.</p>
+    <p class="meta"><a href="colophon.html">colophon</a> · <a href="imprint.html">imprint</a> · <a href="feed.xml">feed</a></p>
+  </footer>
+</body>
+</html>

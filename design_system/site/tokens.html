@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en" data-screen-label="Tokens">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · tokens</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <meta name="description" content="Foundation tokens: type, spacing, radius, border, shadow, z-index, motion, breakpoints.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="Tokens · YTHS">
+  <meta property="og:type" content="website">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <style>
+    /* — Tokens — every foundation token + a visual sample, the
+       CSS-var name, and its value. New components reach for these. */
+
+    table.toks {
+      width: 100%; border-collapse: collapse;
+      font-size: 0.9em;
+    }
+    table.toks th, table.toks td {
+      padding: 0.5rem 0.6rem;
+      text-align: left;
+      border-bottom: 1px solid var(--hairline);
+      vertical-align: middle;
+    }
+    table.toks th {
+      font-weight: inherit;
+      font-size: 0.72em;
+      letter-spacing: 0.1em;
+      color: var(--grey-mid);
+      text-transform: uppercase;
+      padding-bottom: 0.4rem;
+    }
+    table.toks tr:last-child td { border-bottom: none; }
+    table.toks td.var {
+      color: var(--accent-mustard);
+      font-size: 0.92em;
+      white-space: nowrap;
+    }
+    table.toks td.val {
+      color: var(--grey-strong);
+      font-size: 0.85em;
+      white-space: nowrap;
+    }
+    table.toks td.role {
+      color: var(--grey-mid);
+      font-size: 0.9em;
+    }
+    table.toks td.sample { width: 9rem; }
+
+    /* Sample displays */
+    .s-space {
+      background: color-mix(in oklab, var(--highlight) 50%, var(--bg));
+      height: 0.8rem;
+    }
+    .s-radius {
+      width: 2rem; height: 2rem;
+      background: color-mix(in oklab, var(--highlight) 18%, var(--bg));
+      border: 1px solid var(--highlight);
+    }
+    .s-border {
+      width: 6rem; height: 1rem;
+      border-bottom-style: solid;
+      border-bottom-color: var(--fg);
+      display: inline-block;
+    }
+    .s-shadow {
+      width: 5rem; height: 2rem;
+      background: var(--bg);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      display: inline-block;
+    }
+    .s-motion {
+      width: 5rem; height: 1rem;
+      background: color-mix(in oklab, var(--highlight) 18%, var(--bg));
+      border: 1px solid var(--highlight);
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+    }
+    .s-motion::after {
+      content: ""; position: absolute; top: 0; bottom: 0; left: -30%;
+      width: 30%;
+      background: var(--highlight);
+      animation: slide 1.8s infinite var(--ease, linear);
+    }
+    @keyframes slide {
+      0%   { transform: translateX(0%); }
+      50%  { transform: translateX(330%); }
+      100% { transform: translateX(330%); }
+    }
+
+    /* Type-scale samples (em-based on a fixed base) */
+    .type-base { font-size: 1rem; line-height: 1.5; color: var(--fg); }
+    .type-display { font-size: var(--text-display); line-height: 1.2; }
+    .type-title   { font-size: var(--text-title);   line-height: 1.3; }
+    .type-body    { font-size: var(--text-body);    line-height: 1.55; }
+    .type-caption { font-size: var(--text-caption); line-height: 1.4;  color: var(--grey-mid); }
+    .type-small   { font-size: var(--text-small);   line-height: 1.4;  color: var(--grey-mid); }
+    .type-micro   { font-size: var(--text-micro);   line-height: 1.4;  color: var(--grey-mid); letter-spacing: 0.1em; text-transform: uppercase; }
+
+    .lede { max-width: 62ch; color: var(--grey-strong); margin-bottom: 0.5rem; }
+
+    /* Breakpoint samples */
+    .bp-row {
+      display: grid;
+      grid-template-columns: 5rem 1fr;
+      gap: 0.8rem;
+      align-items: center;
+      padding: 0.3rem 0;
+    }
+    .bp-row .bar {
+      height: 6px; background: var(--grey-soft); border-radius: 999px;
+      position: relative;
+      max-width: 100%;
+    }
+    .bp-row .bar i {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      background: var(--highlight); border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+  <header>
+    <nav class="site" aria-label="Main navigation">
+      <a href="index.html">stream</a>
+      <span class="sep">·</span>
+      <a href="archive.html">archive</a>
+      <span class="sep">·</span>
+      <a href="about.html">about</a>
+      <span class="sep">·</span>
+      <a href="widgets.html">widgets</a>
+      <span class="sep">·</span>
+      <a href="glyphs.html">glyphs</a>
+      <span class="sep">·</span>
+      <a class="urgent" href="mailto:yannikATyths.de">connect</a>
+    </nav>
+    <a class="hero-link" href="https://nuunamnir.com" rel="noopener">art portfolio</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>YTHS</h1>
+    <div class="content">
+
+    <h2 id="tokens">Tokens</h2>
+    <div>
+      <p class="lede">The system's foundation: every named value referenced by name throughout the rest of the design. Tokens live in <code>default.css</code> on <code>:root</code>; theme overrides only touch the color tokens.</p>
+    </div>
+
+    <!-- ════════════ TYPE ════════════ -->
+    <h2 id="type">Type</h2>
+    <div>
+      <p class="lede">Six roles, em-based so the scale adapts when the user zooms or when a section sets a custom <code>font-size</code>.</p>
+      <table class="toks">
+        <thead><tr><th>role</th><th>var</th><th>value</th><th>sample</th></tr></thead>
+        <tbody>
+          <tr><td>display</td><td class="var">--text-display</td><td class="val">1.6em</td><td><span class="type-display">YTHS</span></td></tr>
+          <tr><td>title</td><td class="var">--text-title</td><td class="val">1.2em</td><td><span class="type-title">Section title</span></td></tr>
+          <tr><td>body</td><td class="var">--text-body</td><td class="val">1em</td><td><span class="type-body">Body prose at the reading column.</span></td></tr>
+          <tr><td>caption</td><td class="var">--text-caption</td><td class="val">0.85em</td><td><span class="type-caption">Caption next to a figure or chart.</span></td></tr>
+          <tr><td>small</td><td class="var">--text-small</td><td class="val">0.78em</td><td><span class="type-small">small label, byline</span></td></tr>
+          <tr><td>micro</td><td class="var">--text-micro</td><td class="val">0.72em</td><td><span class="type-micro">eyebrow</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ════════════ SPACING ════════════ -->
+    <h2 id="spacing">Spacing</h2>
+    <div>
+      <p class="lede">Base unit 4px (0.25rem). Use these for padding, gap, and margin. Anything outside the scale is a smell.</p>
+      <table class="toks">
+        <thead><tr><th>name</th><th>var</th><th>value</th><th>sample</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td class="var">--space-1</td><td class="val">0.25rem · 4px</td><td><span class="s-space" style="width: 0.25rem;"></span></td></tr>
+          <tr><td>2</td><td class="var">--space-2</td><td class="val">0.5rem · 8px</td><td><span class="s-space" style="width: 0.5rem;"></span></td></tr>
+          <tr><td>3</td><td class="var">--space-3</td><td class="val">0.75rem · 12px</td><td><span class="s-space" style="width: 0.75rem;"></span></td></tr>
+          <tr><td>4</td><td class="var">--space-4</td><td class="val">1rem · 16px</td><td><span class="s-space" style="width: 1rem;"></span></td></tr>
+          <tr><td>6</td><td class="var">--space-6</td><td class="val">1.5rem · 24px</td><td><span class="s-space" style="width: 1.5rem;"></span></td></tr>
+          <tr><td>8</td><td class="var">--space-8</td><td class="val">2rem · 32px</td><td><span class="s-space" style="width: 2rem;"></span></td></tr>
+          <tr><td>12</td><td class="var">--space-12</td><td class="val">3rem · 48px</td><td><span class="s-space" style="width: 3rem;"></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ════════════ RADIUS ════════════ -->
+    <h2 id="radius">Radius</h2>
+    <div>
+      <table class="toks">
+        <thead><tr><th>role</th><th>var</th><th>value</th><th class="sample">sample</th></tr></thead>
+        <tbody>
+          <tr><td>sm</td><td class="var">--radius-sm</td><td class="val">1px</td><td><div class="s-radius" style="border-radius: var(--radius-sm);"></div></td></tr>
+          <tr><td>md · default</td><td class="var">--radius-md</td><td class="val">2px</td><td><div class="s-radius" style="border-radius: var(--radius-md);"></div></td></tr>
+          <tr><td>lg</td><td class="var">--radius-lg</td><td class="val">2px</td><td><div class="s-radius" style="border-radius: var(--radius-lg);"></div></td></tr>
+          <tr><td>pill</td><td class="var">--radius-pill</td><td class="val">999px</td><td><div class="s-radius" style="border-radius: 999px;"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ════════════ BORDER ════════════ -->
+    <h2 id="border">Border</h2>
+    <div>
+      <table class="toks">
+        <thead><tr><th>role</th><th>var</th><th>value</th><th class="sample">sample</th></tr></thead>
+        <tbody>
+          <tr><td>hairline</td><td class="var">--border-hairline</td><td class="val">0.5px</td><td><span class="s-border" style="border-bottom-width: 0.5px;"></span></td></tr>
+          <tr><td>thin · default</td><td class="var">--border-thin</td><td class="val">1px</td><td><span class="s-border" style="border-bottom-width: 1px;"></span></td></tr>
+          <tr><td>thick</td><td class="var">--border-thick</td><td class="val">2px</td><td><span class="s-border" style="border-bottom-width: 2px;"></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ════════════ SHADOW ════════════ -->
+    <h2 id="shadow">Shadow</h2>
+    <div>
+      <p class="lede">All shadow tokens are now <code>none</code> — the yths desktop is shadowless (picom shadow: false). The roles below are kept so overlays (modal, drawer, popover, toast) can re-point them later; layout cards never use shadow. The samples render flat by design.</p>
+      <table class="toks">
+        <thead><tr><th>role</th><th>var</th><th>used by</th><th class="sample">sample</th></tr></thead>
+        <tbody>
+          <tr><td>sm</td><td class="var">--shadow-sm</td><td class="role">focus tooltip, dropdown</td><td><div class="s-shadow" style="box-shadow: var(--shadow-sm);"></div></td></tr>
+          <tr><td>md</td><td class="var">--shadow-md</td><td class="role">popover, toast</td><td><div class="s-shadow" style="box-shadow: var(--shadow-md);"></div></td></tr>
+          <tr><td>lg</td><td class="var">--shadow-lg</td><td class="role">modal, drawer</td><td><div class="s-shadow" style="box-shadow: var(--shadow-lg);"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ════════════ Z-INDEX ════════════ -->
+    <h2 id="z-index">Z-index</h2>
+    <div>
+      <p class="lede">A scale, not arbitrary values. Anything outside this scale is a bug.</p>
+      <table class="toks">
+        <thead><tr><th>layer</th><th>var</th><th>value</th><th class="role">used by</th></tr></thead>
+        <tbody>
+          <tr><td>base</td><td class="var">--z-base</td><td class="val">0</td><td class="role">flow content</td></tr>
+          <tr><td>dropdown</td><td class="var">--z-dropdown</td><td class="val">100</td><td class="role">menus, comboboxes</td></tr>
+          <tr><td>sticky</td><td class="var">--z-sticky</td><td class="val">200</td><td class="role">sticky headers, footers</td></tr>
+          <tr><td>drawer</td><td class="var">--z-drawer</td><td class="val">300</td><td class="role">slide-in panels</td></tr>
+          <tr><td>modal</td><td class="var">--z-modal</td><td class="val">400</td><td class="role">dialog, confirmation</td></tr>
+          <tr><td>popover</td><td class="var">--z-popover</td><td class="val">500</td><td class="role">attached overlays</td></tr>
+          <tr><td>toast</td><td class="var">--z-toast</td><td class="val">600</td><td class="role">notifications, top of stack</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ════════════ MOTION ════════════ -->
+    <h2 id="motion">Motion</h2>
+    <div>
+      <p class="lede">Four durations and three easings. The system uses the <code>base</code> duration by default; faster on input feedback, slower for large surface changes. All motion is dropped under <code>prefers-reduced-motion</code>.</p>
+      <table class="toks">
+        <thead><tr><th>name</th><th>var</th><th>value</th><th>used by</th></tr></thead>
+        <tbody>
+          <tr><td>instant</td><td class="var">--motion-instant</td><td class="val">0ms</td><td class="role">color/border (no motion)</td></tr>
+          <tr><td>fast</td><td class="var">--motion-fast</td><td class="val">80ms</td><td class="role">hover, focus</td></tr>
+          <tr><td>base · default</td><td class="var">--motion-base</td><td class="val">120ms</td><td class="role">disclosure, segmented switches</td></tr>
+          <tr><td>slow</td><td class="var">--motion-slow</td><td class="val">200ms</td><td class="role">drawer slide, modal fade</td></tr>
+        </tbody>
+      </table>
+      <table class="toks" style="margin-top: 0.6rem;">
+        <thead><tr><th>easing</th><th>var</th><th>value</th><th class="sample">sample</th></tr></thead>
+        <tbody>
+          <tr><td>linear</td><td class="var">--ease-linear</td><td class="val">linear</td><td><div class="s-motion" style="--ease: linear;"></div></td></tr>
+          <tr><td>out · default</td><td class="var">--ease-out</td><td class="val">cubic-bezier(0.16, 1, 0.3, 1)</td><td><div class="s-motion" style="--ease: cubic-bezier(0.16,1,0.3,1);"></div></td></tr>
+          <tr><td>in-out</td><td class="var">--ease-in-out</td><td class="val">cubic-bezier(0.65, 0, 0.35, 1)</td><td><div class="s-motion" style="--ease: cubic-bezier(0.65,0,0.35,1);"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ════════════ BREAKPOINTS ════════════ -->
+    <h2 id="breakpoints">Breakpoints</h2>
+    <div>
+      <p class="lede">Four named widths the system reacts at. CSS-vars cannot be used inside <code>@media</code> queries, so the values are documented here and applied literally.</p>
+      <table class="toks">
+        <thead><tr><th>name</th><th>value</th><th>used by</th></tr></thead>
+        <tbody>
+          <tr><td>sm</td><td class="val">480px</td><td class="role">phone — drop secondary columns</td></tr>
+          <tr><td>md</td><td class="val">720px</td><td class="role">tablet — gutter h2 + 92ch collapses to single column</td></tr>
+          <tr><td>lg</td><td class="val">920px</td><td class="role">small laptop — sidebar collapses on app shell</td></tr>
+          <tr><td>xl</td><td class="val">1200px</td><td class="role">desktop — full layout</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top: 0.6rem; padding: 0.5rem 0.8rem; border: 1px solid var(--hairline); border-radius: var(--radius-md);">
+        <div class="bp-row"><span style="color: var(--grey-mid); font-size: 0.78em;">sm</span><div class="bar"><i style="width: 40%;"></i></div></div>
+        <div class="bp-row"><span style="color: var(--grey-mid); font-size: 0.78em;">md</span><div class="bar"><i style="width: 60%;"></i></div></div>
+        <div class="bp-row"><span style="color: var(--grey-mid); font-size: 0.78em;">lg</span><div class="bar"><i style="width: 77%;"></i></div></div>
+        <div class="bp-row"><span style="color: var(--grey-mid); font-size: 0.78em;">xl</span><div class="bar"><i style="width: 100%;"></i></div></div>
+      </div>
+    </div>
+    <nav class="see-also" aria-label="See also">
+      <div class="lbl-row">See also</div>
+      <a href="principles.html"><span class="nm">Principles</span><span class="ds">Why these tokens, not others.</span></a>
+      <a href="glyphs.html"><span class="nm">Glyphs</span><span class="ds">The semantic mark library.</span></a>
+      <a href="widgets.html"><span class="nm">Widgets</span><span class="ds">Tokens in action.</span></a>
+    </nav>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>This website was modified on <time class="content_modification_date" datetime="2026-05-23 07:02">2026-05-23 07:02</time>.</p>
+    <p class="meta"><a href="colophon.html">colophon</a> · <a href="imprint.html">imprint</a> · <a href="feed.xml">feed</a></p>
+  </footer>
+</body>
+</html>

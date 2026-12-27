@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en" data-screen-label="Colophon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · colophon</title>
+  <link rel="icon" href="favicon.ico">
+  <meta name="description" content="About this site: static HTML, no runtime, tokens via CSS variables, theme follows OS preference.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="Colophon · YTHS">
+  <meta property="og:description" content="About this site: static HTML, no runtime, tokens via CSS variables, theme follows OS preference.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yths.de/colophon.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <style>
+    /* — Colophon —
+       Notes about the site itself: technical choices, fonts, palette,
+       theme behaviour, source, license. Each subsection is small and
+       fits within the standard 62ch reading column. */
+
+    .colo p { max-width: 62ch; color: var(--grey-strong); }
+    .colo p + p { margin-top: 0.5rem; }
+
+    /* A definition-list style for the small facts about the site. */
+    dl.facts {
+      display: grid;
+      grid-template-columns: 8rem 1fr;
+      gap: 0.4rem 1rem;
+      font-size: 0.92em;
+    }
+    dl.facts dt {
+      color: var(--grey-mid);
+      letter-spacing: 0.05em;
+    }
+    dl.facts dd { color: var(--fg); }
+    dl.facts dd a {
+      color: var(--grey-strong);
+      text-decoration: none;
+      padding: 0.08em 0.45em;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    dl.facts dd a:hover {
+      color: var(--fg);
+      border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg));
+      background: color-mix(in oklab, var(--highlight) 12%, var(--bg));
+    }
+    dl.facts dd small { color: var(--grey-mid); margin-left: 0.4rem; }
+
+    /* Palette swatch strip, miniature version */
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+      gap: 0.5rem;
+      margin-top: 0.4rem;
+    }
+    .palette .sw {
+      display: grid; grid-template-columns: 1.2rem 1fr;
+      gap: 0.5rem; align-items: center;
+      font-size: 0.78em;
+    }
+    .palette .sw i {
+      width: 1.2rem; height: 1.2rem; border-radius: var(--radius-md);
+      background: var(--c);
+      border: 1px solid var(--hairline);
+    }
+    .palette .sw .nm { color: var(--fg); }
+    .palette .sw .hx { color: var(--grey-mid); font-size: 0.85em; }
+    .palette .sw .row2 { grid-column: 2; display: flex; gap: 0.4rem; }
+
+    /* Theme demo — two tiny tiles showing the current vs the other theme */
+    .theme-demo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      max-width: 56ch;
+    }
+    .theme-demo .tile {
+      padding: 0.7rem 0.8rem;
+      border: 1px solid var(--grey-soft);
+      border-radius: var(--radius-md);
+      font-size: 0.85em;
+    }
+    .theme-demo .tile .ttl {
+      font-size: 0.7em; letter-spacing: 0.14em;
+      color: var(--grey-mid); text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .theme-demo .tile.dark  { background: var(--g5); color: var(--g1); border-color: var(--g4); }
+    .theme-demo .tile.dark  .ttl { color: var(--g3); }
+    .theme-demo .tile.light { background: var(--g0); color: var(--g5); border-color: var(--g2); }
+    .theme-demo .tile.light .ttl { color: var(--g4); }
+    .theme-demo .tile .dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      margin-right: 0.3rem; vertical-align: 0;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+  <header>
+    <nav class="site" aria-label="Main navigation">
+      <a href="index.html">stream</a>
+      <span class="sep">·</span>
+      <a href="archive.html">archive</a>
+      <span class="sep">·</span>
+      <a href="about.html">about</a>
+      <span class="sep">·</span>
+      <a href="widgets.html">widgets</a>
+      <span class="sep">·</span>
+      <a href="glyphs.html">glyphs</a>
+      <span class="sep">·</span>
+      <a class="urgent" href="mailto:yannikATyths.de">connect</a>
+    </nav>
+    <a class="hero-link" href="https://nuunamnir.com" rel="noopener">art portfolio</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>YTHS</h1>
+    <div class="content colo">
+
+    <h2 id="this-site">This site</h2>
+    <div>
+      <p>A small research log: notes, thoughts, projects and reading, arranged on a time axis. Everything is intentionally static — no JavaScript runtime, no analytics, no third-party assets beyond the font.</p>
+      <p>The design uses the page itself as a calibrated visualisation: the position of each entry, the width of bars, the height of sparklines all encode information. The visuals are part of the writing, not decoration around it.</p>
+    </div>
+
+    <h2 id="tech">Tech</h2>
+    <div>
+      <dl class="facts">
+        <dt>build</dt>
+        <dd>static HTML · no runtime</dd>
+        <dt>weight</dt>
+        <dd>≈ 8 KB per page <small>uncompressed</small></dd>
+        <dt>scripts</dt>
+        <dd>none on the canonical pages <small>the widget gallery uses one tiny inline script to seed a heatmap</small></dd>
+        <dt>fonts</dt>
+        <dd>Iosevka <small>monospace, self-hosted</small></dd>
+        <dt>source</dt>
+        <dd><a href="#">git.yths.de ↗</a></dd>
+        <dt>license</dt>
+        <dd>CC BY-NC-SA 4.0 · text and figures<br><small>code samples MIT</small></dd>
+      </dl>
+    </div>
+
+    <h2 id="palette">Palette</h2>
+    <div>
+      <p>Twelve named tokens. Semantic (highlight, urgent, success, failure) for meaning; four accents for categorical encoding; five neutrals for hierarchy. Same palette across both themes — values change, roles do not.</p>
+      <div class="palette" aria-label="Site palette tokens, current theme">
+        <div class="sw"><i style="--c: var(--highlight)"></i><div><div class="nm">highlight</div></div></div>
+        <div class="sw"><i style="--c: var(--urgent)"></i><div><div class="nm">urgent</div></div></div>
+        <div class="sw"><i style="--c: var(--success)"></i><div><div class="nm">success</div></div></div>
+        <div class="sw"><i style="--c: var(--failure)"></i><div><div class="nm">failure</div></div></div>
+        <div class="sw"><i style="--c: var(--accent-mustard)"></i><div><div class="nm">mustard</div></div></div>
+        <div class="sw"><i style="--c: var(--accent-cyan)"></i><div><div class="nm">cyan</div></div></div>
+        <div class="sw"><i style="--c: var(--accent-lavender)"></i><div><div class="nm">lavender</div></div></div>
+        <div class="sw"><i style="--c: var(--accent-pink)"></i><div><div class="nm">pink</div></div></div>
+      </div>
+    </div>
+
+    <h2 id="theme">Theme</h2>
+    <div>
+      <p>The site reads the operating-system preference (<code>prefers-color-scheme</code>) and renders the matching theme. No toggle, no localStorage, no flash on load — your OS decides. To switch, change your OS appearance setting.</p>
+      <div class="theme-demo">
+        <div class="tile dark">
+          <div class="ttl">dark</div>
+          <span class="dot" style="background:var(--highlight)"></span>highlight<br>
+          <span class="dot" style="background:var(--urgent)"></span>urgent<br>
+          <span class="dot" style="background:var(--success)"></span>success
+        </div>
+        <div class="tile light">
+          <div class="ttl">light</div>
+          <span class="dot" style="background:var(--highlight)"></span>highlight<br>
+          <span class="dot" style="background:var(--urgent)"></span>urgent<br>
+          <span class="dot" style="background:var(--success)"></span>success
+        </div>
+      </div>
+    </div>
+
+    <h2 id="privacy">Privacy</h2>
+    <div>
+      <p>No tracking. No cookies. No third-party requests. Server logs follow my host's default retention. Email me if you want to know what they collect.</p>
+    </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>This website was modified on <time class="content_modification_date" datetime="2026-05-23 07:02">2026-05-23 07:02</time>.</p>
+    <p class="meta"><a href="colophon.html">colophon</a> · <a href="imprint.html">imprint</a> · <a href="feed.xml">feed</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en" data-screen-label="System index">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · system index</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <meta name="description" content="Index of every page in the YTHS template — system pages, content pages, foundation.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="System index · YTHS">
+  <meta property="og:type" content="website">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <style>
+    .lede { max-width: 62ch; color: var(--grey-strong); margin-bottom: 0.6rem; }
+
+    .idx {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+      gap: 0.6rem;
+    }
+    .idx a {
+      display: grid;
+      gap: 0.3rem;
+      padding: 0.6rem 0.7rem;
+      border: var(--border-thin) solid var(--grey-soft);
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--fg);
+      text-decoration: none;
+      transition: border-color var(--motion-fast) var(--ease-out);
+    }
+    .idx a:hover { border-color: var(--highlight); }
+    .idx a .row { display: flex; align-items: baseline; gap: 0.45rem; }
+    .idx a .gl  { color: var(--c, var(--highlight)); font-size: 1em; min-width: 0.9rem; text-align: center; }
+    .idx a .nm  { color: var(--fg); font-size: var(--text-body); }
+    .idx a .ext { color: var(--grey-mid); font-size: 0.78em; font-variant-numeric: tabular-nums; margin-left: auto; }
+    .idx a .ds  { font-size: 0.82em; color: var(--grey-mid); line-height: 1.4; }
+
+    .idx a.fdn { --c: var(--accent-mustard); }
+    .idx a.sys { --c: var(--highlight); }
+    .idx a.ct  { --c: var(--success); }
+    .idx a.ut  { --c: var(--grey-strong); }
+
+    /* Subtle group label inside each card row */
+    .grp-row { display: flex; align-items: center; gap: 0.4rem; font-size: var(--text-micro); letter-spacing: 0.12em; color: var(--grey-mid); text-transform: uppercase; margin-bottom: 0.3rem; }
+    .grp-row .ct { color: var(--grey-mid); font-variant-numeric: tabular-nums; }
+
+    pre.snippet {
+      background: var(--surface);
+      border: var(--border-thin) solid var(--grey-soft);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+      font-size: 0.86em;
+      color: var(--fg);
+      overflow-x: auto;
+      max-width: 62ch;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+  <header>
+    <nav class="site" aria-label="Main navigation">
+      <a href="index.html">stream</a>
+      <span class="sep">·</span>
+      <a href="archive.html">archive</a>
+      <span class="sep">·</span>
+      <a href="about.html">about</a>
+      <span class="sep">·</span>
+      <a href="widgets.html">widgets</a>
+      <span class="sep">·</span>
+      <a href="glyphs.html">glyphs</a>
+      <span class="sep">·</span>
+      <a class="urgent" href="mailto:yannikATyths.de">connect</a>
+    </nav>
+    <a class="hero-link" href="https://nuunamnir.com" rel="noopener">art portfolio</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>YTHS</h1>
+    <div class="content">
+
+    <h2 id="template">Template</h2>
+    <div>
+      <p class="lede">Everything in this folder, indexed by role. Foundation files are imported by every page; system pages document the design vocabulary; content pages demonstrate the vocabulary in real layouts; utility pages cover the edge cases every site needs.</p>
+      <p class="lede">If you only have ten minutes: open <a href="principles.html">principles</a>, then <a href="tokens.html">tokens</a>, then <a href="widgets.html">widgets</a>. That's the whole grammar.</p>
+    </div>
+
+    <h2 id="foundation">Foundation</h2>
+    <div>
+      <div class="grp-row"><span>files imported by every page</span><span class="ct">· 3 files</span></div>
+      <div class="idx">
+        <a class="fdn" href="default.css">
+          <div class="row"><span class="gl">▢</span><span class="nm">default.css</span><span class="ext">5 KB</span></div>
+          <div class="ds">Tokens (color · type · spacing · radius · border · shadow · z · motion) + base layout + a11y media queries.</div>
+        </a>
+        <a class="fdn" href="site.css">
+          <div class="row"><span class="gl">▢</span><span class="nm">site.css</span><span class="ext">3 KB</span></div>
+          <div class="ds">Shared header, nav, hero pill, skip-link.</div>
+        </a>
+        <a class="fdn" href="reset.css">
+          <div class="row"><span class="gl">▢</span><span class="nm">reset.css</span><span class="ext">1 KB</span></div>
+          <div class="ds">Minimal browser reset.</div>
+        </a>
+      </div>
+    </div>
+
+    <h2 id="system">System</h2>
+    <div>
+      <div class="grp-row"><span>the design system itself</span><span class="ct">· 8 pages</span></div>
+      <div class="idx">
+        <a class="sys" href="principles.html">
+          <div class="row"><span class="gl">◉</span><span class="nm">principles</span></div>
+          <div class="ds">Nine commitments. The grammar.</div>
+        </a>
+        <a class="sys" href="tokens.html">
+          <div class="row"><span class="gl">▣</span><span class="nm">tokens</span></div>
+          <div class="ds">Type, spacing, radius, shadow, motion, breakpoints — with samples and var names.</div>
+        </a>
+        <a class="sys" href="glyphs.html">
+          <div class="row"><span class="gl">●</span><span class="nm">glyphs</span></div>
+          <div class="ds">~70 Unicode marks, semantically grouped — state, action, direction, time, layout, data, signal, pointer, keys, structure.</div>
+        </a>
+        <a class="sys" href="widgets.html">
+          <div class="row"><span class="gl">⊞</span><span class="nm">widgets</span></div>
+          <div class="ds">Palette, buttons, inputs, sliders, progress, tables, charts (cartesian + polar), heatmaps, density, networks, maps, figures, code, callouts, footnotes, disclosure, wayfinding.</div>
+        </a>
+        <a class="sys" href="overlays.html">
+          <div class="row"><span class="gl">▥</span><span class="nm">overlays</span></div>
+          <div class="ds">Tooltip, popover, modal, drawer, toast, confirmation.</div>
+        </a>
+        <a class="sys" href="states.html">
+          <div class="row"><span class="gl">◐</span><span class="nm">states</span></div>
+          <div class="ds">Empty, loading skeleton, error, validation — across input, table, chart and card.</div>
+        </a>
+        <a class="sys" href="forms.html">
+          <div class="row"><span class="gl">▤</span><span class="nm">forms</span></div>
+          <div class="ds">Form primitive, every field type, fieldset, wizard, file upload, sticky actions.</div>
+        </a>
+        <a class="sys" href="app.html">
+          <div class="row"><span class="gl">◧</span><span class="nm">app shell</span></div>
+          <div class="ds">Full analytical dashboard: sidebar, header, filter bar, KPI tiles, tabs, datagrid, chart, side panel.</div>
+        </a>
+      </div>
+    </div>
+
+    <h2 id="content">Content</h2>
+    <div>
+      <div class="grp-row"><span>example pages — replace with your own</span><span class="ct">· 7 pages</span></div>
+      <div class="idx">
+        <a class="ct" href="index.html">
+          <div class="row"><span class="gl">⏵</span><span class="nm">stream (home)</span></div>
+          <div class="ds">Landing — research log as a calibrated chart of itself.</div>
+        </a>
+        <a class="ct" href="archive.html">
+          <div class="row"><span class="gl">▤</span><span class="nm">archive</span></div>
+          <div class="ds">Flat list by month — alternative reading mode.</div>
+        </a>
+        <a class="ct" href="about.html">
+          <div class="row"><span class="gl">◯</span><span class="nm">about</span></div>
+          <div class="ds">Info page with topic-rhythm sparklines and a horizontal career axis.</div>
+        </a>
+        <a class="ct" href="post.html">
+          <div class="row"><span class="gl">◆</span><span class="nm">post detail</span></div>
+          <div class="ds">Note with a context strip, lede, prose, inline figure and prev/next.</div>
+        </a>
+        <a class="ct" href="project-atlas.html">
+          <div class="row"><span class="gl">▣</span><span class="nm">project detail</span></div>
+          <div class="ds">Status row, hero figure, method, data, outputs, open questions, related.</div>
+        </a>
+        <a class="ct" href="topic-perception.html">
+          <div class="row"><span class="gl">▍</span><span class="nm">topic detail</span></div>
+          <div class="ds">One topic — frequency chart, co-occurrence, entries.</div>
+        </a>
+        <a class="ct" href="feed.xml">
+          <div class="row"><span class="gl">⚡</span><span class="nm">feed.xml</span><span class="ext">Atom 1.0</span></div>
+          <div class="ds">Six most-recent entries with kind + topic categories.</div>
+        </a>
+      </div>
+    </div>
+
+    <h2 id="utility">Utility</h2>
+    <div>
+      <div class="grp-row"><span>edge cases &amp; meta</span><span class="ct">· 3 pages</span></div>
+      <div class="idx">
+        <a class="ut" href="404.html">
+          <div class="row"><span class="gl">⊘</span><span class="nm">404</span></div>
+          <div class="ds">Not-found with a timeline-gap visual.</div>
+        </a>
+        <a class="ut" href="colophon.html">
+          <div class="row"><span class="gl">ⓘ</span><span class="nm">colophon</span></div>
+          <div class="ds">About the site, palette, theme behaviour.</div>
+        </a>
+        <a class="ut" href="imprint.html">
+          <div class="row"><span class="gl">§</span><span class="nm">imprint</span></div>
+          <div class="ds">German legal page — placeholders to fill in.</div>
+        </a>
+      </div>
+    </div>
+
+    <h2 id="adopt">Adopt</h2>
+    <div>
+      <p class="lede">To turn this into your project:</p>
+      <pre class="snippet"><span style="color: var(--accent-mustard);"># 1. copy the folder into your project</span>
+cp -r yths-template/ ./my-site/
+
+<span style="color: var(--accent-mustard);"># 2. open default.css and rename the highlight color</span>
+:root { --highlight: <span style="color: var(--success);">#4d91c7</span> → <span style="color: var(--success);">#your-brand</span>; }
+
+<span style="color: var(--accent-mustard);"># 3. replace the wordmark in every page</span>
+sed -i <span style="color: var(--success);">'s/&gt;YTHS&lt;/&gt;YOUR BRAND&lt;/g'</span> *.html
+
+<span style="color: var(--accent-mustard);"># 4. replace the sister-site link or remove it</span>
+<span style="color: var(--grey-mid);">edit the `a.hero-link` line in each page's &lt;header&gt;</span>
+
+<span style="color: var(--accent-mustard);"># 5. keep what you need, delete the rest</span>
+<span style="color: var(--grey-mid);">most content pages are demonstrations — index.html and widgets.html are the keepers</span></pre>
+      <p class="lede" style="margin-top: 0.6rem;">See <a href="README.md">README.md</a> for the longer walkthrough.</p>
+    </div>
+    <nav class="see-also" aria-label="See also">
+      <div class="lbl-row">See also</div>
+      <a href="principles.html"><span class="nm">Principles</span><span class="ds">Start here. Nine commitments.</span></a>
+      <a href="tokens.html"><span class="nm">Tokens</span><span class="ds">Then the foundation values.</span></a>
+      <a href="widgets.html"><span class="nm">Widgets</span><span class="ds">Then the library.</span></a>
+    </nav>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>This template was last modified on <time class="content_modification_date" datetime="2026-05-23 07:02">2026-05-23 07:02</time>.</p>
+    <p class="meta"><a href="colophon.html">colophon</a> · <a href="imprint.html">imprint</a> · <a href="feed.xml">feed</a></p>
+  </footer>
+</body>
+</html>

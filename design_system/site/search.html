@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en" data-screen-label="Search">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · search</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <meta name="description" content="Search across the stream — by title, topic and date.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="Search · YTHS">
+  <meta property="og:type" content="website">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <style>
+    .lede { max-width: 62ch; color: var(--grey-strong); margin-bottom: var(--space-3); }
+    .lbl  { font-size: var(--text-micro); letter-spacing: 0.14em; color: var(--grey-mid); text-transform: uppercase; margin-bottom: var(--space-2); }
+
+    /* — Search bar — */
+    form.search {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+      max-width: 62ch;
+    }
+    .search-input {
+      display: flex; align-items: center; gap: var(--space-2);
+      padding: 0.45rem 0.7rem;
+      border: var(--border-thin) solid var(--grey-soft);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+    .search-input:focus-within { border-color: var(--highlight); }
+    .search-input .ico { color: var(--grey-mid); font-size: 1.05em; }
+    .search-input input {
+      flex: 1; min-width: 0;
+      background: transparent; border: none; outline: none;
+      color: var(--fg); font: inherit; font-size: 1em;
+    }
+    .search-input kbd {
+      font-family: inherit; font-size: 0.78em;
+      color: var(--grey-mid);
+      padding: 0.05rem 0.35rem;
+      border: var(--border-thin) solid var(--grey-soft);
+      border-radius: var(--radius-sm);
+    }
+    .search-submit {
+      padding: 0.45rem 1rem;
+      border: var(--border-thin) solid var(--highlight);
+      border-radius: var(--radius-md);
+      background: color-mix(in oklab, var(--highlight) 12%, var(--bg));
+      color: var(--highlight);
+      font: inherit; font-size: 0.9em;
+      cursor: pointer;
+    }
+    .search-submit:hover { background: color-mix(in oklab, var(--highlight) 22%, var(--bg)); color: var(--fg); }
+
+    /* — Filter chip row — */
+    .filters {
+      display: flex; flex-wrap: wrap; gap: var(--space-2);
+      margin-bottom: var(--space-4);
+      max-width: 62ch;
+    }
+    .filters .chip {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.2rem 0.5rem;
+      border: var(--border-thin) solid var(--grey-soft);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-caption);
+      color: var(--grey-strong);
+      cursor: pointer;
+    }
+    .filters .chip:hover { border-color: var(--highlight); color: var(--fg); }
+    .filters .chip.on {
+      border-color: var(--highlight);
+      background: color-mix(in oklab, var(--highlight) 12%, var(--bg));
+      color: var(--fg);
+    }
+    .filters .chip .ct {
+      color: var(--grey-mid); font-size: 0.85em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* — Results — */
+    .results-meta {
+      display: flex; align-items: baseline; gap: var(--space-3);
+      font-size: var(--text-caption); color: var(--grey-mid);
+      max-width: 62ch;
+      margin-bottom: var(--space-2);
+    }
+    .results-meta strong { color: var(--fg); font-weight: inherit; }
+
+    ol.results {
+      list-style: none; padding: 0;
+      max-width: 62ch;
+      display: grid; gap: 0;
+    }
+    ol.results li {
+      display: grid;
+      grid-template-columns: 5rem 0.7rem 1fr;
+      gap: var(--space-3);
+      padding: var(--space-3) 0;
+      align-items: baseline;
+      border-bottom: var(--border-thin) dashed var(--hairline);
+    }
+    ol.results li:last-child { border-bottom: none; }
+    ol.results .when { color: var(--grey-mid); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+    ol.results .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--bg); box-shadow: 0 0 0 1px var(--grey-strong);
+      justify-self: center; align-self: center;
+    }
+    ol.results li[data-k="note"]    .dot { box-shadow: 0 0 0 1px var(--highlight); }
+    ol.results li[data-k="project"] .dot { background: var(--success); box-shadow: 0 0 0 1px var(--success); }
+    ol.results li[data-k="reading"] .dot { box-shadow: 0 0 0 1px var(--accent-lavender); }
+    ol.results li[data-k="thought"] .dot { box-shadow: 0 0 0 1px var(--grey-mid); }
+    ol.results .body { min-width: 0; }
+    ol.results .ttl {
+      color: var(--fg); text-decoration: none;
+      padding: 0.04em 0.4em; margin-left: -0.4em;
+      border: 1px solid transparent; border-radius: var(--radius-md);
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+    ol.results .ttl:hover { border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg)); background: color-mix(in oklab, var(--highlight) 12%, var(--bg)); }
+    ol.results .snippet {
+      margin-top: 0.25rem; font-size: var(--text-caption);
+      color: var(--grey-strong);
+    }
+    ol.results .snippet mark {
+      background: color-mix(in oklab, var(--highlight) 25%, var(--bg));
+      color: inherit; padding: 0 0.1rem; border-radius: 2px;
+    }
+    ol.results .meta {
+      margin-top: 0.3rem;
+      display: flex; gap: var(--space-3);
+      font-size: var(--text-small); color: var(--grey-mid);
+    }
+    ol.results .meta .topic::before {
+      content: "▍"; margin-right: 0.15rem; color: var(--c);
+    }
+    .topic.perception  { --c: var(--accent-pink); }
+    .topic.tools       { --c: var(--accent-cyan); }
+    .topic.method      { --c: var(--failure); }
+    .topic.cartography { --c: var(--success); }
+    .topic.uncertainty { --c: var(--accent-mustard); }
+
+    /* — Empty search state — */
+    .empty {
+      display: grid; justify-items: center; text-align: center;
+      gap: 0.45rem;
+      padding: var(--space-12) var(--space-3);
+      color: var(--grey-mid);
+    }
+    .empty .glyph { font-size: 1.8rem; color: var(--grey-soft); line-height: 1; }
+    .empty .ttl { color: var(--fg); font-size: var(--text-body); }
+    .empty .desc { font-size: var(--text-caption); max-width: 36ch; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+  <header>
+    <nav class="site" aria-label="Main navigation">
+      <a href="index.html">stream</a>
+      <span class="sep">·</span>
+      <a href="archive.html">archive</a>
+      <span class="sep">·</span>
+      <a href="about.html">about</a>
+      <span class="sep">·</span>
+      <a href="widgets.html">widgets</a>
+      <span class="sep">·</span>
+      <a href="glyphs.html">glyphs</a>
+      <span class="sep">·</span>
+      <a class="urgent" href="mailto:yannikATyths.de">connect</a>
+    </nav>
+    <a class="hero-link" href="https://nuunamnir.com" rel="noopener">art portfolio</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>YTHS</h1>
+    <div class="content">
+
+    <h2 id="search">Search</h2>
+    <div>
+      <p class="lede">Find any entry by title, body, topic, or date. The form below submits to a static search endpoint; you can also press <kbd style="font-family: inherit; padding: 0.05rem 0.3rem; border: 1px solid var(--grey-soft); border-radius: var(--radius-md); color: var(--grey-strong);">/</kbd> on any page to jump here.</p>
+
+      <form class="search" method="get" action="search.html">
+        <div class="search-input">
+          <span class="ico">⌕</span>
+          <input type="search" name="q" value="truncated" placeholder="search the stream…" aria-label="Search query" autofocus>
+          <kbd>/</kbd>
+        </div>
+        <button class="search-submit" type="submit">search</button>
+      </form>
+
+      <div class="filters" role="group" aria-label="Filter results">
+        <span class="chip on">all <span class="ct">3</span></span>
+        <span class="chip">notes <span class="ct">1</span></span>
+        <span class="chip">projects <span class="ct">1</span></span>
+        <span class="chip">readings <span class="ct">1</span></span>
+        <span class="chip">thoughts <span class="ct">0</span></span>
+        <span class="chip">past year</span>
+      </div>
+    </div>
+
+    <h2 id="results">Results</h2>
+    <div>
+      <div class="results-meta">
+        <span><strong>3 matches</strong> for "truncated"</span>
+        <span>·</span>
+        <span>sorted by relevance</span>
+      </div>
+      <ol class="results">
+        <li data-k="note">
+          <span class="when">19 May 2026</span>
+          <span class="dot"></span>
+          <div class="body">
+            <a class="ttl" href="post.html">On the persistence of <mark>truncated</mark> y-axes</a>
+            <p class="snippet">… <mark>truncated</mark> y-axes have outlived every effort to retire them. A bad default does not have to win each argument — it has only to never lose decisively …</p>
+            <div class="meta">
+              <span>note · ~4 min</span>
+              <span class="topic perception">perception</span>
+              <span class="topic tools">tools</span>
+              <span class="topic method">method</span>
+            </div>
+          </div>
+        </li>
+        <li data-k="thought">
+          <span class="when">21 May 2026</span>
+          <span class="dot"></span>
+          <div class="body">
+            <a class="ttl" href="#">A legend is itself a hypothesis</a>
+            <p class="snippet">… related: the <mark>truncated</mark>-axis convention is also a legend — the omission of the zero-baseline is itself a claim about what change matters …</p>
+            <div class="meta">
+              <span>thought</span>
+              <span class="topic perception">perception</span>
+            </div>
+          </div>
+        </li>
+        <li data-k="reading">
+          <span class="when">17 May 2026</span>
+          <span class="dot"></span>
+          <div class="body">
+            <a class="ttl" href="#">Cleveland — <cite>The Elements of Graphing Data</cite></a>
+            <p class="snippet">… chapter on baseline conventions discusses <mark>truncated</mark> axes as a perceptual hazard, not just a stylistic one …</p>
+            <div class="meta">
+              <span>reading · 1985</span>
+              <span class="topic perception">perception</span>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <h2 id="empty">No results</h2>
+    <div>
+      <p class="lede">A demo of the empty state when a query matches nothing:</p>
+      <div class="empty">
+        <div class="glyph">⊘</div>
+        <div class="ttl">No entries match "candlestick"</div>
+        <div class="desc">Try a shorter term, or remove the kind filter to widen the search.</div>
+      </div>
+    </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>This website was modified on <time class="content_modification_date" datetime="2026-05-23 07:02">2026-05-23 07:02</time>.</p>
+    <p class="meta"><a href="colophon.html">colophon</a> · <a href="imprint.html">imprint</a> · <a href="feed.xml">feed</a></p>
+  </footer>
+</body>
+</html>

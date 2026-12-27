@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en" data-screen-label="02 About">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · about</title>
+  <link rel="icon" href="favicon.ico">
+  <meta name="description" content="Independent research into how patterns emerge from complexity — the role of data, perception and the environments in which interpretation happens.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="About · YTHS">
+  <meta property="og:description" content="Independent research into how patterns emerge from complexity — the role of data, perception and the environments in which interpretation happens.">
+  <meta property="og:type" content="profile">
+  <meta property="og:url" content="https://yths.de/about.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <style>
+    /* — About — same chart-led philosophy as the stream.
+       Themes: each recurring topic carries a 24-month sparkline.
+       Path: a horizontal year-axis 2017 → now, milestones above and
+       years below the axis line so they read as calibration. */
+
+    .themes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 0.4rem 1.5rem;
+    }
+    .theme {
+      display: grid;
+      grid-template-columns: 0.7rem 1fr 2rem;
+      align-items: center;
+      column-gap: 0.6rem;
+      padding: 0.45rem 0;
+      border-bottom: 1px dashed var(--hairline);
+    }
+    .theme i {
+      width: 0.6rem; height: 0.6rem; border-radius: 50%;
+      background: var(--c);
+    }
+    .theme .name { font-size: 0.95em; color: var(--fg); }
+    .theme .pct {
+      text-align: right; font-size: 0.78em;
+      color: var(--grey-mid); font-variant-numeric: tabular-nums;
+    }
+    .theme .spark {
+      grid-column: 1 / -1;
+      margin-top: 0.15rem;
+      height: 16px;
+      color: var(--c);
+    }
+    .theme .spark svg { width: 100%; height: 100%; display: block; }
+    .theme .spark .area { fill: currentColor; opacity: 0.18; }
+    .theme .spark .line { fill: none; stroke: currentColor; stroke-width: 1; }
+    .theme .spark .dot  { fill: currentColor; }
+
+    .uncertainty { --c: var(--accent-mustard); }
+    .perception  { --c: var(--accent-pink); }
+    .tools       { --c: var(--accent-cyan); }
+    .method      { --c: var(--failure); }
+    .cartography { --c: var(--success); }
+    .misc        { --c: var(--grey-strong); }
+
+    .themes-foot {
+      grid-column: 1 / -1;
+      margin-top: 0.5rem;
+      font-size: 0.72em;
+      color: var(--grey-mid);
+      display: flex; justify-content: space-between;
+    }
+
+    /* — Path: a horizontal time axis with milestones — */
+    .path {
+      position: relative;
+      padding: 3.2rem 0 2.4rem 0;
+      margin-top: 0.5rem;
+    }
+    .path .axis {
+      position: relative;
+      height: 1px;
+      background: var(--grey-soft);
+      margin: 0 0.5rem;
+    }
+    /* Year labels live just below the axis line, as calibration. */
+    .path .axis .yr {
+      position: absolute;
+      top: 0.45rem;
+      transform: translateX(-50%);
+      font-size: 0.7em;
+      color: var(--grey-mid);
+      font-variant-numeric: tabular-nums;
+    }
+    .path .axis .tick {
+      position: absolute;
+      top: -3px;
+      width: 1px; height: 7px;
+      background: var(--grey-soft);
+      transform: translateX(-50%);
+    }
+    .path .axis .now {
+      position: absolute;
+      top: -5px; bottom: -5px;
+      width: 1px;
+      background: var(--highlight);
+      transform: translateX(-50%);
+    }
+    .path .axis .now::after {
+      content: "now";
+      position: absolute; top: -1.4rem; left: -0.4rem;
+      color: var(--highlight); font-size: 0.72em;
+    }
+
+    .path .ms {
+      position: absolute;
+      transform: translateX(-50%);
+      text-align: center;
+    }
+    .path .ms i {
+      display: block; margin: 0 auto;
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--bg);
+      box-shadow: 0 0 0 1px var(--c, var(--grey-strong));
+    }
+    .path .ms[data-kind="work"] i    { background: var(--success); box-shadow: 0 0 0 1px var(--success); }
+    .path .ms[data-kind="study"] i   { box-shadow: 0 0 0 1px var(--highlight); }
+    .path .ms[data-kind="release"] i { background: var(--accent-mustard); box-shadow: 0 0 0 1px var(--accent-mustard); }
+    .path .ms[data-kind="read"] i    { box-shadow: 0 0 0 1px var(--grey-strong); }
+
+    .path .ms .lbl {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: 0.78em;
+      color: var(--fg);
+    }
+    .path .ms .lbl small {
+      display: block;
+      color: var(--grey-mid);
+      font-size: 0.78em;
+      letter-spacing: 0.02em;
+    }
+    .path .ms.up   .lbl { bottom: 0.9rem; }
+    .path .ms.down .lbl { top: 1.8rem; }
+
+    .bio p { max-width: 62ch; color: var(--grey-strong); }
+    .bio p + p { margin-top: 0.6rem; }
+
+    .contact {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.3rem 1rem;
+      font-size: 0.92em;
+    }
+    .contact dt { color: var(--grey-mid); letter-spacing: 0.05em; }
+    .contact dd a { color: var(--fg); text-decoration: none; padding: 0.08em 0.45em; margin-left: -0.45em; border: 1px solid transparent; border-radius: var(--radius-md); transition: background 120ms ease, border-color 120ms ease, color 120ms ease; }
+    .contact dd a:hover { border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg)); background: color-mix(in oklab, var(--highlight) 12%, var(--bg)); }
+    .contact dd a.urgent { color: var(--urgent); border-color: color-mix(in oklab, var(--urgent) 30%, var(--bg)); }
+    .contact dd a.urgent:hover { color: var(--bg); background: var(--urgent); border-color: var(--urgent); }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="site" aria-label="Main navigation">
+      <a href="index.html">stream</a>
+      <span class="sep">·</span>
+      <a href="archive.html">archive</a>
+      <span class="sep">·</span>
+      <a class="current" href="about.html">about</a>
+      <span class="sep">·</span>
+      <a href="widgets.html">widgets</a>
+      <span class="sep">·</span>
+      <a href="glyphs.html">glyphs</a>
+      <span class="sep">·</span>
+      <a class="urgent" href="mailto:yannikATyths.de">connect</a>
+    </nav>
+    <a class="hero-link" href="https://nuunamnir.com" rel="noopener">art portfolio</a>
+  </header>
+
+  <main>
+    <h1>YTHS</h1>
+    <div class="content">
+
+    <h2 id="info">Info</h2>
+    <div class="bio">
+      <blockquote class="q">
+        <p>Do I contradict myself?</p>
+        <p>Very well then I contradict myself,</p>
+        <p>(I am large, I contain multitudes.)</p>
+        <footer><cite>Walt Whitman</cite> · <small>Song of Myself</small> · <small>1892</small></footer>
+      </blockquote>
+      <p>Independent research into how patterns emerge from complexity — the role of data, perception, and the environments in which interpretation happens.</p>
+      <p>A central concern is the responsible communication of quantitative information. Data should become understandable without becoming reductive.</p>
+    </div>
+
+    <h2 id="themes">Themes</h2>
+    <div>
+      <div class="themes" aria-label="Recurring themes, last 24 months">
+        <div class="theme uncertainty">
+          <i></i><span class="name">uncertainty</span><span class="pct">24%</span>
+          <div class="spark">
+            <svg viewBox="0 0 100 16" preserveAspectRatio="none">
+              <path class="area" d="M0,16 L0,12 L10,11 L20,12 L30,9 L40,10 L50,7 L60,9 L70,5 L80,6 L90,3 L100,4 L100,16 Z"/>
+              <polyline class="line" points="0,12 10,11 20,12 30,9 40,10 50,7 60,9 70,5 80,6 90,3 100,4"/>
+              <circle class="dot" cx="100" cy="4" r="1.5"/>
+            </svg>
+          </div>
+        </div>
+        <div class="theme perception">
+          <i></i><span class="name">perception</span><span class="pct">18%</span>
+          <div class="spark">
+            <svg viewBox="0 0 100 16" preserveAspectRatio="none">
+              <path class="area" d="M0,16 L0,13 L10,11 L20,9 L30,11 L40,13 L50,10 L60,8 L70,10 L80,8 L90,6 L100,8 L100,16 Z"/>
+              <polyline class="line" points="0,13 10,11 20,9 30,11 40,13 50,10 60,8 70,10 80,8 90,6 100,8"/>
+              <circle class="dot" cx="100" cy="8" r="1.5"/>
+            </svg>
+          </div>
+        </div>
+        <div class="theme tools">
+          <i></i><span class="name">tools</span><span class="pct">15%</span>
+          <div class="spark">
+            <svg viewBox="0 0 100 16" preserveAspectRatio="none">
+              <path class="area" d="M0,16 L0,14 L10,13 L20,14 L30,12 L40,13 L50,11 L60,10 L70,7 L80,8 L90,5 L100,3 L100,16 Z"/>
+              <polyline class="line" points="0,14 10,13 20,14 30,12 40,13 50,11 60,10 70,7 80,8 90,5 100,3"/>
+              <circle class="dot" cx="100" cy="3" r="1.5"/>
+            </svg>
+          </div>
+        </div>
+        <div class="theme method">
+          <i></i><span class="name">method</span><span class="pct">12%</span>
+          <div class="spark">
+            <svg viewBox="0 0 100 16" preserveAspectRatio="none">
+              <path class="area" d="M0,16 L0,13 L10,14 L20,11 L30,13 L40,10 L50,12 L60,9 L70,11 L80,8 L90,10 L100,7 L100,16 Z"/>
+              <polyline class="line" points="0,13 10,14 20,11 30,13 40,10 50,12 60,9 70,11 80,8 90,10 100,7"/>
+              <circle class="dot" cx="100" cy="7" r="1.5"/>
+            </svg>
+          </div>
+        </div>
+        <div class="theme cartography">
+          <i></i><span class="name">cartography</span><span class="pct">9%</span>
+          <div class="spark">
+            <svg viewBox="0 0 100 16" preserveAspectRatio="none">
+              <path class="area" d="M0,16 L0,14 L10,14 L20,14 L30,14 L40,13 L50,14 L60,12 L70,10 L80,7 L90,5 L100,4 L100,16 Z"/>
+              <polyline class="line" points="0,14 10,14 20,14 30,14 40,13 50,14 60,12 70,10 80,7 90,5 100,4"/>
+              <circle class="dot" cx="100" cy="4" r="1.5"/>
+            </svg>
+          </div>
+        </div>
+        <div class="theme misc">
+          <i></i><span class="name">misc</span><span class="pct">22%</span>
+          <div class="spark">
+            <svg viewBox="0 0 100 16" preserveAspectRatio="none">
+              <path class="area" d="M0,16 L0,11 L20,12 L40,10 L60,13 L80,11 L100,12 L100,16 Z"/>
+              <polyline class="line" points="0,11 20,12 40,10 60,13 80,11 100,12"/>
+              <circle class="dot" cx="100" cy="12" r="1.5"/>
+            </svg>
+          </div>
+        </div>
+        <div class="themes-foot">
+          <span>24 months · 124 entries</span>
+          <span>share of all entries</span>
+        </div>
+      </div>
+    </div>
+
+    <h2 id="path">Path</h2>
+    <div>
+      <div class="path" aria-label="Selected work and reading, 2017 to today">
+        <div class="axis">
+          <span class="tick" style="left:0%;"></span>
+          <span class="tick" style="left:11.1%;"></span>
+          <span class="tick" style="left:22.2%;"></span>
+          <span class="tick" style="left:33.3%;"></span>
+          <span class="tick" style="left:44.4%;"></span>
+          <span class="tick" style="left:55.5%;"></span>
+          <span class="tick" style="left:66.6%;"></span>
+          <span class="tick" style="left:77.7%;"></span>
+          <span class="tick" style="left:88.8%;"></span>
+          <span class="tick" style="left:100%;"></span>
+
+          <span class="yr" style="left:0%;">2017</span>
+          <span class="yr" style="left:11.1%;">2018</span>
+          <span class="yr" style="left:22.2%;">2019</span>
+          <span class="yr" style="left:33.3%;">2020</span>
+          <span class="yr" style="left:44.4%;">2021</span>
+          <span class="yr" style="left:55.5%;">2022</span>
+          <span class="yr" style="left:66.6%;">2023</span>
+          <span class="yr" style="left:77.7%;">2024</span>
+          <span class="yr" style="left:88.8%;">2025</span>
+
+          <span class="now" style="left:100%;"></span>
+
+          <div class="ms up" data-kind="study" style="left:3%;">
+            <i></i><div class="lbl">studies begin<small>2017</small></div>
+          </div>
+          <div class="ms down" data-kind="study" style="left:24%;">
+            <i></i><div class="lbl">thesis<small>2019</small></div>
+          </div>
+          <div class="ms up" data-kind="work" style="left:38%;">
+            <i></i><div class="lbl">applied research<small>2020</small></div>
+          </div>
+          <div class="ms down" data-kind="release" style="left:54%;">
+            <i></i><div class="lbl">first atlas<small>2022</small></div>
+          </div>
+          <div class="ms up" data-kind="work" style="left:67%;">
+            <i></i><div class="lbl">independent practice<small>2023</small></div>
+          </div>
+          <div class="ms down" data-kind="release" style="left:82%;">
+            <i></i><div class="lbl">reproducibility toolkit<small>2024</small></div>
+          </div>
+          <div class="ms up" data-kind="read" style="left:94%;">
+            <i></i><div class="lbl">current writing<small>2026</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 id="reach">Reach</h2>
+    <dl class="contact">
+      <dt>mail</dt>
+      <dd><a class="urgent" href="mailto:yannikATyths.de">yannik AT yths.de</a></dd>
+      <dt>art</dt>
+      <dd><a class="urgent" href="https://nuunamnir.com" rel="noopener">nuunamnir.com ↗</a></dd>
+      <dt>source</dt>
+      <dd><a href="#">git.yths.de ↗</a></dd>
+    </dl>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>This website was modified on <time class="content_modification_date" datetime="2026-05-23 07:02">2026-05-23 07:02</time> and its size is <data class="content_added content" value="+000003">┴</data><data class="content_added content" value="+000015">┴</data><data class="content_added content" value="+000192">┴</data><data class="content_added content" value="+000080">┴</data><data class="content_added content" value="+000003">┴</data> <data class="content_size" value="00007842">7842 bytes</data>.</p>
+    <p class="meta"><a href="colophon.html">colophon</a> · <a href="imprint.html">imprint</a> · <a href="feed.xml">feed</a></p>
+  </footer>
+</body>
+</html>

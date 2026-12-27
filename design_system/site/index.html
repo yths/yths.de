@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en" data-screen-label="01 Stream (home)">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · stream</title>
+  <link rel="icon" href="favicon.ico">
+  <meta name="description" content="A research log — notes, thoughts, projects and reading, arranged on a time axis.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="YTHS · stream">
+  <meta property="og:description" content="A research log — notes, thoughts, projects and reading, arranged on a time axis.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yths.de/">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <style>
+    /* — Landing —
+       The stream as a small calibrated chart of itself. Four columns
+       share one vertical time axis (12px per day):
+         · months + weekly ticks
+         · posts/week as horizontal bars
+         · the entries, with a faint cumulative count behind
+         · reading minutes/week as a vertical sparkline
+       Entries are placed at days-back × 12px, but each one is also
+       shoved down past the previous entry's bottom edge + a min gap.
+       Dense periods cluster; older entries breathe; nothing overlaps. */
+
+    .timeline {
+      position: relative;
+      display: grid;
+      grid-template-columns: 3.5rem 3rem 1fr 4rem;
+      column-gap: 1rem;
+      margin-top: 1.6rem;
+    }
+
+    /* Column headers replace the old legend strip */
+    .timeline .col-head {
+      position: absolute;
+      top: -1.3rem;
+      font-size: 0.65em;
+      letter-spacing: 0.12em;
+      color: var(--grey-soft);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* col 1 — calendar */
+    .axis { position: relative; border-right: 1px solid var(--grey-soft); }
+    .axis .month {
+      position: absolute; right: 0.5rem; text-align: right;
+      color: var(--grey-strong); font-size: 0.8em; letter-spacing: 0.05em;
+    }
+    .axis .month small { display: block; color: var(--grey-mid); font-size: 0.8em; }
+    .axis .week {
+      position: absolute; right: -0.27rem; width: 0.3rem; height: 1px;
+      background: var(--grey-soft);
+    }
+    .axis .today {
+      position: absolute; right: 0; left: 0; height: 0;
+      border-top: 1px dashed color-mix(in oklab, var(--highlight) 53%, var(--bg));
+    }
+
+    /* col 2 — density bars: posts/week */
+    .density { position: relative; border-right: 1px solid var(--hairline); }
+    .density .bar {
+      position: absolute; right: 0; height: 4px;
+      background: var(--highlight); opacity: 0.85;
+    }
+    .density .scale {
+      position: absolute; left: 0.2rem;
+      font-size: 0.65em; color: var(--grey-mid);
+    }
+
+    /* col 3 — entries + cumulative line behind */
+    .stage { position: relative; }
+    .stage svg.cumulative {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; overflow: visible;
+    }
+    .stage svg.cumulative path { fill: none; stroke: var(--grey-mid); stroke-width: 1; opacity: 0.5; }
+    .stage svg.cumulative .step { stroke: var(--grey-soft); stroke-dasharray: 2 2; }
+    .stage svg.cumulative text { fill: var(--grey-mid); font-size: 9px; font-family: inherit; }
+
+    .stage article {
+      position: absolute; left: 0; right: 0;
+      padding-right: 1rem;
+    }
+    .stage article::before {
+      content: ""; position: absolute; left: -1rem; top: 0.55rem;
+      width: 1rem; height: 1px; background: var(--grey-soft);
+    }
+    .stage article::after {
+      content: ""; position: absolute;
+      left: calc(-1rem - 4px); top: calc(0.55rem - 3px);
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--bg); box-shadow: 0 0 0 1px var(--grey-strong);
+    }
+    .stage article[data-kind="project"]::after { background: var(--success); box-shadow: 0 0 0 1px var(--success); }
+    .stage article[data-kind="note"]::after    { box-shadow: 0 0 0 1px var(--highlight); }
+    .stage article[data-kind="reading"]::after { box-shadow: 0 0 0 1px var(--accent-lavender); }
+    .stage article[data-kind="thought"]::after { box-shadow: 0 0 0 1px var(--grey-mid); }
+
+    .stage .when { font-size: 0.78em; color: var(--grey-mid); font-variant-numeric: tabular-nums; margin-bottom: 0.15rem; }
+    .stage h3 { font-weight: inherit; font-size: 1em; margin: 0 0 0.25rem 0; max-width: 62ch; }
+    .stage h3 a { color: inherit; text-decoration: none; padding: 0.04em 0.4em; margin-left: -0.4em; border: 1px solid transparent; border-radius: var(--radius-md); transition: background 120ms ease, border-color 120ms ease; }
+    .stage h3 a:hover { border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg)); background: color-mix(in oklab, var(--highlight) 12%, var(--bg)); }
+    .stage p { color: var(--grey-strong); font-size: 0.94em; max-width: 62ch; }
+    .stage article[data-kind="thought"] p {
+      color: var(--fg); padding-left: 0.5rem; border-left: 2px solid var(--grey-soft);
+    }
+    .stage .more { display: inline-block; margin-top: 0.3rem; font-size: 0.8em; color: var(--grey-mid); }
+    .stage .more::before { content: "→ "; color: var(--highlight); }
+
+    /* col 4 — reading minutes sparkline */
+    .reading { position: relative; border-left: 1px solid var(--hairline); }
+    .reading svg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--accent-lavender); }
+    .reading .scale { position: absolute; left: 0.4rem; font-size: 0.65em; color: var(--grey-mid); }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="site" aria-label="Main navigation">
+      <a class="current" href="index.html">stream</a>
+      <span class="sep">·</span>
+      <a href="archive.html">archive</a>
+      <span class="sep">·</span>
+      <a href="about.html">about</a>
+      <span class="sep">·</span>
+      <a href="widgets.html">widgets</a>
+      <span class="sep">·</span>
+      <a href="glyphs.html">glyphs</a>
+      <span class="sep">·</span>
+      <a class="urgent" href="mailto:yannikATyths.de">connect</a>
+    </nav>
+    <a class="hero-link" href="https://nuunamnir.com" rel="noopener">art portfolio</a>
+  </header>
+
+  <main>
+    <h1>YTHS</h1>
+    <div class="content">
+    <h2 id="stream">Stream</h2>
+    <div class="timeline">
+      <!-- col 1: calendar. Today=0, 12px/day. May 23 at top.
+           Month band starts: MAY at 0, APR at 264 (May 1 = 22d×12),
+           MAR at 624 (Apr 1 = 52d×12), FEB at 996 (Mar 1 = 83d×12). -->
+      <div class="axis" style="height:1080px;">
+        <div class="col-head" style="right:0.5rem; text-align:right;">date</div>
+        <div class="month" style="top:0px;">MAY <small>2026</small></div>
+        <div class="month" style="top:264px;">APR</div>
+        <div class="month" style="top:624px;">MAR</div>
+        <div class="month" style="top:996px;">FEB</div>
+        <!-- weekly ticks at every 84px -->
+        <div class="week" style="top:0px;"></div><div class="week" style="top:84px;"></div>
+        <div class="week" style="top:168px;"></div><div class="week" style="top:252px;"></div>
+        <div class="week" style="top:336px;"></div><div class="week" style="top:420px;"></div>
+        <div class="week" style="top:504px;"></div><div class="week" style="top:588px;"></div>
+        <div class="week" style="top:672px;"></div><div class="week" style="top:756px;"></div>
+        <div class="week" style="top:840px;"></div><div class="week" style="top:924px;"></div>
+        <div class="week" style="top:1008px;"></div>
+        <div class="today" style="top:0px;"></div>
+      </div>
+
+      <!-- col 2: density bars. Each bar starts at top of week, width ∝ posts. -->
+      <div class="density" style="height:1080px;" aria-label="Posts per week.">
+        <div class="col-head" style="left:0;">posts/wk</div>
+        <div class="bar" style="top:0px;   width:100%;"></div>  <!-- wk May 17–23: 3 -->
+        <div class="bar" style="top:84px;  width:66%;"></div>   <!-- wk May 10–16: 2 -->
+        <div class="bar" style="top:252px; width:33%;"></div>   <!-- wk Apr 26–May 2: 1 -->
+        <div class="bar" style="top:588px; width:33%;"></div>   <!-- wk Mar 29–Apr 4: 1 -->
+        <div class="bar" style="top:756px; width:33%;"></div>   <!-- wk Mar 15–21: 1 -->
+        <div class="bar" style="top:1008px;width:33%;"></div>   <!-- wk Feb 22–28: 1 -->
+      </div>
+
+      <!-- col 3: entries + cumulative line behind. Positions computed as
+           max(prev_bottom + min_gap, days_back × 12).  -->
+      <div class="stage" style="height:1080px;">
+        <div class="col-head" style="left:0;">entries · cumulative</div>
+        <svg class="cumulative" viewBox="0 0 400 1080" preserveAspectRatio="none" aria-label="Cumulative entries since February.">
+          <path d="
+            M 380,0
+            L 380,30   L 372,30
+            L 372,116  L 364,116
+            L 364,266  L 356,266
+            L 356,336  L 348,336
+            L 348,486  L 340,486
+            L 340,572  L 332,572
+            L 332,722  L 324,722
+            L 324,832  L 316,832
+            L 316,1008 L 308,1008
+          " />
+          <text x="378" y="11" text-anchor="end">9</text>
+          <text x="298" y="1024" text-anchor="end">0</text>
+          <line class="step" x1="380" y1="0" x2="0" y2="0"/>
+          <line class="step" x1="308" y1="1008" x2="0" y2="1008"/>
+        </svg>
+
+        <article data-kind="thought" style="top:30px;">
+          <div class="when">21 May · 09:14</div>
+          <p>A legend is itself a hypothesis about what the reader will look at first.</p>
+        </article>
+
+        <article data-kind="note" style="top:116px;">
+          <div class="when">19 May · 22:03</div>
+          <h3><a href="post.html">On the persistence of truncated y-axes</a></h3>
+          <p>A bad default does not have to win each argument: it has only to never lose decisively.</p>
+          <span class="more">~4 min</span>
+        </article>
+
+        <article data-kind="reading" style="top:266px;">
+          <div class="when">17 May</div>
+          <p>Read: <cite>Cleveland</cite>, <small>The Elements of Graphing Data</small>, 1985.</p>
+        </article>
+
+        <article data-kind="project" style="top:336px;">
+          <div class="when">14 May</div>
+          <h3><a href="project-atlas.html">Atlas of uncertain coastlines</a></h3>
+          <p>Shorelines treated as probability distributions — first prototype tiles, two hundred draws each.</p>
+          <span class="more">project page · ongoing</span>
+        </article>
+
+        <article data-kind="thought" style="top:486px;">
+          <div class="when">11 May · 07:42</div>
+          <p>Emergence is not aggregation. A sum does not contain its order of operations.</p>
+        </article>
+
+        <article data-kind="note" style="top:572px;">
+          <div class="when">02 May</div>
+          <h3><a href="#">Reproducibility tooling for figures</a></h3>
+          <p>A small pipeline: every chart on this site builds from a checked-in script and a frozen dataset.</p>
+          <span class="more">~6 min</span>
+        </article>
+
+        <article data-kind="thought" style="top:722px;">
+          <div class="when">02 Apr</div>
+          <p>The smallest honest unit of a visualization is not the data point — it is the assumption that made it one.</p>
+        </article>
+
+        <article data-kind="project" style="top:832px;">
+          <div class="when">19 Mar</div>
+          <h3><a href="#">Slow-system telemetry, vol. I</a></h3>
+          <p>A year of measurements from systems that change too slowly to dashboard.</p>
+        </article>
+
+        <article data-kind="reading" style="top:1008px;">
+          <div class="when">28 Feb</div>
+          <p>Read: <cite>Tufte</cite>, <small>Envisioning Information</small>, 1990.</p>
+        </article>
+      </div>
+
+      <!-- col 4: reading minutes/week sparkline. Stretches via preserveAspectRatio. -->
+      <div class="reading" style="height:1080px;" aria-label="Reading minutes per week.">
+        <div class="col-head" style="left:0;">read/wk</div>
+        <svg viewBox="0 0 60 1080" preserveAspectRatio="none">
+          <path d="M 0,0 L 40,20 L 18,86 L 36,154 L 50,221 L 24,288 L 8,355 L 22,422 L 14,490 L 30,557 L 6,624 L 18,691 L 40,758 L 28,826 L 12,893 L 24,960 L 16,1027 L 0,1080 Z" fill="currentColor" opacity="0.10"/>
+          <path d="M 40,20 L 18,86 L 36,154 L 50,221 L 24,288 L 8,355 L 22,422 L 14,490 L 30,557 L 6,624 L 18,691 L 40,758 L 28,826 L 12,893 L 24,960 L 16,1027" fill="none" stroke="currentColor" stroke-width="1" opacity="0.75"/>
+          <circle cx="40" cy="20" r="2" fill="currentColor"/>
+        </svg>
+        <span class="scale" style="top:4px;">6h</span>
+        <span class="scale" style="bottom:4px;">0</span>
+      </div>
+    </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>This website was modified on <time class="content_modification_date" datetime="2026-05-23 07:02">2026-05-23 07:02</time> and its size is <data class="content_added content" value="+000003">┴</data><data class="content_added content" value="+000015">┴</data><data class="content_added content" value="+000192">┴</data><data class="content_added content" value="+000080">┴</data><data class="content_added content" value="+000003">┴</data> <data class="content_size" value="00007842">7842 bytes</data>.</p>
+    <p class="meta"><a href="colophon.html">colophon</a> · <a href="imprint.html">imprint</a> · <a href="feed.xml">feed</a></p>
+  </footer>
+</body>
+</html>

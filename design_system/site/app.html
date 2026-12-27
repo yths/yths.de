@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="en" data-screen-label="App shell · analytical dashboard">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · app shell · sessions</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <meta name="description" content="Analytical app shell template — sidebar nav, header, KPI tiles, filter bar, tabs, datagrid, chart, drawer.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="App shell · YTHS">
+  <meta property="og:type" content="website">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <style>
+    /* — App shell —
+       A full-bleed analytical-app layout layered on top of the same
+       palette + glyph vocabulary. Built with the constraints of the
+       rest of the site: no JS runtime (collapsibles use <details>;
+       toggles use checkboxes); same tokens; same chart language. */
+
+    body { background: var(--bg); color: var(--fg); }
+    body > footer { display: none; } /* the app shell owns the chrome */
+
+    /* Reset the canonical site grid — the app shell takes full width */
+    main.app {
+      display: grid;
+      grid-template-columns: 14rem 1fr;
+      grid-template-rows: 3.2rem 1fr;
+      grid-template-areas:
+        "side header"
+        "side body";
+      height: 100vh;
+      max-height: 100vh;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    /* —— Header —— */
+    .app-header {
+      grid-area: header;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0 1rem;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--bg);
+    }
+    .crumbs {
+      display: flex; align-items: baseline; gap: 0.4rem;
+      font-size: 0.85em; color: var(--grey-mid);
+      min-width: 0;
+      overflow: hidden;
+    }
+    .crumbs a, .crumbs span.here {
+      color: var(--grey-strong); text-decoration: none;
+      padding: 0.08em 0.45em;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .crumbs a:hover {
+      color: var(--fg);
+      border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg));
+      background: color-mix(in oklab, var(--highlight) 12%, var(--bg));
+    }
+    .crumbs .here { color: var(--fg); }
+    .crumbs .sep { color: var(--grey-soft); }
+
+    .header-actions {
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .cmd-launcher {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      padding: 0.3rem 0.5rem 0.3rem 0.6rem;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--grey-mid);
+      font-size: 0.82em;
+      cursor: text;
+      min-width: 16rem;
+    }
+    .cmd-launcher .ph { flex: 1; }
+    .cmd-launcher kbd {
+      font-family: inherit; font-size: 0.95em;
+      padding: 0.05rem 0.3rem;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      color: var(--grey-strong);
+    }
+    .header-actions .icon-btn {
+      width: 1.8rem; height: 1.8rem;
+      display: inline-grid; place-items: center;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      color: var(--grey-mid);
+      cursor: pointer;
+      font-size: 1.05em;
+      background: transparent;
+    }
+    .header-actions .icon-btn:hover { color: var(--fg); border-color: var(--hairline); }
+    .header-actions .icon-btn .dot {
+      position: relative; display: inline-block;
+    }
+    .header-actions .icon-btn .dot::after {
+      content: "";
+      position: absolute; top: -1px; right: -1px;
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--urgent);
+      border: 1px solid var(--bg);
+    }
+    .user {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: var(--radius-md);
+      font-size: 0.85em;
+      cursor: pointer;
+    }
+    .user:hover { background: var(--surface); }
+    .user .avatar {
+      width: 1.4rem; height: 1.4rem;
+      display: inline-grid; place-items: center;
+      border-radius: 50%;
+      background: color-mix(in oklab, var(--highlight) 18%, var(--bg));
+      color: var(--highlight);
+      font-size: 0.7em;
+      letter-spacing: 0.04em;
+    }
+    .user .chev { color: var(--grey-mid); font-size: 0.85em; }
+
+    /* —— Sidebar —— */
+    aside.side {
+      grid-area: side;
+      border-right: 1px solid var(--hairline);
+      background: var(--surface);
+      display: flex; flex-direction: column;
+      overflow-y: auto;
+    }
+    .side .brand {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0 1rem; height: 3.2rem;
+      font-size: 0.95em;
+      border-bottom: 1px solid var(--hairline);
+      color: var(--fg);
+      letter-spacing: 0.08em;
+    }
+    .side .brand b { font-weight: inherit; }
+    .side .brand .sub {
+      color: var(--grey-mid); font-size: 0.8em; letter-spacing: 0;
+    }
+    .side .ws {
+      display: flex; align-items: center; gap: 0.4rem;
+      margin: 0.5rem 0.8rem;
+      padding: 0.35rem 0.5rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--hairline);
+      font-size: 0.82em;
+      cursor: pointer;
+    }
+    .side .ws:hover { border-color: color-mix(in oklab, var(--highlight) 55%, var(--bg)); }
+    .side .ws .glyph { color: var(--accent-mustard); font-size: 1.05em; }
+    .side .ws .lbl { flex: 1; color: var(--fg); }
+    .side .ws .chev { color: var(--grey-mid); }
+
+    .side details {
+      border: none;
+    }
+    .side details > summary {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.3rem 1rem 0.3rem 0.85rem;
+      cursor: pointer;
+      list-style: none;
+      font-size: 0.72em;
+      letter-spacing: 0.14em;
+      color: var(--grey-mid);
+      text-transform: uppercase;
+      user-select: none;
+    }
+    .side details > summary::-webkit-details-marker { display: none; }
+    .side details > summary::before {
+      content: "›";
+      transition: transform 120ms ease;
+      color: var(--grey-soft);
+    }
+    .side details[open] > summary::before { transform: rotate(90deg); }
+
+    .side .nav-group { padding: 0 0.4rem 0.5rem 0.4rem; }
+    .side a.item {
+      display: grid;
+      grid-template-columns: 1.1rem 1fr auto;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.3rem 0.6rem;
+      border-radius: var(--radius-md);
+      color: var(--grey-strong);
+      text-decoration: none;
+      font-size: 0.92em;
+      border: 1px solid transparent;
+    }
+    .side a.item:hover { background: var(--surface); color: var(--fg); }
+    .side a.item.current {
+      background: color-mix(in oklab, var(--highlight) 12%, var(--bg));
+      color: var(--fg);
+    }
+    .side a.item.current .gl { color: var(--highlight); }
+    .side a.item .gl { color: var(--grey-mid); font-size: 1em; text-align: center; }
+    .side a.item .ct {
+      color: var(--grey-mid); font-size: 0.78em;
+      font-variant-numeric: tabular-nums;
+    }
+    .side a.item .ct.live {
+      color: var(--success);
+    }
+    .side a.item .ct.live::before {
+      content: ""; display: inline-block;
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--success); margin-right: 0.3rem;
+      vertical-align: 1px;
+    }
+
+    .side hr {
+      border: none; height: 1px;
+      background: var(--hairline);
+      margin: 0.3rem 0.8rem;
+    }
+
+    .side .user-strip {
+      margin-top: auto;
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.7rem 0.8rem;
+      border-top: 1px solid var(--hairline);
+      font-size: 0.82em;
+    }
+    .side .user-strip .avatar {
+      width: 1.5rem; height: 1.5rem;
+      display: inline-grid; place-items: center;
+      border-radius: 50%;
+      background: color-mix(in oklab, var(--highlight) 18%, var(--bg));
+      color: var(--highlight);
+      font-size: 0.7em;
+    }
+    .side .user-strip .name { color: var(--fg); flex: 1; }
+    .side .user-strip .role { color: var(--grey-mid); font-size: 0.85em; }
+
+    /* —— Body —— */
+    .app-body {
+      grid-area: body;
+      overflow: auto;
+      padding: 1rem 1.4rem 1.4rem 1.4rem;
+      display: flex; flex-direction: column; gap: 1rem;
+    }
+
+    /* Page title + status row */
+    .page-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: baseline;
+      gap: 0.8rem;
+    }
+    .page-head h1 {
+      font-size: 1.1rem;
+      grid-column: auto;
+      text-align: left;
+      margin: 0;
+      letter-spacing: 0;
+    }
+    .page-head h1 small {
+      color: var(--grey-mid);
+      font-size: 0.78em;
+      margin-left: 0.5rem;
+    }
+    .page-head .live-status {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.78em;
+      color: var(--grey-mid);
+    }
+    .page-head .live-status .refresh {
+      cursor: pointer;
+      color: var(--grey-strong);
+      padding: 0.08em 0.45em;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .page-head .live-status .refresh:hover {
+      color: var(--fg);
+      border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg));
+      background: color-mix(in oklab, var(--highlight) 12%, var(--bg));
+    }
+
+    /* —— Filter bar —— */
+    .filterbar {
+      display: flex; flex-wrap: wrap; gap: 0.4rem 0.5rem;
+      align-items: center;
+      padding: 0.4rem 0.6rem;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+    .chip {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.25rem 0.5rem;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      font-size: 0.82em;
+      color: var(--fg);
+      cursor: pointer;
+    }
+    .chip:hover { border-color: color-mix(in oklab, var(--highlight) 50%, var(--bg)); }
+    .chip .k { color: var(--grey-mid); }
+    .chip .v { color: var(--fg); }
+    .chip .x {
+      color: var(--grey-mid); margin-left: 0.2rem;
+      padding: 0 0.15rem;
+    }
+    .chip .x:hover { color: var(--failure); }
+    .chip.active { border-color: color-mix(in oklab, var(--highlight) 70%, var(--bg)); background: color-mix(in oklab, var(--highlight) 8%, var(--bg)); }
+    .chip.live { color: var(--success); border-color: color-mix(in oklab, var(--success) 60%, var(--bg)); background: color-mix(in oklab, var(--success) 10%, var(--bg)); }
+    .chip.live::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--success);
+    }
+    .add-filter {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.25rem 0.5rem;
+      border: 1px dashed var(--hairline);
+      border-radius: var(--radius-md);
+      color: var(--grey-mid);
+      background: transparent;
+      font-size: 0.82em;
+      cursor: pointer;
+    }
+    .add-filter:hover { color: var(--fg); border-color: var(--highlight); }
+    .filterbar .spacer { flex: 1; }
+    .filterbar .clear {
+      font-size: 0.78em; color: var(--grey-strong);
+      padding: 0.08em 0.45em;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+      cursor: pointer;
+    }
+    .filterbar .clear:hover {
+      color: var(--fg);
+      border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg));
+      background: color-mix(in oklab, var(--highlight) 12%, var(--bg));
+    }
+
+    /* —— KPI tile row —— */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+    .kpi {
+      padding: 0.7rem 0.8rem 0.6rem 0.8rem;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      display: grid;
+      grid-template-rows: auto auto auto auto;
+      gap: 0.25rem;
+      background: var(--bg);
+    }
+    .kpi .name {
+      font-size: 0.72em; letter-spacing: 0.1em;
+      color: var(--grey-mid); text-transform: uppercase;
+    }
+    .kpi .v {
+      font-size: 1.3rem;
+      color: var(--fg);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+    .kpi .v small { color: var(--grey-mid); font-size: 0.6em; margin-left: 0.2rem; letter-spacing: 0.05em; }
+    .kpi .delta {
+      font-size: 0.8em;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex; align-items: baseline; gap: 0.35rem;
+    }
+    .kpi .delta.up   { color: var(--success); }
+    .kpi .delta.dn   { color: var(--failure); }
+    .kpi .delta.flat { color: var(--grey-mid); }
+    .kpi .delta .vs  { color: var(--grey-mid); font-size: 0.85em; margin-left: 0.3rem; }
+    .kpi .delta::before { content: ""; }
+    .kpi .delta.up::before { content: "▲ "; font-size: 0.7em; }
+    .kpi .delta.dn::before { content: "▽ "; font-size: 0.7em; }
+    .kpi .delta.flat::before { content: "— "; font-size: 0.7em; }
+    .kpi .spark {
+      height: 22px;
+      color: var(--c, var(--highlight));
+    }
+    .kpi .spark svg { width: 100%; height: 100%; display: block; }
+    .kpi .spark .line { fill: none; stroke: currentColor; stroke-width: 1.1; }
+    .kpi .spark .area { fill: currentColor; opacity: 0.15; }
+    .kpi .spark .target { stroke: var(--grey-mid); stroke-dasharray: 2 2; stroke-width: 0.6; }
+    .kpi.success { --c: var(--success); }
+    .kpi.failure { --c: var(--failure); }
+    .kpi.urgent  { --c: var(--urgent); }
+
+    /* —— Tabs —— */
+    .tabs {
+      display: flex; gap: 0; align-items: center;
+      border-bottom: 1px solid var(--hairline);
+      margin-top: 0.4rem;
+    }
+    .tab {
+      padding: 0.5rem 0.85rem;
+      font-size: 0.9em;
+      color: var(--grey-mid);
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .tab:hover { color: var(--fg); }
+    .tab.current { color: var(--fg); border-bottom-color: var(--highlight); }
+    .tab .ct {
+      font-size: 0.78em;
+      color: var(--grey-mid);
+      font-variant-numeric: tabular-nums;
+      padding: 0 0.3rem;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+    .tab.current .ct { color: var(--highlight); background: color-mix(in oklab, var(--highlight) 14%, var(--bg)); }
+
+    /* —— Card (chart + grid wrapper) —— */
+    .card {
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      display: flex; flex-direction: column;
+    }
+    .card-head {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.55rem 0.8rem;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .card-head .title { color: var(--fg); font-size: 0.95em; }
+    .card-head .sub { color: var(--grey-mid); font-size: 0.78em; }
+    .card-head .spacer { flex: 1; }
+    .card-head .legend { display: flex; gap: 0.7rem; font-size: 0.78em; color: var(--grey-mid); }
+    .card-head .legend i {
+      display: inline-block; width: 8px; height: 8px; border-radius: 2px;
+      background: var(--c); margin-right: 0.3rem; vertical-align: 0;
+    }
+    .card-head .seg {
+      display: inline-flex; padding: 2px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      font-size: 0.78em;
+    }
+    .card-head .seg label {
+      padding: 0.15rem 0.5rem;
+      cursor: pointer; color: var(--grey-mid);
+      border-radius: var(--radius-md);
+    }
+    .card-head .seg input { display: none; }
+    .card-head .seg input:checked + label {
+      background: color-mix(in oklab, var(--highlight) 15%, var(--bg));
+      color: var(--fg);
+    }
+    .card-body { padding: 0.7rem 0.9rem; }
+
+    /* —— Chart: stacked area + bars —— */
+    .chart-stacked svg { width: 100%; height: 220px; display: block; color: var(--fg); }
+    .chart-stacked .gd { stroke: var(--hairline); stroke-width: 0.4; }
+    .chart-stacked .ax { fill: var(--grey-mid); font-size: 9px; font-family: inherit; }
+
+    /* —— DataGrid —— */
+    table.grid {
+      width: 100%; border-collapse: collapse;
+      font-size: 0.88em;
+      font-variant-numeric: tabular-nums;
+    }
+    table.grid thead th {
+      text-align: left;
+      padding: 0.45rem 0.6rem 0.45rem 0.6rem;
+      font-weight: inherit;
+      font-size: 0.72em;
+      letter-spacing: 0.1em;
+      color: var(--grey-mid);
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--surface);
+      white-space: nowrap;
+      position: sticky; top: 0;
+      cursor: pointer;
+      user-select: none;
+    }
+    table.grid thead th:hover { color: var(--fg); }
+    table.grid thead th.sorted { color: var(--fg); }
+    table.grid thead th .sort {
+      color: var(--highlight);
+      margin-left: 0.25rem;
+      font-size: 0.85em;
+    }
+    table.grid thead th.num, table.grid tbody td.num { text-align: right; }
+    table.grid thead th.cb, table.grid tbody td.cb { width: 1.4rem; padding-left: 0.6rem; padding-right: 0; }
+    table.grid tbody td {
+      padding: 0.4rem 0.6rem;
+      border-bottom: 1px solid var(--hairline);
+      color: var(--fg);
+      white-space: nowrap;
+    }
+    table.grid tbody tr:hover { background: var(--surface); }
+    table.grid tbody tr.selected { background: color-mix(in oklab, var(--highlight) 8%, var(--bg)); }
+
+    .cb-input { appearance: none; width: 13px; height: 13px; margin: 0; border: 1px solid var(--grey-mid); border-radius: 2px; cursor: pointer; vertical-align: -2px; }
+    .cb-input:checked { background: var(--highlight); border-color: var(--highlight); box-shadow: inset 0 0 0 2px var(--bg); }
+
+    /* Status pill cell */
+    .pill {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-size: 0.78em;
+      padding: 0.1rem 0.4rem 0.1rem 0.35rem;
+      border-radius: var(--radius-md);
+      border: 1px solid color-mix(in oklab, var(--c, var(--grey-soft)) 55%, var(--bg));
+      color: var(--c, var(--fg));
+      background: color-mix(in oklab, var(--c, var(--grey-soft)) 7%, var(--bg));
+    }
+    .pill::before {
+      content: "●"; font-size: 0.85em; line-height: 1;
+    }
+    .pill.ok    { --c: var(--success); }
+    .pill.warn  { --c: var(--urgent); }
+    .pill.error { --c: var(--failure); }
+    .pill.run   { --c: var(--accent-cyan); }
+    .pill.run::before { content: "◐"; }
+    .pill.queue { --c: var(--grey-mid); }
+    .pill.queue::before { content: "◌"; }
+
+    /* Sparkline cell */
+    .sl {
+      display: inline-block;
+      width: 60px; height: 14px;
+      vertical-align: -3px;
+      color: var(--highlight);
+    }
+    .sl svg { width: 100%; height: 100%; display: block; }
+
+    /* Action menu cell */
+    .actions {
+      color: var(--grey-mid);
+      font-size: 1.1em;
+      cursor: pointer;
+      padding: 0 0.2rem;
+    }
+    .actions:hover { color: var(--fg); }
+
+    /* Grid footer / aggregate row */
+    table.grid tfoot td {
+      padding: 0.45rem 0.6rem;
+      font-size: 0.85em;
+      color: var(--grey-mid);
+      border-top: 1px solid var(--hairline);
+      background: var(--surface);
+      border-bottom: none;
+    }
+    table.grid tfoot td strong { color: var(--fg); font-weight: inherit; }
+
+    /* Pagination row beneath the grid */
+    .pgnt-row {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.5rem 0.8rem;
+      border-top: 1px solid var(--hairline);
+      font-size: 0.8em;
+      color: var(--grey-mid);
+    }
+    .pgnt-row .spacer { flex: 1; }
+    .pgnt-row .ctl {
+      display: inline-grid; place-items: center;
+      width: 1.5rem; height: 1.5rem;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      color: var(--grey-strong);
+      font-size: 0.95em;
+    }
+    .pgnt-row .ctl:hover { border-color: var(--highlight); color: var(--fg); }
+    .pgnt-row .ctl.disabled {
+      color: var(--grey-soft);
+      border-color: var(--hairline);
+      cursor: not-allowed;
+    }
+    .pgnt-row .page-num input {
+      width: 2.5rem; text-align: center;
+      background: transparent;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      color: var(--fg); font-family: inherit; font-size: inherit;
+      padding: 0.15rem 0.3rem;
+    }
+    .pgnt-row .size-sel {
+      background: transparent;
+      border: 1px solid var(--hairline);
+      color: var(--fg); font-family: inherit; font-size: 0.95em;
+      padding: 0.1rem 0.3rem;
+      border-radius: var(--radius-md);
+    }
+
+    /* Cards row layout — datagrid + side panel */
+    .row-split {
+      display: grid;
+      grid-template-columns: 1fr 18rem;
+      gap: 0.8rem;
+    }
+
+    /* Side panel inside body (drawer-ish, but always-visible) */
+    .side-panel { padding: 0.85rem; }
+    .side-panel .lbl {
+      font-size: 0.7em; letter-spacing: 0.14em;
+      color: var(--grey-mid); text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .side-panel .recent {
+      list-style: none; padding: 0;
+      display: flex; flex-direction: column;
+    }
+    .side-panel .recent li {
+      display: grid;
+      grid-template-columns: 3rem 0.75rem 1fr;
+      gap: 0.5rem;
+      padding: 0.3rem 0;
+      align-items: baseline;
+      font-size: 0.85em;
+      border-bottom: 1px dashed var(--hairline);
+    }
+    .side-panel .recent li:last-child { border-bottom: none; }
+    .side-panel .recent .when { color: var(--grey-mid); font-size: 0.9em; font-variant-numeric: tabular-nums; }
+    .side-panel .recent .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--grey-strong); justify-self: center; align-self: center; }
+    .side-panel .recent li[data-k="ok"] .dot    { background: var(--success); }
+    .side-panel .recent li[data-k="warn"] .dot  { background: var(--urgent); }
+    .side-panel .recent li[data-k="error"] .dot { background: var(--failure); }
+    .side-panel .recent .msg { color: var(--fg); }
+    .side-panel .recent .msg small { color: var(--grey-mid); margin-left: 0.3rem; }
+
+    /* Banner alert at the top of the body (above page-head) */
+    .banner {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.45rem 0.7rem;
+      border-radius: var(--radius-md);
+      border: 1px solid color-mix(in oklab, var(--c, var(--highlight)) 50%, var(--bg));
+      background: color-mix(in oklab, var(--c, var(--highlight)) 9%, var(--bg));
+      font-size: 0.85em;
+      color: var(--fg);
+    }
+    .banner::before {
+      content: "ⓘ";
+      color: var(--c, var(--highlight));
+      font-size: 1.05em;
+    }
+    .banner.warn { --c: var(--urgent); }
+    .banner.warn::before { content: "⚠"; }
+    .banner.error { --c: var(--failure); }
+    .banner.error::before { content: "‼"; }
+    .banner .spacer { flex: 1; }
+    .banner .action {
+      color: var(--c, var(--highlight));
+      cursor: pointer;
+      text-decoration: none;
+      border-radius: 2px;
+      padding: 0 0.15em;
+      transition: background 120ms ease;
+    }
+    .banner .action:hover {
+      background: color-mix(in oklab, var(--c, var(--highlight)) 12%, var(--bg));
+    }
+    .banner .x { color: var(--grey-mid); cursor: pointer; padding: 0 0.2rem; }
+    .banner .x:hover { color: var(--fg); }
+
+    /* Responsive: hide sidebar at narrow widths */
+    @media (max-width: 920px) {
+      main.app {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "header"
+          "body";
+      }
+      aside.side { display: none; }
+      .cmd-launcher { min-width: 0; flex: 1; }
+      .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .row-split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+  <main class="app">
+
+    <!-- ════════════ SIDEBAR ════════════ -->
+    <aside class="side" aria-label="Primary navigation">
+      <div class="brand">
+        <b>YTHS</b>
+        <span class="sub">/ analytical</span>
+      </div>
+
+      <div class="ws" title="Switch workspace">
+        <span class="glyph">◰</span>
+        <span class="lbl">research · prod</span>
+        <span class="chev">⌄</span>
+      </div>
+
+      <details open>
+        <summary>Workspace</summary>
+        <div class="nav-group">
+          <a class="item" href="#"><span class="gl">▦</span><span>overview</span><span class="ct"></span></a>
+          <a class="item current" href="#"><span class="gl">⏵</span><span>sessions</span><span class="ct live">live</span></a>
+          <a class="item" href="#"><span class="gl">‼</span><span>errors</span><span class="ct">12</span></a>
+          <a class="item" href="#"><span class="gl">⏱</span><span>latency</span><span class="ct"></span></a>
+          <a class="item" href="#"><span class="gl">∑</span><span>aggregates</span><span class="ct"></span></a>
+        </div>
+      </details>
+
+      <hr>
+
+      <details open>
+        <summary>Series</summary>
+        <div class="nav-group">
+          <a class="item" href="#"><span class="gl">▤</span><span>entries</span><span class="ct">124</span></a>
+          <a class="item" href="#"><span class="gl">▤</span><span>posts</span><span class="ct">42</span></a>
+          <a class="item" href="#"><span class="gl">◐</span><span>drafts</span><span class="ct">8</span></a>
+          <a class="item" href="#"><span class="gl">⌛</span><span>scheduled</span><span class="ct">3</span></a>
+        </div>
+      </details>
+
+      <hr>
+
+      <details>
+        <summary>Saved views</summary>
+        <div class="nav-group">
+          <a class="item" href="#"><span class="gl">◆</span><span>last 7 days</span><span class="ct"></span></a>
+          <a class="item" href="#"><span class="gl">◇</span><span>errors only</span><span class="ct">7</span></a>
+          <a class="item" href="#"><span class="gl">◇</span><span>p95 &gt; 500ms</span><span class="ct"></span></a>
+          <a class="item" href="#"><span class="gl">⊕</span><span>new view</span><span class="ct"></span></a>
+        </div>
+      </details>
+
+      <hr>
+
+      <div class="nav-group">
+        <a class="item" href="#"><span class="gl">⚙</span><span>settings</span><span class="ct"></span></a>
+        <a class="item" href="#"><span class="gl">ⓘ</span><span>help</span><span class="ct"></span></a>
+      </div>
+
+      <div class="user-strip">
+        <span class="avatar">YT</span>
+        <div style="min-width:0;">
+          <div class="name">yannik</div>
+          <div class="role">owner</div>
+        </div>
+        <span style="color: var(--grey-mid);">⌄</span>
+      </div>
+    </aside>
+
+    <!-- ════════════ HEADER ════════════ -->
+    <header class="app-header">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="index.html">stream</a>
+        <span class="sep">/</span>
+        <a href="#">analytical</a>
+        <span class="sep">/</span>
+        <a href="#">workspace</a>
+        <span class="sep">/</span>
+        <span class="here">sessions</span>
+      </nav>
+      <div class="header-actions">
+        <div class="cmd-launcher" role="searchbox">
+          <span style="color: var(--grey-mid);">⌕</span>
+          <span class="ph">jump to anything…</span>
+          <kbd>⌘ K</kbd>
+        </div>
+        <button class="icon-btn" title="Notifications"><span class="dot">⌚</span></button>
+        <button class="icon-btn" title="Help">ⓘ</button>
+        <div class="user">
+          <span class="avatar">YT</span>
+          <span>yannik</span>
+          <span class="chev">⌄</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ════════════ BODY ════════════ -->
+    <div class="app-body" id="main" tabindex="-1">
+
+      <div class="banner warn">
+        <span>Copernicus North-Sea ingest is delayed by ~3 minutes. Tiles for that region will refresh on the next pass.</span>
+        <span class="spacer"></span>
+        <span class="action">view incident</span>
+        <span class="x">✗</span>
+      </div>
+
+      <div class="page-head">
+        <div>
+          <h1>Sessions <small>live · last 24h</small></h1>
+        </div>
+        <div class="live-status">
+          <span>updated 42 s ago</span>
+          <span>·</span>
+          <span class="refresh">↻ refresh</span>
+          <span>·</span>
+          <span style="color: var(--success);">⚡ auto</span>
+        </div>
+      </div>
+
+      <div class="filterbar" aria-label="Filters">
+        <span class="chip active"><span class="k">date:</span><span class="v">14 Mar – 23 May</span><span class="x">✗</span></span>
+        <span class="chip live"><span>live</span></span>
+        <span class="chip"><span class="k">kind:</span><span class="v">note, project</span><span class="x">✗</span></span>
+        <span class="chip"><span class="k">topic:</span><span class="v">perception</span><span class="x">✗</span></span>
+        <span class="chip"><span class="k">status:</span><span class="v">ok, run</span><span class="x">✗</span></span>
+        <button class="add-filter">⊕ filter</button>
+        <span class="spacer"></span>
+        <span class="clear">clear all</span>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi success">
+          <div class="name">sessions · 24h</div>
+          <div class="v">1,284</div>
+          <div class="delta up">+18% <span class="vs">vs prev 24h</span></div>
+          <div class="spark" aria-hidden="true">
+            <svg viewBox="0 0 100 22" preserveAspectRatio="none">
+              <path class="area" d="M0,22 L0,18 L10,16 L20,17 L30,12 L40,14 L50,9 L60,11 L70,7 L80,8 L90,4 L100,6 L100,22 Z"/>
+              <polyline class="line" points="0,18 10,16 20,17 30,12 40,14 50,9 60,11 70,7 80,8 90,4 100,6"/>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="name">pages / session</div>
+          <div class="v">4.2 <small>pages</small></div>
+          <div class="delta up">+6% <span class="vs">vs prev 24h</span></div>
+          <div class="spark" aria-hidden="true">
+            <svg viewBox="0 0 100 22" preserveAspectRatio="none">
+              <path class="area" d="M0,22 L0,16 L10,18 L20,15 L30,13 L40,14 L50,11 L60,10 L70,9 L80,8 L90,7 L100,6 L100,22 Z"/>
+              <polyline class="line" points="0,16 10,18 20,15 30,13 40,14 50,11 60,10 70,9 80,8 90,7 100,6"/>
+              <line class="target" x1="0" y1="8" x2="100" y2="8"/>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi urgent">
+          <div class="name">p95 latency</div>
+          <div class="v">312 <small>ms</small></div>
+          <div class="delta dn">−24 ms <span class="vs">vs prev 24h</span></div>
+          <div class="spark" aria-hidden="true">
+            <svg viewBox="0 0 100 22" preserveAspectRatio="none">
+              <path class="area" d="M0,22 L0,8 L10,9 L20,10 L30,8 L40,11 L50,13 L60,12 L70,14 L80,15 L90,16 L100,17 L100,22 Z"/>
+              <polyline class="line" points="0,8 10,9 20,10 30,8 40,11 50,13 60,12 70,14 80,15 90,16 100,17"/>
+              <line class="target" x1="0" y1="6" x2="100" y2="6"/>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi failure">
+          <div class="name">error rate</div>
+          <div class="v">0.40 <small>%</small></div>
+          <div class="delta flat">−0.1 pt <span class="vs">within band</span></div>
+          <div class="spark" aria-hidden="true">
+            <svg viewBox="0 0 100 22" preserveAspectRatio="none">
+              <path class="area" d="M0,22 L0,18 L10,19 L20,18 L30,17 L40,18 L50,17 L60,18 L70,17 L80,16 L90,17 L100,18 L100,22 Z"/>
+              <polyline class="line" points="0,18 10,19 20,18 30,17 40,18 50,17 60,18 70,17 80,16 90,17 100,18"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <a class="tab current" role="tab">overview <span class="ct">all</span></a>
+        <a class="tab" role="tab">sessions <span class="ct">1,284</span></a>
+        <a class="tab" role="tab">errors <span class="ct">12</span></a>
+        <a class="tab" role="tab">requests <span class="ct">53k</span></a>
+        <a class="tab" role="tab">flows</a>
+      </div>
+
+      <!-- ════════════ CHART CARD ════════════ -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="title">Sessions over time</div>
+            <div class="sub">last 24h · grouped by hour</div>
+          </div>
+          <div class="spacer"></div>
+          <div class="legend">
+            <span><i style="--c: var(--success);"></i>logged in</span>
+            <span><i style="--c: var(--accent-cyan);"></i>anonymous</span>
+            <span><i style="--c: var(--accent-lavender);"></i>bot</span>
+          </div>
+          <div class="seg" role="radiogroup">
+            <input type="radio" name="bucket" id="b-1h"><label for="b-1h">1h</label>
+            <input type="radio" name="bucket" id="b-1d" checked><label for="b-1d">24h</label>
+            <input type="radio" name="bucket" id="b-7d"><label for="b-7d">7d</label>
+            <input type="radio" name="bucket" id="b-30d"><label for="b-30d">30d</label>
+          </div>
+        </div>
+        <div class="card-body chart-stacked">
+          <svg viewBox="0 0 800 220" preserveAspectRatio="none" aria-label="Stacked area: sessions by user type over 24 hours">
+            <!-- gridlines -->
+            <g class="gd">
+              <line x1="0" y1="20" x2="800" y2="20"/>
+              <line x1="0" y1="65" x2="800" y2="65"/>
+              <line x1="0" y1="110" x2="800" y2="110"/>
+              <line x1="0" y1="155" x2="800" y2="155"/>
+              <line x1="0" y1="200" x2="800" y2="200"/>
+            </g>
+            <!-- bot (back) -->
+            <path style="fill: var(--accent-lavender); opacity: 0.45;" d="
+              M0,200 L33,195 L66,196 L100,192 L133,193 L166,190 L200,188 L233,185 L266,184 L300,180
+              L333,178 L366,176 L400,170 L433,168 L466,162 L500,158 L533,155 L566,152 L600,148 L633,144
+              L666,140 L700,138 L733,136 L766,134 L800,132 L800,200 Z"/>
+            <!-- anonymous (mid) -->
+            <path style="fill: var(--accent-cyan); opacity: 0.5;" d="
+              M0,195 L33,188 L66,186 L100,180 L133,180 L166,172 L200,168 L233,160 L266,156 L300,148
+              L333,142 L366,138 L400,128 L433,122 L466,114 L500,108 L533,100 L566,94 L600,88 L633,80
+              L666,72 L700,68 L733,64 L766,60 L800,58 L800,132 L766,134 L733,136 L700,138 L666,140
+              L633,144 L600,148 L566,152 L533,155 L500,158 L466,162 L433,168 L400,170 L366,176 L333,178
+              L300,180 L266,184 L233,185 L200,188 L166,190 L133,193 L100,192 L66,196 L33,195 L0,200 Z"/>
+            <!-- logged in (front) -->
+            <path style="fill: var(--success); opacity: 0.6;" d="
+              M0,186 L33,176 L66,170 L100,160 L133,154 L166,142 L200,134 L233,120 L266,110 L300,96
+              L333,88 L366,80 L400,68 L433,58 L466,48 L500,40 L533,30 L566,24 L600,16 L633,12
+              L666,8 L700,4 L733,3 L766,2 L800,1 L800,58 L766,60 L733,64 L700,68 L666,72 L633,80
+              L600,88 L566,94 L533,100 L500,108 L466,114 L433,122 L400,128 L366,138 L333,142 L300,148
+              L266,156 L233,160 L200,168 L166,172 L133,180 L100,180 L66,186 L33,188 L0,195 Z"/>
+
+            <!-- x-axis labels -->
+            <g class="ax">
+              <text x="0"   y="216">00:00</text>
+              <text x="200" y="216">06:00</text>
+              <text x="400" y="216">12:00</text>
+              <text x="600" y="216">18:00</text>
+              <text x="780" y="216" text-anchor="end">now</text>
+            </g>
+            <!-- y-axis labels (right) -->
+            <g class="ax">
+              <text x="796" y="22" text-anchor="end">200</text>
+              <text x="796" y="200" text-anchor="end">0</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- ════════════ DATAGRID + SIDE PANEL ════════════ -->
+      <div class="row-split">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="title">Recent sessions</div>
+              <div class="sub">253 selected · 1,284 total</div>
+            </div>
+            <div class="spacer"></div>
+            <button class="add-filter" title="Bulk actions on selected">⋮ bulk</button>
+            <button class="add-filter">↓ export</button>
+            <button class="add-filter">⊞ columns</button>
+          </div>
+          <table class="grid">
+            <thead>
+              <tr>
+                <th class="cb"><input type="checkbox" class="cb-input"></th>
+                <th class="sorted">when <span class="sort">↓</span></th>
+                <th>session</th>
+                <th>user</th>
+                <th>page</th>
+                <th class="num">duration</th>
+                <th class="num">pages</th>
+                <th>status</th>
+                <th>trend</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="selected">
+                <td class="cb"><input type="checkbox" class="cb-input" checked></td>
+                <td>09:14:22</td>
+                <td>s_8f3a…</td>
+                <td>a.b@yths.de</td>
+                <td>/post.html</td>
+                <td class="num">4m 12s</td>
+                <td class="num">5</td>
+                <td><span class="pill ok">ok</span></td>
+                <td><span class="sl"><svg viewBox="0 0 60 14" preserveAspectRatio="none"><polyline style="stroke: var(--success); fill: none;" points="2,12 8,9 14,10 20,7 26,8 32,5 38,6 44,4 50,5 56,3"/></svg></span></td>
+                <td><span class="actions">⋮</span></td>
+              </tr>
+              <tr>
+                <td class="cb"><input type="checkbox" class="cb-input"></td>
+                <td>09:09:48</td>
+                <td>s_d12c…</td>
+                <td>c.d@gmail.com</td>
+                <td>/project-atlas.html</td>
+                <td class="num">10m 03s</td>
+                <td class="num">9</td>
+                <td><span class="pill run">running</span></td>
+                <td><span class="sl"><svg viewBox="0 0 60 14" preserveAspectRatio="none"><polyline style="stroke: var(--accent-cyan); fill: none;" points="2,11 8,10 14,8 20,9 26,7 32,5 38,6 44,4 50,3 56,2"/></svg></span></td>
+                <td><span class="actions">⋮</span></td>
+              </tr>
+              <tr>
+                <td class="cb"><input type="checkbox" class="cb-input"></td>
+                <td>08:55:12</td>
+                <td>s_a1bf…</td>
+                <td>e.f@nuunamnir.com</td>
+                <td>/index.html</td>
+                <td class="num">1m 22s</td>
+                <td class="num">2</td>
+                <td><span class="pill ok">ok</span></td>
+                <td><span class="sl"><svg viewBox="0 0 60 14" preserveAspectRatio="none"><polyline style="stroke: var(--success); fill: none;" points="2,8 8,9 14,7 20,8 26,7 32,8 38,7 44,8 50,7 56,8"/></svg></span></td>
+                <td><span class="actions">⋮</span></td>
+              </tr>
+              <tr>
+                <td class="cb"><input type="checkbox" class="cb-input" checked></td>
+                <td>08:42:30</td>
+                <td>s_e95d…</td>
+                <td>—</td>
+                <td>/widgets.html</td>
+                <td class="num">12s</td>
+                <td class="num">1</td>
+                <td><span class="pill warn">timeout</span></td>
+                <td><span class="sl"><svg viewBox="0 0 60 14" preserveAspectRatio="none"><polyline style="stroke: var(--urgent); fill: none;" points="2,9 8,8 14,10 20,12 26,11 32,12 38,11 44,12 50,11 56,12"/></svg></span></td>
+                <td><span class="actions">⋮</span></td>
+              </tr>
+              <tr>
+                <td class="cb"><input type="checkbox" class="cb-input"></td>
+                <td>08:30:04</td>
+                <td>s_3c70…</td>
+                <td>g.h@somewhere.org</td>
+                <td>/about.html</td>
+                <td class="num">6m 41s</td>
+                <td class="num">7</td>
+                <td><span class="pill ok">ok</span></td>
+                <td><span class="sl"><svg viewBox="0 0 60 14" preserveAspectRatio="none"><polyline style="stroke: var(--success); fill: none;" points="2,10 8,9 14,9 20,7 26,8 32,6 38,7 44,5 50,6 56,4"/></svg></span></td>
+                <td><span class="actions">⋮</span></td>
+              </tr>
+              <tr>
+                <td class="cb"><input type="checkbox" class="cb-input"></td>
+                <td>08:18:55</td>
+                <td>s_b6e3…</td>
+                <td>i.j@yths.de</td>
+                <td>/topic-perception.html</td>
+                <td class="num">3m 08s</td>
+                <td class="num">4</td>
+                <td><span class="pill error">5xx</span></td>
+                <td><span class="sl"><svg viewBox="0 0 60 14" preserveAspectRatio="none"><polyline style="stroke: var(--failure); fill: none;" points="2,12 8,11 14,10 20,12 26,8 32,4 38,3 44,4 50,5 56,7"/></svg></span></td>
+                <td><span class="actions">⋮</span></td>
+              </tr>
+              <tr>
+                <td class="cb"><input type="checkbox" class="cb-input"></td>
+                <td>08:02:11</td>
+                <td>s_f7a8…</td>
+                <td>—</td>
+                <td>/feed.xml</td>
+                <td class="num">8s</td>
+                <td class="num">1</td>
+                <td><span class="pill queue">queued</span></td>
+                <td><span class="sl"><svg viewBox="0 0 60 14" preserveAspectRatio="none"><polyline style="stroke: var(--grey-mid); fill: none;" points="2,10 8,10 14,9 20,10 26,9 32,10 38,9 44,10 50,9 56,10"/></svg></span></td>
+                <td><span class="actions">⋮</span></td>
+              </tr>
+              <tr>
+                <td class="cb"><input type="checkbox" class="cb-input"></td>
+                <td>07:48:33</td>
+                <td>s_9d2c…</td>
+                <td>k.l@yths.de</td>
+                <td>/archive.html</td>
+                <td class="num">14m 22s</td>
+                <td class="num">23</td>
+                <td><span class="pill ok">ok</span></td>
+                <td><span class="sl"><svg viewBox="0 0 60 14" preserveAspectRatio="none"><polyline style="stroke: var(--success); fill: none;" points="2,11 8,9 14,8 20,7 26,5 32,6 38,4 44,5 50,3 56,2"/></svg></span></td>
+                <td><span class="actions">⋮</span></td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td class="cb"></td>
+                <td colspan="4"><strong>Σ 1,284 sessions</strong></td>
+                <td class="num"><strong>µ 4m 12s</strong></td>
+                <td class="num"><strong>4.2</strong></td>
+                <td>—</td>
+                <td>—</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+          <div class="pgnt-row">
+            <span>rows per page</span>
+            <select class="size-sel" aria-label="Rows per page">
+              <option>10</option>
+              <option selected>25</option>
+              <option>50</option>
+              <option>100</option>
+            </select>
+            <span class="spacer"></span>
+            <span>1–25 of 1,284</span>
+            <span class="ctl disabled" title="First">«</span>
+            <span class="ctl disabled" title="Prev">‹</span>
+            <span class="page-num">
+              <input type="text" value="1" aria-label="Current page">
+              <span>of 52</span>
+            </span>
+            <span class="ctl" title="Next">›</span>
+            <span class="ctl" title="Last">»</span>
+          </div>
+        </div>
+
+        <!-- Side panel: live event stream -->
+        <div class="card side-panel">
+          <div class="lbl">live events</div>
+          <ul class="recent" aria-live="polite">
+            <li data-k="ok">     <span class="when">09:14</span><span class="dot"></span><span class="msg">session start <small>· a.b@yths.de</small></span></li>
+            <li data-k="ok">     <span class="when">09:13</span><span class="dot"></span><span class="msg">page view <small>· /post.html</small></span></li>
+            <li data-k="warn">   <span class="when">09:11</span><span class="dot"></span><span class="msg">slow query <small>· 1.8s</small></span></li>
+            <li data-k="ok">     <span class="when">09:09</span><span class="dot"></span><span class="msg">session start <small>· c.d@gmail</small></span></li>
+            <li data-k="error">  <span class="when">08:18</span><span class="dot"></span><span class="msg">5xx error <small>· /topic-perception</small></span></li>
+            <li data-k="ok">     <span class="when">08:02</span><span class="dot"></span><span class="msg">feed fetch <small>· bot</small></span></li>
+            <li data-k="ok">     <span class="when">07:48</span><span class="dot"></span><span class="msg">long session <small>· 14m</small></span></li>
+            <li data-k="warn">   <span class="when">07:30</span><span class="dot"></span><span class="msg">timeout <small>· /widgets</small></span></li>
+          </ul>
+          <div style="margin-top: 0.7rem; font-size: 0.78em; color: var(--grey-mid); text-align: right;">
+            <span style="color: var(--success);">⚡ live</span> · 8 in last 5m
+          </div>
+        </div>
+      </div>
+    <nav class="see-also" aria-label="See also">
+      <div class="lbl-row">See also</div>
+      <a href="widgets.html"><span class="nm">Widgets</span><span class="ds">Every component used in the shell.</span></a>
+      <a href="forms.html"><span class="nm">Forms</span><span class="ds">Filter forms and inline editing.</span></a>
+      <a href="states.html"><span class="nm">States</span><span class="ds">Loading, empty, error inside the dashboard.</span></a>
+    </nav>
+
+    </div>
+  </main>
+</body>
+</html>

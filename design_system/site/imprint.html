@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" data-screen-label="Imprint">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · imprint</title>
+  <link rel="icon" href="favicon.ico">
+  <meta name="description" content="Provider information per § 5 TMG and privacy notes for yths.de.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="Imprint · YTHS">
+  <meta property="og:description" content="Provider information per § 5 TMG and privacy notes for yths.de.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yths.de/imprint.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <style>
+    /* — Imprint —
+       Required under § 5 TMG for German websites. Plain prose,
+       definition lists for facts, no chrome beyond the shared chrome. */
+
+    .imp p, .imp li { color: var(--grey-strong); max-width: 62ch; }
+    .imp p + p { margin-top: 0.5rem; }
+    .imp h3 {
+      font-weight: inherit;
+      font-size: 1em;
+      color: var(--fg);
+      margin-top: 1rem;
+      margin-bottom: 0.4rem;
+    }
+    .imp h3:first-child { margin-top: 0; }
+
+    dl.facts {
+      display: grid;
+      grid-template-columns: 9rem 1fr;
+      gap: 0.4rem 1rem;
+      font-size: 0.92em;
+      max-width: 56ch;
+    }
+    dl.facts dt { color: var(--grey-mid); letter-spacing: 0.05em; }
+    dl.facts dd { color: var(--fg); }
+    dl.facts dd a {
+      color: var(--grey-strong); text-decoration: none;
+      padding: 0.08em 0.45em;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    dl.facts dd a:hover {
+      color: var(--fg);
+      border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg));
+      background: color-mix(in oklab, var(--highlight) 12%, var(--bg));
+    }
+
+    ul.tight { list-style: none; padding: 0; }
+    ul.tight li { padding: 0.15rem 0; }
+    ul.tight li::before { content: "·  "; color: var(--grey-mid); }
+
+    .placeholder {
+      color: var(--grey-mid);
+      font-style: italic;
+      letter-spacing: 0.02em;
+    }
+    .placeholder::before {
+      content: "[ ";
+    }
+    .placeholder::after {
+      content: " ]";
+    }
+
+    .lang-de { color: var(--grey-mid); font-style: italic; font-size: 0.85em; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+  <header>
+    <nav class="site" aria-label="Main navigation">
+      <a href="index.html">stream</a>
+      <span class="sep">·</span>
+      <a href="archive.html">archive</a>
+      <span class="sep">·</span>
+      <a href="about.html">about</a>
+      <span class="sep">·</span>
+      <a href="widgets.html">widgets</a>
+      <span class="sep">·</span>
+      <a href="glyphs.html">glyphs</a>
+      <span class="sep">·</span>
+      <a class="urgent" href="mailto:yannikATyths.de">connect</a>
+    </nav>
+    <a class="hero-link" href="https://nuunamnir.com" rel="noopener">art portfolio</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>YTHS</h1>
+    <div class="content imp">
+
+    <h2 id="imprint">Imprint</h2>
+    <div>
+      <h3>Provider <span class="lang-de">· Anbieter gemäß § 5 TMG</span></h3>
+      <dl class="facts">
+        <dt>name</dt>
+        <dd><span class="placeholder">your full legal name</span></dd>
+        <dt>address</dt>
+        <dd>
+          <span class="placeholder">street, number</span><br>
+          <span class="placeholder">postcode, city</span><br>
+          Germany
+        </dd>
+        <dt>email</dt>
+        <dd><a href="mailto:yannikATyths.de">yannik AT yths.de</a></dd>
+        <dt>phone</dt>
+        <dd class="placeholder">optional</dd>
+      </dl>
+
+      <h3>Responsible for content <span class="lang-de">· Verantwortlich nach § 18 Abs. 2 MStV</span></h3>
+      <p><span class="placeholder">name &amp; address as above</span></p>
+
+      <h3>VAT</h3>
+      <p>Not subject to VAT under § 19 UStG <span class="lang-de">· Kleinunternehmer</span>.</p>
+    </div>
+
+    <h2 id="liability">Liability</h2>
+    <div>
+      <h3>Content</h3>
+      <p>The content of this website was prepared with care, but the provider gives no guarantee for its accuracy, completeness or timeliness. Liability for content remains with the author per § 7 (1) TMG; general-monitoring duties under §§ 8–10 TMG are excluded.</p>
+
+      <h3>External links</h3>
+      <p>This site links to external pages. The provider has no influence on the content of those pages and accepts no liability for them. Linked pages were checked for legality at the time of linking; ongoing monitoring is not possible without concrete indication of a violation.</p>
+
+      <h3>Copyright</h3>
+      <p>Content and works on this site are subject to German copyright law. Reproduction, adaptation, distribution and any use beyond the limits of copyright law require written consent of the author or creator. Downloads and copies for private, non-commercial use are permitted.</p>
+    </div>
+
+    <h2 id="privacy">Privacy</h2>
+    <div>
+      <h3>Summary</h3>
+      <p>This site sets no cookies, includes no analytics, and embeds no third-party scripts. Standard server logs may record IP address, time, requested URL, referrer and user agent — handled by the hosting provider and not used for tracking. Retention follows the provider's defaults.</p>
+
+      <h3>Your rights</h3>
+      <p>You may, at any time, request information about, correction of, restriction of, or deletion of any personal data we hold. Use the contact email above.</p>
+
+      <h3>Hosting</h3>
+      <p><span class="placeholder">hosting provider name and address</span>. Their privacy notice applies to any data processed at the network layer.</p>
+    </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>This website was modified on <time class="content_modification_date" datetime="2026-05-23 07:02">2026-05-23 07:02</time>.</p>
+    <p class="meta"><a href="colophon.html">colophon</a> · <a href="imprint.html">imprint</a> · <a href="feed.xml">feed</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en" data-screen-label="Forms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · forms</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <meta name="description" content="Form primitives — layout, fields, validation, fieldsets, multi-step wizard, file upload, sticky actions.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="Forms · YTHS">
+  <meta property="og:type" content="website">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <style>
+    /* — Forms —
+       Layout primitive (label / field / helper / error), every field
+       type, fieldsets + groups, multi-step wizard, file-upload area,
+       sticky form actions. All semantic states reuse the validation
+       pattern from states.html. */
+
+    .lede { max-width: 62ch; color: var(--grey-strong); margin-bottom: 0.6rem; }
+    .lbl  { font-size: var(--text-micro); letter-spacing: 0.14em; color: var(--grey-mid); text-transform: uppercase; margin-bottom: 0.4rem; }
+    .ex-block {
+      padding: 1rem;
+      border: var(--border-thin) solid var(--hairline);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+    .ex-block + .ex-block { margin-top: 0.6rem; }
+
+    /* — Form layout primitive — */
+    .form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+      max-width: 36rem;
+    }
+    .form .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+    }
+    .field {
+      display: grid; gap: 0.25rem;
+    }
+    .field .lab {
+      font-size: 0.88em; color: var(--fg);
+      display: flex; align-items: baseline; gap: 0.35rem;
+    }
+    .field .lab .req { color: var(--urgent); font-size: 0.9em; }
+    .field .lab .opt { color: var(--grey-mid); font-size: 0.85em; }
+    .field input, .field textarea, .field select {
+      background: transparent; color: var(--fg);
+      border: var(--border-thin) solid var(--c, var(--grey-soft));
+      border-radius: var(--radius-sm);
+      padding: 0.35rem 0.55rem;
+      font: inherit; font-size: 0.92em;
+      outline: none;
+      width: 100%;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--highlight); }
+    .field textarea { min-height: 5rem; resize: vertical; font-family: inherit; }
+    .field .help {
+      font-size: 0.78em;
+      color: var(--c, var(--grey-mid));
+      display: flex; align-items: baseline; gap: 0.35rem;
+    }
+    .field .help::before { content: var(--ico, "ⓘ"); color: var(--c, var(--grey-mid)); }
+    .field.success { --c: var(--success); --ico: "✓"; }
+    .field.warn    { --c: var(--urgent); --ico: "⚠"; }
+    .field.error   { --c: var(--failure); --ico: "✗"; }
+
+    /* — Number stepper — */
+    .stepper {
+      display: inline-grid;
+      grid-template-columns: 1.7rem 4rem 1.7rem;
+      align-items: stretch;
+      border: var(--border-thin) solid var(--grey-soft);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .stepper button {
+      background: transparent; border: none;
+      color: var(--grey-mid);
+      font: inherit; font-size: 1em; cursor: pointer;
+    }
+    .stepper button:hover { background: var(--surface); color: var(--fg); }
+    .stepper input {
+      background: transparent; color: var(--fg);
+      border: none;
+      border-left: var(--border-thin) solid var(--grey-soft);
+      border-right: var(--border-thin) solid var(--grey-soft);
+      text-align: center;
+      font: inherit; font-size: 0.92em;
+      padding: 0.3rem 0;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    /* — Combobox / multi-select look — */
+    .combo {
+      border: var(--border-thin) solid var(--grey-soft);
+      border-radius: var(--radius-sm);
+      padding: 0.25rem 0.4rem;
+      display: flex; flex-wrap: wrap; gap: 0.3rem;
+      align-items: center;
+    }
+    .combo .chip {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      padding: 0.1rem 0.4rem;
+      border: var(--border-thin) solid color-mix(in oklab, var(--highlight) 50%, var(--bg));
+      background: color-mix(in oklab, var(--highlight) 12%, var(--bg));
+      border-radius: var(--radius-sm);
+      font-size: 0.82em;
+      color: var(--fg);
+    }
+    .combo .chip .x { color: var(--grey-mid); padding: 0 0.1rem; cursor: pointer; }
+    .combo .chip .x:hover { color: var(--failure); }
+    .combo input {
+      flex: 1; min-width: 6rem;
+      background: transparent; border: none; outline: none;
+      color: var(--fg); font: inherit; font-size: 0.92em;
+      padding: 0.15rem 0.2rem;
+    }
+    .combo .chev { color: var(--grey-mid); font-size: 0.85em; padding: 0 0.2rem; }
+
+    /* — File upload / drag-drop area — */
+    .dropzone {
+      display: grid; place-items: center; justify-items: center;
+      gap: 0.4rem;
+      padding: 1.4rem 1rem;
+      border: 1.5px dashed var(--hairline);
+      border-radius: var(--radius-md);
+      color: var(--grey-mid);
+      background: var(--surface);
+      text-align: center;
+    }
+    .dropzone.over { border-color: var(--highlight); background: color-mix(in oklab, var(--highlight) 8%, var(--bg)); }
+    .dropzone .glyph { font-size: 1.6rem; color: var(--grey-strong); }
+    .dropzone .ttl { color: var(--fg); font-size: var(--text-body); }
+    .dropzone .desc { font-size: var(--text-caption); max-width: 38ch; }
+    .dropzone .browse {
+      padding: 0.3rem 0.7rem;
+      border: var(--border-thin) solid var(--highlight);
+      color: var(--highlight); border-radius: var(--radius-md);
+      font: inherit; font-size: 0.88em;
+      background: color-mix(in oklab, var(--highlight) 8%, var(--bg));
+      cursor: pointer; margin-top: 0.2rem;
+    }
+    .dropzone .browse:hover { background: color-mix(in oklab, var(--highlight) 18%, var(--bg)); color: var(--fg); }
+
+    /* File list (after attached) */
+    ul.files {
+      list-style: none; padding: 0; max-width: 36rem;
+    }
+    ul.files li {
+      display: grid;
+      grid-template-columns: 1rem 1fr auto auto;
+      gap: 0.5rem;
+      align-items: center;
+      padding: 0.35rem 0.5rem;
+      border-bottom: 1px dashed var(--hairline);
+      font-size: 0.88em;
+    }
+    ul.files li:last-child { border-bottom: none; }
+    ul.files .ico { color: var(--grey-mid); }
+    ul.files .name { color: var(--fg); }
+    ul.files .size { color: var(--grey-mid); font-size: 0.85em; font-variant-numeric: tabular-nums; }
+    ul.files .x { color: var(--grey-mid); cursor: pointer; padding: 0 0.2rem; }
+    ul.files .x:hover { color: var(--failure); }
+
+    /* — Wizard / stepper — */
+    .wizard {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      align-items: start;
+      position: relative;
+      margin: 0.4rem 0 1rem 0;
+    }
+    .wizard::before {
+      content: "";
+      position: absolute;
+      left: 12.5%; right: 12.5%;
+      top: 0.55rem;
+      height: 1px;
+      background: var(--grey-soft);
+      z-index: 0;
+    }
+    .wizard .step {
+      display: grid; justify-items: center; gap: 0.35rem;
+      position: relative; z-index: 1;
+      font-size: 0.85em;
+    }
+    .wizard .step .dot {
+      width: 1.1rem; height: 1.1rem; border-radius: 50%;
+      background: var(--bg);
+      box-shadow: 0 0 0 1px var(--grey-strong);
+      display: grid; place-items: center;
+      color: var(--grey-mid);
+      font-size: 0.75em;
+      font-variant-numeric: tabular-nums;
+    }
+    .wizard .step .ttl { color: var(--grey-mid); white-space: nowrap; }
+    .wizard .step.done .dot {
+      background: var(--success); color: var(--bg);
+      box-shadow: 0 0 0 1px var(--success);
+    }
+    .wizard .step.done .dot::after { content: "✓"; }
+    .wizard .step.done .dot > span { display: none; }
+    .wizard .step.current .dot {
+      background: var(--highlight); color: var(--bg);
+      box-shadow: 0 0 0 1px var(--highlight), 0 0 0 4px color-mix(in oklab, var(--highlight) 25%, var(--bg));
+    }
+    .wizard .step.current .ttl { color: var(--fg); }
+
+    /* — Sticky form actions — */
+    .form-actions {
+      position: sticky; bottom: 0;
+      display: flex; justify-content: flex-end; gap: 0.5rem;
+      padding: 0.6rem 0;
+      border-top: var(--border-thin) solid var(--hairline);
+      background: var(--bg);
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: var(--radius-md);
+      font: inherit; font-size: 0.88em;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn.primary {
+      background: var(--highlight); color: var(--bg);
+      border: var(--border-thin) solid var(--highlight);
+    }
+    .btn.primary:hover { border-color: var(--highlight); background: color-mix(in oklab, var(--highlight) 85%, var(--fg)); }
+    .btn.secondary {
+      background: transparent; color: var(--fg);
+      border: var(--border-thin) solid var(--grey-soft);
+    }
+    .btn.secondary:hover { border-color: var(--highlight); }
+    .btn.danger {
+      background: transparent; color: var(--failure);
+      border: var(--border-thin) solid var(--failure);
+    }
+    .btn.ghost {
+      background: transparent; color: var(--grey-mid);
+      border: 1px solid transparent;
+      padding-left: 0; padding-right: 0;
+      border-bottom: 1px solid var(--grey-soft);
+      border-radius: 0;
+    }
+
+    fieldset {
+      border: var(--border-thin) solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 0.7rem 0.9rem 0.9rem 0.9rem;
+      display: grid;
+      gap: 0.7rem;
+    }
+    fieldset > legend {
+      padding: 0 0.4rem;
+      font-size: 0.78em;
+      color: var(--grey-mid);
+      letter-spacing: 0.06em;
+    }
+
+    /* Helper text outside .field */
+    .form-foot {
+      max-width: 36rem;
+      font-size: var(--text-caption);
+      color: var(--grey-mid);
+      margin-top: 0.4rem;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+  <header>
+    <nav class="site" aria-label="Main navigation">
+      <a href="index.html">stream</a>
+      <span class="sep">·</span>
+      <a href="archive.html">archive</a>
+      <span class="sep">·</span>
+      <a href="about.html">about</a>
+      <span class="sep">·</span>
+      <a href="widgets.html">widgets</a>
+      <span class="sep">·</span>
+      <a href="glyphs.html">glyphs</a>
+      <span class="sep">·</span>
+      <a class="urgent" href="mailto:yannikATyths.de">connect</a>
+    </nav>
+    <a class="hero-link" href="https://nuunamnir.com" rel="noopener">art portfolio</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>YTHS</h1>
+    <div class="content">
+
+    <h2 id="forms">Forms</h2>
+    <div>
+      <p class="lede">A form on this site is a stack of <strong>fields</strong> arranged in a grid with consistent gaps. Each field is label + control + helper, in that order; required is marked on the label, validation lives in the helper. The same primitive scales from a single rename input up to a multi-step wizard with a sticky action bar.</p>
+    </div>
+
+    <!-- ════════════ FIELDS ════════════ -->
+    <h2 id="fields">Fields</h2>
+    <div>
+      <p class="lede">Every field type uses the same label / control / helper triplet.</p>
+      <div class="ex-block">
+        <div class="form">
+          <div class="field">
+            <label class="lab"><span>Title</span><span class="req">*</span></label>
+            <input type="text" placeholder="On the persistence of truncated y-axes">
+            <div class="help" style="color: var(--grey-mid);">Reads as the page <code>&lt;title&gt;</code> and the og:title.</div>
+          </div>
+
+          <div class="field">
+            <label class="lab"><span>Summary</span><span class="opt">· optional</span></label>
+            <textarea placeholder="Two-sentence lede that appears in the stream and the RSS feed."></textarea>
+            <div class="help" style="color: var(--grey-mid);">0 of 280 characters · used as og:description.</div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label class="lab"><span>Publish date</span><span class="req">*</span></label>
+              <input type="date" value="2026-05-23">
+            </div>
+            <div class="field">
+              <label class="lab"><span>Kind</span><span class="req">*</span></label>
+              <select>
+                <option>note</option>
+                <option>thought</option>
+                <option>project</option>
+                <option>reading</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="lab"><span>Topics</span></label>
+            <div class="combo" role="combobox" aria-label="Topics">
+              <span class="chip">perception <span class="x">✗</span></span>
+              <span class="chip">tools <span class="x">✗</span></span>
+              <input placeholder="add a topic…">
+              <span class="chev">⌄</span>
+            </div>
+            <div class="help" style="color: var(--grey-mid);">Type to search, ⏎ to add. Topics promote to their own page.</div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label class="lab"><span>Reading time</span></label>
+              <div class="stepper" role="spinbutton">
+                <button aria-label="Decrease">−</button>
+                <input type="text" value="4" aria-label="Minutes">
+                <button aria-label="Increase">+</button>
+              </div>
+              <div class="help" style="color: var(--grey-mid);">Estimated; can be auto-computed.</div>
+            </div>
+            <div class="field">
+              <label class="lab"><span>Visibility</span></label>
+              <select>
+                <option>public</option>
+                <option>unlisted</option>
+                <option>draft</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ FIELDSETS ════════════ -->
+    <h2 id="groups">Groups</h2>
+    <div>
+      <p class="lede">Use <code>&lt;fieldset&gt;</code> to group fields that read together, with a short <code>&lt;legend&gt;</code>.</p>
+      <div class="ex-block">
+        <fieldset>
+          <legend>SEO &amp; sharing</legend>
+          <div class="field">
+            <label class="lab"><span>Canonical URL</span></label>
+            <input type="url" value="https://yths.de/post.html">
+          </div>
+          <div class="row-2">
+            <div class="field success">
+              <label class="lab"><span>Slug</span></label>
+              <input type="text" value="truncated-y-axes">
+              <div class="help">Available.</div>
+            </div>
+            <div class="field">
+              <label class="lab"><span>OG image</span></label>
+              <input type="text" placeholder="opt — falls back to default">
+            </div>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+
+    <!-- ════════════ FILE UPLOAD ════════════ -->
+    <h2 id="upload">Upload</h2>
+    <div>
+      <p class="lede">Drag-and-drop area with a fallback "browse" button.</p>
+      <div class="ex-block">
+        <div class="dropzone">
+          <div class="glyph">↥</div>
+          <div class="ttl">Drop a CSV here to import sessions</div>
+          <div class="desc">Up to 10 MB · headers expected on row 1. The first matching column maps to <code>session_id</code>.</div>
+          <button class="browse">browse files…</button>
+        </div>
+      </div>
+
+      <div class="ex-block">
+        <div class="lbl">attached · 3 files</div>
+        <ul class="files">
+          <li>
+            <span class="ico">▤</span>
+            <span class="name">sessions-2026-05.csv</span>
+            <span class="size">284 KB</span>
+            <span class="x">✗</span>
+          </li>
+          <li>
+            <span class="ico" style="color: var(--success);">✓</span>
+            <span class="name">tile-0042.svg</span>
+            <span class="size">14 KB</span>
+            <span class="x">✗</span>
+          </li>
+          <li>
+            <span class="ico" style="color: var(--failure);">‼</span>
+            <span class="name">readme.docx <small style="color: var(--failure);">· wrong type</small></span>
+            <span class="size">82 KB</span>
+            <span class="x">✗</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ════════════ WIZARD ════════════ -->
+    <h2 id="wizard">Wizard</h2>
+    <div>
+      <p class="lede">Long flows are broken into steps. The step indicator carries: done (✓), current (highlight + ring), upcoming (dim). Each step has its own form below; only one is shown at a time.</p>
+      <div class="ex-block">
+        <div class="wizard" aria-label="New post — step 2 of 4">
+          <div class="step done">    <div class="dot"><span>1</span></div><div class="ttl">basics</div></div>
+          <div class="step current"> <div class="dot">2</div><div class="ttl">content</div></div>
+          <div class="step">         <div class="dot">3</div><div class="ttl">topics &amp; SEO</div></div>
+          <div class="step">         <div class="dot">4</div><div class="ttl">review</div></div>
+        </div>
+
+        <div class="form" style="margin-top: 0.5rem;">
+          <div class="field">
+            <label class="lab"><span>Lede</span><span class="req">*</span></label>
+            <textarea placeholder="One or two sentences that open the post"></textarea>
+            <div class="help" style="color: var(--grey-mid);">Sets the tone — readers decide here whether to keep going.</div>
+          </div>
+          <div class="field">
+            <label class="lab"><span>Body (Markdown)</span><span class="req">*</span></label>
+            <textarea style="min-height: 8rem;" placeholder="# Heading…"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn ghost">← back</button>
+            <span style="flex: 1;"></span>
+            <button class="btn secondary">save draft</button>
+            <button class="btn primary">next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ ACTIONS ════════════ -->
+    <h2 id="actions">Actions</h2>
+    <div>
+      <p class="lede">Bottom of a form: a sticky action row. <strong>Primary</strong> on the right, <strong>secondary</strong> next to it, <strong>ghost</strong> or <strong>danger</strong> on the left. Discardable destructive actions go behind a confirmation modal (see <a href="overlays.html" style="color: var(--highlight); text-decoration: none;">overlays</a>).</p>
+      <div class="ex-block">
+        <div class="form-actions" style="position: static; padding: 0.5rem;">
+          <button class="btn danger">delete post</button>
+          <span style="flex: 1;"></span>
+          <button class="btn ghost">discard changes</button>
+          <button class="btn secondary">save draft</button>
+          <button class="btn primary">publish</button>
+        </div>
+        <p class="form-foot">Primary is the verb the user is most likely to want; never put a destructive action as primary. The form should not feel angry.</p>
+      </div>
+    </div>
+    <nav class="see-also" aria-label="See also">
+      <div class="lbl-row">See also</div>
+      <a href="states.html"><span class="nm">States</span><span class="ds">Validation, empty, error states.</span></a>
+      <a href="widgets.html"><span class="nm">Widgets</span><span class="ds">Inputs, sliders, toggles in isolation.</span></a>
+      <a href="overlays.html"><span class="nm">Overlays</span><span class="ds">Confirmation dialogs for destructive forms.</span></a>
+    </nav>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>This website was modified on <time class="content_modification_date" datetime="2026-05-23 07:02">2026-05-23 07:02</time>.</p>
+    <p class="meta"><a href="colophon.html">colophon</a> · <a href="imprint.html">imprint</a> · <a href="feed.xml">feed</a></p>
+  </footer>
+</body>
+</html>

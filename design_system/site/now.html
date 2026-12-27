@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en" data-screen-label="Now">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · now</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <meta name="description" content="What I'm working on this week — a /now page in the nownownow.com tradition.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="Now · YTHS">
+  <meta property="og:type" content="website">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <style>
+    .lede { max-width: 62ch; color: var(--grey-strong); margin-bottom: var(--space-2); }
+
+    /* "Live" status strip */
+    .live-strip {
+      display: flex; align-items: center; gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-md);
+      border: var(--border-thin) solid color-mix(in oklab, var(--success) 35%, var(--bg));
+      background: color-mix(in oklab, var(--success) 7%, var(--bg));
+      font-size: var(--text-caption);
+      color: var(--fg);
+      max-width: 62ch;
+    }
+    .live-strip .ico { color: var(--success); }
+    .live-strip .when { color: var(--grey-mid); font-variant-numeric: tabular-nums; }
+
+    /* Stack of "now" sections */
+    .now-block {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.45rem;
+      max-width: 62ch;
+    }
+    .now-block + .now-block { margin-top: var(--space-4); }
+    .now-block h3 {
+      font-weight: inherit;
+      font-size: var(--text-body);
+      color: var(--fg);
+      margin: 0;
+      display: flex; align-items: baseline; gap: 0.55rem;
+    }
+    .now-block h3 .gl { color: var(--c, var(--highlight)); }
+    .now-block h3 .ext { color: var(--grey-mid); font-size: var(--text-caption); margin-left: auto; font-variant-numeric: tabular-nums; }
+    .now-block p { color: var(--grey-strong); margin: 0; }
+    .now-block p + p { margin-top: var(--space-2); }
+
+    /* Concentration heatmap — small calendar showing this week */
+    .week-strip {
+      display: grid;
+      grid-template-columns: 4rem repeat(7, 1fr);
+      gap: 4px;
+      align-items: center;
+      max-width: 62ch;
+    }
+    .week-strip .lbl { font-size: var(--text-micro); letter-spacing: 0.12em; color: var(--grey-mid); text-transform: uppercase; }
+    .week-strip .cell {
+      aspect-ratio: 1;
+      background: color-mix(in oklab, var(--grey-soft) 25%, var(--bg));
+      border-radius: var(--radius-sm);
+      display: grid; place-items: center;
+      font-size: var(--text-micro);
+      color: var(--grey-mid);
+    }
+    .week-strip .cell[data-v="1"] { background: color-mix(in oklab, var(--highlight) 22%, var(--bg)); color: var(--highlight); }
+    .week-strip .cell[data-v="2"] { background: color-mix(in oklab, var(--highlight) 45%, var(--bg)); color: var(--fg); }
+    .week-strip .cell[data-v="3"] { background: color-mix(in oklab, var(--highlight) 70%, var(--bg)); color: var(--bg); }
+    .week-strip .cell.today { box-shadow: 0 0 0 1.5px var(--success); }
+
+    /* Sparkline cluster for "what changed" */
+    .changed {
+      list-style: none; padding: 0; max-width: 62ch;
+    }
+    .changed li {
+      display: grid;
+      grid-template-columns: 0.7rem 1fr auto;
+      gap: var(--space-3);
+      align-items: baseline;
+      padding: 0.3rem 0;
+      border-bottom: var(--border-thin) dashed var(--hairline);
+    }
+    .changed li:last-child { border-bottom: none; }
+    .changed .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--c, var(--grey-strong));
+      justify-self: center; align-self: center;
+    }
+    .changed .msg { color: var(--fg); font-size: var(--text-caption); }
+    .changed .msg small { color: var(--grey-mid); margin-left: 0.3rem; }
+    .changed .when { color: var(--grey-mid); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
+    .changed li[data-k="ship"] { --c: var(--success); }
+    .changed li[data-k="start"] { --c: var(--highlight); }
+    .changed li[data-k="block"] { --c: var(--urgent); }
+    .changed li[data-k="note"] { --c: var(--grey-strong); }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+  <header>
+    <nav class="site" aria-label="Main navigation">
+      <a href="index.html">stream</a>
+      <span class="sep">·</span>
+      <a href="archive.html">archive</a>
+      <span class="sep">·</span>
+      <a href="about.html">about</a>
+      <span class="sep">·</span>
+      <a href="widgets.html">widgets</a>
+      <span class="sep">·</span>
+      <a href="glyphs.html">glyphs</a>
+      <span class="sep">·</span>
+      <a class="urgent" href="mailto:yannikATyths.de">connect</a>
+    </nav>
+    <a class="hero-link" href="https://nuunamnir.com" rel="noopener">art portfolio</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>YTHS</h1>
+    <div class="content">
+
+    <h2 id="now">Now</h2>
+    <div>
+      <p class="lede">What I'm spending time on this week. Updated by hand, not auto-generated — the goal is to be honest about attention, not productive about logging.</p>
+      <div class="live-strip">
+        <span class="ico">⚡</span>
+        <span>Current week — <strong>20 May – 26 May 2026</strong></span>
+        <span class="when" style="margin-left: auto;">updated 21 May · 09:14</span>
+      </div>
+    </div>
+
+    <h2 id="focus">Focus</h2>
+    <div>
+      <div class="now-block" style="--c: var(--success);">
+        <h3><span class="gl">▣</span> Atlas of uncertain coastlines<span class="ext">project · ongoing</span></h3>
+        <p>Finishing the first prototype set (42 / 200 tiles). North-Sea pipeline is blocked by the Copernicus licence review; I'm rendering Cascadia and NE-Atlantic in the meantime. Targeting v0.1 in mid-June.</p>
+      </div>
+      <div class="now-block" style="--c: var(--highlight);">
+        <h3><span class="gl">◐</span> Note: <em>Legend as hypothesis</em><span class="ext">draft · 60%</span></h3>
+        <p>A longer-form version of the recent thought. Stuck on the worked example — looking for a real chart where the legend visibly biases the read.</p>
+      </div>
+      <div class="now-block" style="--c: var(--grey-strong);">
+        <h3><span class="gl">◇</span> Reading<span class="ext">slow</span></h3>
+        <p>Re-reading Cleveland (1985), chapter 3. Skimming Healy's <cite>Data Visualization</cite> for cross-references. Six sessions this week, ≈40 min each.</p>
+      </div>
+    </div>
+
+    <h2 id="rhythm">Rhythm</h2>
+    <div>
+      <div class="week-strip" aria-label="Concentration this week">
+        <span class="lbl">writing</span>
+        <div class="cell" data-v="1">M</div>
+        <div class="cell" data-v="2">T</div>
+        <div class="cell" data-v="1">W</div>
+        <div class="cell" data-v="3">T</div>
+        <div class="cell" data-v="2">F</div>
+        <div class="cell">S</div>
+        <div class="cell today" data-v="2">S</div>
+      </div>
+      <div class="week-strip" aria-label="Reading this week" style="margin-top: 4px;">
+        <span class="lbl">reading</span>
+        <div class="cell" data-v="2">M</div>
+        <div class="cell" data-v="1">T</div>
+        <div class="cell" data-v="1">W</div>
+        <div class="cell" data-v="2">T</div>
+        <div class="cell" data-v="1">F</div>
+        <div class="cell">S</div>
+        <div class="cell today" data-v="1">S</div>
+      </div>
+      <div class="week-strip" aria-label="Project work this week" style="margin-top: 4px;">
+        <span class="lbl">project</span>
+        <div class="cell" data-v="2">M</div>
+        <div class="cell" data-v="3">T</div>
+        <div class="cell" data-v="2">W</div>
+        <div class="cell" data-v="1">T</div>
+        <div class="cell" data-v="3">F</div>
+        <div class="cell">S</div>
+        <div class="cell today">S</div>
+      </div>
+      <p class="lede" style="margin-top: var(--space-3); font-size: var(--text-caption);">Heat by hour spent, capped at 3+ hours. Tuesday and Friday are project-heavy; today (Sunday) is light. Saturday is off.</p>
+    </div>
+
+    <h2 id="changes">Recent</h2>
+    <div>
+      <ul class="changed">
+        <li data-k="ship">
+          <span class="dot"></span>
+          <span class="msg">Shipped tile_0042 with full reproducibility seed.<small>· coastlines</small></span>
+          <span class="when">2d ago</span>
+        </li>
+        <li data-k="note">
+          <span class="dot"></span>
+          <span class="msg">Wrote <a href="post.html" style="color: var(--highlight); text-decoration: none;">On the persistence of truncated y-axes</a>.<small>· note</small></span>
+          <span class="when">4d ago</span>
+        </li>
+        <li data-k="block">
+          <span class="dot"></span>
+          <span class="msg">Copernicus North-Sea ingest blocked — licence review.<small>· project</small></span>
+          <span class="when">5d ago</span>
+        </li>
+        <li data-k="start">
+          <span class="dot"></span>
+          <span class="msg">Started reading Healy, <cite>Data Visualization</cite>.<small>· reading</small></span>
+          <span class="when">1w ago</span>
+        </li>
+        <li data-k="ship">
+          <span class="dot"></span>
+          <span class="msg">Published the reproducibility-tooling note.<small>· note</small></span>
+          <span class="when">3w ago</span>
+        </li>
+      </ul>
+    </div>
+
+    <h2 id="next">Next</h2>
+    <div>
+      <p class="lede">Likely the next two weeks — not promises.</p>
+      <ul style="max-width: 62ch; padding-left: var(--space-4);">
+        <li>Atlas v0.1 cut, NE-Atlantic + Cascadia only, ~200 tiles.</li>
+        <li>Finish the <em>Legend as hypothesis</em> note, ship to the stream.</li>
+        <li>Start drafting the project page for slow-system telemetry.</li>
+        <li>Pause reading; the backlog needs writing more than it needs more input.</li>
+      </ul>
+    </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>Updated by hand on <time class="content_modification_date" datetime="2026-05-21 09:14">2026-05-21 · 09:14</time>.</p>
+    <p class="meta"><a href="colophon.html">colophon</a> · <a href="imprint.html">imprint</a> · <a href="feed.xml">feed</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>YTHS — research log</title>
+  <subtitle>Notes, thoughts, projects and reading.</subtitle>
+  <link href="https://yths.de/feed.xml" rel="self" type="application/atom+xml"/>
+  <link href="https://yths.de/" rel="alternate" type="text/html"/>
+  <id>https://yths.de/</id>
+  <updated>2026-05-23T07:02:00Z</updated>
+  <author>
+    <name>Yannik</name>
+    <email>yannik@yths.de</email>
+    <uri>https://yths.de/about.html</uri>
+  </author>
+  <rights>CC BY-NC-SA 4.0 (text and figures); MIT (code samples)</rights>
+  <generator uri="https://yths.de/colophon.html" version="1.0">static · hand-built</generator>
+
+  <entry>
+    <title>A legend is itself a hypothesis about what the reader will look at first.</title>
+    <link href="https://yths.de/index.html#2026-05-21" rel="alternate" type="text/html"/>
+    <id>tag:yths.de,2026-05-21:thought</id>
+    <updated>2026-05-21T09:14:00Z</updated>
+    <published>2026-05-21T09:14:00Z</published>
+    <category term="thought" scheme="https://yths.de/kinds"/>
+    <category term="perception" scheme="https://yths.de/topics"/>
+    <summary>A legend is itself a hypothesis about what the reader will look at first.</summary>
+  </entry>
+
+  <entry>
+    <title>On the persistence of truncated y-axes</title>
+    <link href="https://yths.de/post.html" rel="alternate" type="text/html"/>
+    <id>tag:yths.de,2026-05-19:truncated-y-axes</id>
+    <updated>2026-05-19T22:03:00Z</updated>
+    <published>2026-05-19T22:03:00Z</published>
+    <category term="note" scheme="https://yths.de/kinds"/>
+    <category term="perception" scheme="https://yths.de/topics"/>
+    <category term="tools" scheme="https://yths.de/topics"/>
+    <category term="method" scheme="https://yths.de/topics"/>
+    <summary>A bad default does not have to win each argument: it has only to never lose decisively. Correctness travels slower than convention.</summary>
+  </entry>
+
+  <entry>
+    <title>Read: Cleveland — The Elements of Graphing Data</title>
+    <link href="https://yths.de/index.html#2026-05-17" rel="alternate" type="text/html"/>
+    <id>tag:yths.de,2026-05-17:reading-cleveland</id>
+    <updated>2026-05-17T00:00:00Z</updated>
+    <published>2026-05-17T00:00:00Z</published>
+    <category term="reading" scheme="https://yths.de/kinds"/>
+    <category term="perception" scheme="https://yths.de/topics"/>
+    <summary>Cleveland (1985). Chapter 3 still does more work than most contemporary equivalents.</summary>
+  </entry>
+
+  <entry>
+    <title>Atlas of uncertain coastlines</title>
+    <link href="https://yths.de/project-atlas.html" rel="alternate" type="text/html"/>
+    <id>tag:yths.de,2026-05-14:atlas-coastlines</id>
+    <updated>2026-05-14T00:00:00Z</updated>
+    <published>2026-03-14T00:00:00Z</published>
+    <category term="project" scheme="https://yths.de/kinds"/>
+    <category term="cartography" scheme="https://yths.de/topics"/>
+    <category term="uncertainty" scheme="https://yths.de/topics"/>
+    <category term="tools" scheme="https://yths.de/topics"/>
+    <summary>Shorelines treated as probability distributions, not lines. The atlas renders every coast as a bundle of plausible boundaries weighted by tide, season and source resolution.</summary>
+  </entry>
+
+  <entry>
+    <title>Emergence is not aggregation.</title>
+    <link href="https://yths.de/index.html#2026-05-11" rel="alternate" type="text/html"/>
+    <id>tag:yths.de,2026-05-11:emergence</id>
+    <updated>2026-05-11T07:42:00Z</updated>
+    <published>2026-05-11T07:42:00Z</published>
+    <category term="thought" scheme="https://yths.de/kinds"/>
+    <category term="uncertainty" scheme="https://yths.de/topics"/>
+    <summary>Emergence is not aggregation. A sum does not contain its order of operations, and the order is sometimes the entire phenomenon.</summary>
+  </entry>
+
+  <entry>
+    <title>Reproducibility tooling for figures</title>
+    <link href="https://yths.de/index.html#2026-05-02" rel="alternate" type="text/html"/>
+    <id>tag:yths.de,2026-05-02:reproducibility-tooling</id>
+    <updated>2026-05-02T00:00:00Z</updated>
+    <published>2026-05-02T00:00:00Z</published>
+    <category term="note" scheme="https://yths.de/kinds"/>
+    <category term="tools" scheme="https://yths.de/topics"/>
+    <category term="method" scheme="https://yths.de/topics"/>
+    <summary>A small pipeline: every chart on this site builds from a checked-in script and a frozen dataset.</summary>
+  </entry>
+
+</feed>

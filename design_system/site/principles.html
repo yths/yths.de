@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en" data-screen-label="Principles">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · principles</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <meta name="description" content="The design principles behind this site — calibration over decoration, filled = present, static-first, color is meaning, theme follows the OS.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="Principles · YTHS">
+  <meta property="og:type" content="website">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <style>
+    /* — Principles —
+       The system's written philosophy. Each principle is a heading + a
+       paragraph + a small visual example (or anti-example) demonstrating it.
+       This page is what makes the rest a system, not a library. */
+
+    .principle {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+      max-width: 62ch;
+    }
+    .principle + .principle { margin-top: 1.5rem; }
+    .principle h3 {
+      font-weight: inherit;
+      font-size: 1.05em;
+      color: var(--fg);
+      margin: 0;
+      display: flex; align-items: baseline; gap: 0.6rem;
+    }
+    .principle h3 .n {
+      color: var(--accent-mustard);
+      font-size: 0.78em;
+      letter-spacing: 0.1em;
+      font-variant-numeric: tabular-nums;
+    }
+    .principle p {
+      color: var(--grey-strong);
+      margin: 0;
+    }
+    .principle p + p { margin-top: 0.5rem; }
+
+    /* Inline examples (small bordered card) */
+    .ex {
+      margin-top: 0.5rem;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid var(--grey-soft);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.4rem 1rem;
+      align-items: center;
+    }
+    .ex .lbl {
+      font-size: 0.72em;
+      letter-spacing: 0.1em;
+      color: var(--grey-mid);
+      text-transform: uppercase;
+    }
+    .ex .demo {
+      font-size: 1.05em;
+      color: var(--fg);
+    }
+    .ex.pair {
+      grid-template-columns: 1fr 1fr;
+    }
+    .ex.pair > div {
+      display: flex; flex-direction: column;
+      gap: 0.3rem;
+    }
+    .ex.pair .demo small {
+      color: var(--grey-mid);
+      font-size: 0.65em;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-left: 0.4rem;
+    }
+    .yes { color: var(--success); }
+    .no  { color: var(--failure); }
+
+    /* Sparkline example */
+    .sl-ex {
+      display: inline-block;
+      width: 7rem; height: 1.2rem;
+      vertical-align: -3px;
+      color: var(--highlight);
+    }
+    .sl-ex svg { width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+  <header>
+    <nav class="site" aria-label="Main navigation">
+      <a href="index.html">stream</a>
+      <span class="sep">·</span>
+      <a href="archive.html">archive</a>
+      <span class="sep">·</span>
+      <a href="about.html">about</a>
+      <span class="sep">·</span>
+      <a href="widgets.html">widgets</a>
+      <span class="sep">·</span>
+      <a href="glyphs.html">glyphs</a>
+      <span class="sep">·</span>
+      <a class="urgent" href="mailto:yannikATyths.de">connect</a>
+    </nav>
+    <a class="hero-link" href="https://nuunamnir.com" rel="noopener">art portfolio</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>YTHS</h1>
+    <div class="content">
+
+    <h2 id="principles">Principles</h2>
+    <div>
+      <p style="max-width: 62ch; color: var(--grey-strong);">Nine commitments the system holds itself to. They are not rules, exactly — more the assumptions a chart, a layout, or a new component is checked against before it ships.</p>
+    </div>
+
+    <h2 id="visual">Visual</h2>
+    <div>
+
+      <div class="principle">
+        <h3><span class="n">01</span> Calibration over decoration</h3>
+        <p>Every visual on this site earns its place by carrying information. The time axis, the bars in the gutter, the dot at the right edge of a sparkline — each is calibrated to a real value. We do not draw shapes for atmosphere.</p>
+        <p>If a visual cannot be read against an axis, a scale, or another visual, it is decoration and it does not belong.</p>
+        <div class="ex pair">
+          <div>
+            <span class="lbl yes">✓ keeps</span>
+            <div class="demo">
+              reading <span class="sl-ex" style="color: var(--accent-lavender);"><svg viewBox="0 0 72 16" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="1" points="2,12 10,9 18,11 26,7 34,9 42,4 50,7 58,3 66,6 70,4"/><circle cx="70" cy="4" r="1.4" fill="currentColor"/></svg></span> climbed
+            </div>
+          </div>
+          <div>
+            <span class="lbl no">✗ drops</span>
+            <div class="demo" style="color: var(--grey-mid);">
+              ✦ reading was good
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="principle">
+        <h3><span class="n">02</span> Filled is present</h3>
+        <p>Across the glyph system, filled marks (●  ◆  ■  ◐  ✓) say the thing is present, active, focused or true. Open marks (○  ◇  □  ◌  ✗) say the thing is absent, inactive, unfocused or false. Reading them is not a learning curve — the metaphor is older than the screen.</p>
+        <div class="ex pair">
+          <div>
+            <span class="lbl yes">✓ present</span>
+            <div class="demo"><span style="color: var(--success);">●</span> active &nbsp;&nbsp; <span style="color: var(--highlight);">◆</span> primary &nbsp;&nbsp; <span style="color: var(--accent-cyan);">◐</span> loading</div>
+          </div>
+          <div>
+            <span class="lbl no">✗ absent</span>
+            <div class="demo" style="color: var(--grey-mid);">○ inactive &nbsp;&nbsp; ◇ secondary &nbsp;&nbsp; ◌ queued</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="principle">
+        <h3><span class="n">03</span> Color is meaning, not flair</h3>
+        <p>Four semantic colors carry status: <span style="color: var(--highlight);">highlight</span> for attention, <span style="color: var(--urgent);">urgent</span> for "look at this", <span style="color: var(--success);">success</span> for confirmation, <span style="color: var(--failure);">failure</span> for negation. Four accents (<span style="color: var(--accent-mustard);">mustard</span>, <span style="color: var(--accent-cyan);">cyan</span>, <span style="color: var(--accent-lavender);">lavender</span>, <span style="color: var(--accent-pink);">pink</span>) carry categories. Greys carry hierarchy.</p>
+        <p>A color is never used because it looks nice. If a swatch appears, it is communicating one of those three things.</p>
+      </div>
+
+      <div class="principle">
+        <h3><span class="n">04</span> One axis per chart</h3>
+        <p>A chart has one calibrated dimension: time, value, category. We resist dual y-axes, second-color overlays without a key, and pie charts whose angles do not encode shares. When a chart cannot be read against a single axis, it has to be two charts.</p>
+        <p>The exception, ratified: a stacked area shares its y-axis across series because the series compose, not compete.</p>
+      </div>
+
+    </div>
+
+    <h2 id="behaviour">Behaviour</h2>
+    <div>
+
+      <div class="principle">
+        <h3><span class="n">05</span> Static first</h3>
+        <p>The canonical pages run with no JavaScript. The theme follows the OS preference via <code>prefers-color-scheme</code>; collapsibles use <code>&lt;details&gt;</code>; dialogs use <code>&lt;dialog&gt;</code>; the chart on the landing page is hand-positioned SVG. JS appears only when a thing cannot be done in HTML and CSS — and even then it stays minimal and progressive.</p>
+        <p>Every page should load and read correctly in <em>Lynx</em>, in print, and on a phone with a flaky connection.</p>
+      </div>
+
+      <div class="principle">
+        <h3><span class="n">06</span> Theme is OS-led</h3>
+        <p>The site defers to the operating-system preference for light or dark. There is no on-page toggle by default; you change your OS appearance and the site follows. An explicit override is available in the system pages, but it is not promoted — most users have already told their device what they want.</p>
+        <p>Both palettes are designed end-to-end: the same components must work in both, with the same visual hierarchy.</p>
+      </div>
+
+      <div class="principle">
+        <h3><span class="n">07</span> Accessibility is built in, not added</h3>
+        <p>Focus rings on every interactive element. Skip-to-content links on every page. <code>prefers-reduced-motion</code> drops animation; <code>prefers-contrast: more</code> tightens greys. Glyphs reinforce color so meaning survives monochrome. Bottom-line: a system feature is broken if its label is the only way to use it.</p>
+      </div>
+
+    </div>
+
+    <h2 id="content">Content</h2>
+    <div>
+
+      <div class="principle">
+        <h3><span class="n">08</span> Glyph as punctuation</h3>
+        <p>Unicode marks are part of the writing, not icons stapled on. A status pill ends in <code>●</code> not in a coloured square; a footnote opens with <code>↳</code> not a chevron; a missing entry shows a <code>◌</code>. The reader recognises them at body-text size without zooming in.</p>
+        <div class="ex">
+          <div class="lbl">in prose</div>
+          <div class="demo">Sessions <span style="color: var(--success);">●</span> rose 18% <span class="sl-ex" style="color: var(--success);"><svg viewBox="0 0 72 16" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="1" points="2,13 14,11 26,9 38,7 50,5 62,4 70,3"/><circle cx="70" cy="3" r="1.4" fill="currentColor"/></svg></span> while errors held flat <span style="color: var(--grey-mid);">—</span> 0.4%.</div>
+        </div>
+      </div>
+
+      <div class="principle">
+        <h3><span class="n">09</span> Permanence — links are forever</h3>
+        <p>Once an entry has a URL, that URL does not break. Retracted notes redirect to their replacement; renamed posts keep their original slug. The page numbers in the byte counter at the bottom of every page exist because the file system remembers things.</p>
+      </div>
+
+    </div>
+
+    <h2 id="reading">Reading</h2>
+    <div>
+      <p style="max-width: 62ch; color: var(--grey-strong);">When something on this site looks off, the question is which principle it broke. The principles are not all equally weighted: <strong>01 calibration</strong> and <strong>03 color is meaning</strong> are load-bearing; the rest are commitments that fall out of those two. If a new component violates 01 or 03, it is not yet ready to ship.</p>
+    </div>
+    <nav class="see-also" aria-label="See also">
+      <div class="lbl-row">See also</div>
+      <a href="tokens.html"><span class="nm">Tokens</span><span class="ds">Every foundation value with samples and var names.</span></a>
+      <a href="glyphs.html"><span class="nm">Glyphs</span><span class="ds">Unicode marks that carry meaning.</span></a>
+      <a href="widgets.html"><span class="nm">Widgets</span><span class="ds">The component library.</span></a>
+    </nav>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>This website was modified on <time class="content_modification_date" datetime="2026-05-23 07:02">2026-05-23 07:02</time>.</p>
+    <p class="meta"><a href="colophon.html">colophon</a> · <a href="imprint.html">imprint</a> · <a href="feed.xml">feed</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,783 @@
+/* — Foundation —
+   Tokens + theme switching + base type/layout.
+
+   This site stays static: the theme follows the OS preference via
+   prefers-color-scheme, so no JS toggle is needed. Every component
+   reads from these variables — no hardcoded hexes downstream. */
+
+:root {
+  /* Absolute 7-step neutral ramp, light → dark. Theme-independent — only the
+     semantic→step mapping below flips per theme. No alpha: every neutral tone
+     is a concrete step. */
+  --g0: #fffbfb;
+  --g1: #d5d1d1;
+  --g2: #afabab;
+  --g3: #8d8989;
+  --g4: #6d6a6a;
+  --g5: #4f4c4c;
+  --g6: #322f2f;
+
+  /* dark · default — symmetric mapping onto the ramp */
+  --bg:          var(--g6);  /* page */
+  --surface:     var(--g5);  /* faint fills (table head, panels) */
+  --hairline:    var(--g5);  /* borders & separators */
+  --grey-soft:   var(--g4);  /* faint text / labels */
+  --grey-mid:    var(--g3);  /* muted text */
+  --grey-strong: var(--g2);  /* secondary text */
+  --fg:          var(--g1);  /* primary text */
+  --ink:         var(--g1);  /* max-contrast headings */
+
+  /* Semantic accents — yths muted `_variant` family, held constant across
+     light/dark (only bg/fg/neutral invert). Mirrors qtile's palette. */
+  --highlight: #4d91c7;
+  --urgent:    #c07726;
+  --success:   #569c67;
+  --failure:   #cd6869;
+  --warning:   #958e28;
+
+  /* Topic accents — same muted family. */
+  --accent-mustard:  #958e28;  /* olive */
+  --accent-cyan:     #229ca0;  /* cyan */
+  --accent-lavender: #877ece;  /* purple */
+  --accent-pink:     #b66cac;  /* magenta */
+
+  /* Auto-generated tag colours (oklch hue), held constant across themes. */
+  --auto-l: 0.62;
+  --auto-c: 0.09;
+
+  /* fixed scale used by the column grid */
+  --col-narrow: 92ch;
+  --col-prose:  62ch;
+
+  /* Spacing — base 4px */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Radius — tight & uniform (picom corner-radius 0; a hair of softening). */
+  --radius-sm:   1px;
+  --radius-md:   2px;
+  --radius-lg:   2px;
+  --radius-pill: 999px;
+
+  /* Border width */
+  --border-hairline: 0.5px;
+  --border-thin:     1px;
+  --border-thick:    2px;
+
+  /* Shadow — none. The yths desktop is shadowless (picom shadow: false). */
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+
+  /* Z-index scale */
+  --z-base:     0;
+  --z-dropdown: 100;
+  --z-sticky:   200;
+  --z-drawer:   300;
+  --z-modal:    400;
+  --z-popover:  500;
+  --z-toast:    600;
+
+  /* Motion */
+  --motion-instant: 0ms;
+  --motion-fast:    80ms;
+  --motion-base:    120ms;
+  --motion-slow:    200ms;
+  --ease-linear:    linear;
+  --ease-out:       cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out:    cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Type scale (em-based; multiplies the inherited font-size) */
+  --text-display: 1.6em;
+  --text-title:   1.2em;
+  --text-body:    1em;
+  --text-caption: 0.85em;
+  --text-small:   0.78em;
+  --text-micro:   0.72em;
+
+  /* Breakpoints — used inside @media (max-width: ...) manually */
+  /* --bp-sm: 480px; --bp-md: 720px; --bp-lg: 920px; --bp-xl: 1200px */
+
+  color-scheme: dark light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg:          var(--g0);
+    --surface:     var(--g1);
+    --hairline:    var(--g1);
+    --grey-soft:   var(--g2);
+    --grey-mid:    var(--g3);
+    --grey-strong: var(--g4);
+    --fg:          var(--g5);
+    --ink:         var(--g6);
+
+    /* Accents are theme-constant — identical to the dark block. */
+    --highlight: #4d91c7;
+    --urgent:    #c07726;
+    --success:   #569c67;
+    --failure:   #cd6869;
+    --warning:   #958e28;
+
+    --accent-mustard:  #958e28;
+    --accent-cyan:     #229ca0;
+    --accent-lavender: #877ece;
+    --accent-pink:     #b66cac;
+  }
+}
+
+/* Explicit overrides for when a user picks a theme. These beat the
+   media query because the class selector is more specific. */
+html.theme-dark {
+  --bg:          var(--g6);
+  --surface:     var(--g5);
+  --hairline:    var(--g5);
+  --grey-soft:   var(--g4);
+  --grey-mid:    var(--g3);
+  --grey-strong: var(--g2);
+  --fg:          var(--g1);
+  --ink:         var(--g1);
+  --highlight: #4d91c7;
+  --urgent:    #c07726;
+  --success:   #569c67;
+  --failure:   #cd6869;
+  --warning:   #958e28;
+  --accent-mustard:  #958e28;
+  --accent-cyan:     #229ca0;
+  --accent-lavender: #877ece;
+  --accent-pink:     #b66cac;
+  color-scheme: dark;
+}
+html.theme-light {
+  --bg:          var(--g0);
+  --surface:     var(--g1);
+  --hairline:    var(--g1);
+  --grey-soft:   var(--g2);
+  --grey-mid:    var(--g3);
+  --grey-strong: var(--g4);
+  --fg:          var(--g5);
+  --ink:         var(--g6);
+  --highlight: #4d91c7;
+  --urgent:    #c07726;
+  --success:   #569c67;
+  --failure:   #cd6869;
+  --warning:   #958e28;
+  --accent-mustard:  #958e28;
+  --accent-cyan:     #229ca0;
+  --accent-lavender: #877ece;
+  --accent-pink:     #b66cac;
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  display: flex;
+  flex-direction: column;
+  font-family: "Iosevka Nerd Font", "IosevkaNerdFont", "Iosevka NF", "Iosevka", monospace;
+}
+
+body > footer {
+  margin-top: auto;
+  text-align: right;
+  padding: clamp(1rem, 2vw, 2rem);
+  color: var(--grey-mid);
+}
+body > footer p.meta {
+  margin-top: 0.4rem;
+  font-size: 0.85em;
+  color: var(--grey-mid);
+}
+body > footer p.meta a {
+  color: var(--highlight);
+  text-decoration: none;
+  border-radius: 2px;
+  padding: 0 0.15em;
+  transition: background 120ms ease;
+}
+body > footer p.meta a:hover {
+  background: color-mix(in oklab, var(--highlight) 12%, var(--bg));
+}
+
+body > header {
+  padding: clamp(1rem, 2vw, 2rem);
+  font-size: 0.85em;
+}
+
+/* Scoped to the original site's bare header nav (legacy connect pill).
+   Stops it from leaking into nested <nav> elements. */
+body > header > nav > a {
+  display: inline-block;
+  background-color: var(--success);
+  color: var(--bg);
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+
+main {
+  display: grid;
+  grid-template-columns: auto minmax(0, var(--col-narrow));
+  column-gap: clamp(1rem, 2vw, 2rem);
+  justify-content: center;
+  padding: clamp(1rem, 2vw, 2rem);
+}
+
+h1 {
+  grid-column: 2;
+  font-size: clamp(1.5rem, 3vw, 3rem);
+  text-align: center;
+  margin: clamp(1rem, 2vw, 2rem) 0;
+}
+
+div.content {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: clamp(1rem, 2vw, 2rem);
+}
+
+div.content h2 {
+  grid-column: 1;
+  font-weight: inherit;
+  font-size: inherit;
+  text-transform: uppercase;
+  text-align: right;
+  color: var(--grey-soft);
+}
+
+div.content h2::after {
+  content: ".";
+}
+
+div.content > *:not(h2) {
+  grid-column: 2;
+}
+
+
+data.content {
+  font-size: 0.9em;
+}
+
+
+data.content_added   { color: var(--success); }
+data.content_changed { color: var(--urgent); }
+data.content_removed { color: var(--failure); }
+
+blockquote {
+  max-width: 60ch;
+  margin: 1rem auto;
+  padding: 1rem 4rem 1rem 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  counter-reset: ln;
+}
+
+blockquote p {
+  position: relative;
+  margin: 0 0 0 3rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--hairline);
+  counter-increment: ln;
+}
+
+blockquote p::before {
+  content: counter(ln, decimal-leading-zero);
+  position: absolute;
+  left: -3rem;
+  width: 2.5rem;
+  text-align: right;
+  color: var(--grey-mid);
+}
+
+blockquote footer {
+  position: relative;
+  margin: 0.5rem 0 0 4.5rem;
+  padding-left: 1rem;
+  color: var(--grey-mid);
+  font-size: 0.9em;
+}
+
+blockquote footer::before {
+  content: "╰─";
+  position: absolute;
+  left: -0.5rem;
+  color: var(--highlight);
+}
+
+blockquote cite  { font-style: normal; font-size: 0.85em; color: var(--fg); }
+blockquote small { color: var(--grey-mid); }
+
+
+/* ════════════════════ Responsive ════════════════════
+   At narrow widths the gutter h2 + 92ch content layout
+   collapses into a single column. The h2 stays but goes
+   inline + left-aligned. The hero pill on the header
+   drops its descriptor and nav can wrap. */
+@media (max-width: 720px) {
+  main {
+    grid-template-columns: minmax(0, 100%);
+  }
+  div.content {
+    grid-template-columns: minmax(0, 100%);
+    row-gap: clamp(1rem, 4vw, 1.6rem);
+  }
+  div.content h2 {
+    grid-column: 1;
+    text-align: left;
+    color: var(--grey-soft);
+    margin-bottom: 0.2rem;
+  }
+  div.content > *:not(h2) {
+    grid-column: 1;
+  }
+  body > header {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+}
+
+
+/* ═══════════════════ A11y ════════════════════
+   Two user-preference media queries that adapt the system without
+   requiring user interaction. */
+
+/* Reduced motion: drop transitions and any animation we use. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* More contrast: tighten greys to the foreground, thicken borders. */
+@media (prefers-contrast: more) {
+  :root {
+    --grey-strong: var(--fg);
+    --grey-mid:    color-mix(in oklab, var(--fg) 75%, var(--bg));
+    --grey-soft:   color-mix(in oklab, var(--fg) 55%, var(--bg));
+  }
+}
+
+/* Visible focus rings on every interactive element. */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+/* :active feedback on every interactive surface. Tiny press — enough
+   to confirm a click without distracting. */
+button:active,
+.btn:active,
+[role="button"]:active,
+a.btn:active,
+.ov-btn:active,
+.chip:active,
+.add-filter:active {
+  transform: translateY(1px);
+}
+@media (prefers-reduced-motion: reduce) {
+  button:active, .btn:active, [role="button"]:active,
+  a.btn:active, .ov-btn:active, .chip:active, .add-filter:active {
+    transform: none;
+    filter: brightness(0.9);
+  }
+}
+
+/* Section anchors: when a user jumps to a heading via #anchor,
+   give them a moment to find it. */
+:target {
+  scroll-margin-top: var(--space-6);
+  animation: anchor-flash 1.6s var(--ease-out) 1;
+}
+@keyframes anchor-flash {
+  0%   { background: color-mix(in oklab, var(--highlight) 18%, var(--bg)); }
+  100% { background: var(--bg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :target { animation: none; }
+}
+
+/* Coarse pointer (touch): enforce a 44px minimum hit area on small
+   interactive elements. We do this only when the device actually has
+   a coarse pointer — keeping desktops dense. */
+@media (pointer: coarse) {
+  button, .btn, .chip, .add-filter,
+  nav.site a, .icon-btn,
+  .field input, .field select, .field textarea,
+  .stepper button, .pgnt-row .ctl,
+  table.grid thead th,
+  .modal-head .x, .drawer-head .x, .banner .x, .toast .x {
+    min-height: 44px;
+  }
+  .icon-btn { min-width: 44px; }
+}
+
+/* Reduced motion does not mean "no perception of change" — it means
+   no movement. Replace slides + scale with simple opacity fades so the
+   user still sees the state change. */
+@media (prefers-reduced-motion: reduce) {
+  dialog.drawer[open] { animation: drawer-fade var(--motion-fast) var(--ease-out); }
+  @keyframes drawer-fade { from { opacity: 0; } to { opacity: 1; } }
+}
+
+/* Two-line truncation utility (line-clamp) — use on long titles in
+   stream entries, table cells, etc. */
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+/* :focus-within elevation on overlay/sidebar cards — a quiet "you are
+   working here" cue without movement. */
+.card:focus-within,
+.ex-block:focus-within,
+.side-panel:focus-within {
+  border-color: color-mix(in oklab, var(--highlight) 35%, var(--grey-soft));
+}
+
+/* Whole-row clickable pattern for tables: wrap the title cell content
+   in <a class="row-link">; this CSS spreads its hit area to the whole row. */
+tr:has(a.row-link) {
+  position: relative;
+}
+a.row-link {
+  text-decoration: none;
+  color: inherit;
+}
+a.row-link::after {
+  content: "";
+  position: absolute; inset: 0;
+}
+a.row-link:hover ~ * { /* row hover background already on tr:hover */ }
+
+/* Y-axis break-mark — a small zig-zag SVG fragment to drop into any
+   truncated axis. Reusable: <span class="break-mark"></span>. */
+.break-mark {
+  display: inline-block;
+  width: 12px; height: 8px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M0 4 L3 1 L6 7 L9 1 L12 4' fill='none' stroke='currentColor' stroke-width='0.8' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  vertical-align: middle;
+  color: currentColor;
+}
+
+/* Tooltip: hover delay so the tip does not flash on every passing
+   mouse. 400ms is the established norm. */
+[data-tip]::after, [data-tip]::before {
+  transition-delay: 400ms !important;
+}
+[data-tip]:hover::after, [data-tip]:focus::after,
+[data-tip]:hover::before, [data-tip]:focus::before {
+  transition-delay: 100ms !important; /* faster fade-out */
+}
+
+/* Loading state on a primary action button.
+   Use: <button class="btn primary is-loading">publish</button> */
+.btn.is-loading,
+button.is-loading {
+  position: relative;
+  pointer-events: none;
+  color: transparent !important;
+}
+.btn.is-loading::after,
+button.is-loading::after {
+  content: "●";
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--bg);
+  font-size: 0.9em;
+  animation: loading-pulse 1.2s ease-in-out infinite;
+}
+@keyframes loading-pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn.is-loading::after, button.is-loading::after { animation: none; opacity: 0.7; }
+}
+
+/* See-also footer pattern — used at the bottom of system pages to
+   cross-link sibling pages without forcing the reader back to the nav. */
+nav.see-also {
+  margin-top: var(--space-8);
+  padding-top: var(--space-4);
+  border-top: var(--border-thin) dashed var(--hairline);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--space-2);
+  font-size: var(--text-caption);
+}
+nav.see-also .lbl-row {
+  grid-column: 1 / -1;
+  font-size: var(--text-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--grey-mid);
+  margin-bottom: var(--space-1);
+}
+nav.see-also a {
+  color: var(--fg);
+  text-decoration: none;
+  display: grid;
+  gap: 0.15rem;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-thin) solid var(--hairline);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--motion-fast) var(--ease-out), background var(--motion-fast) var(--ease-out);
+}
+nav.see-also a:hover { border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg)); background: color-mix(in oklab, var(--highlight) 12%, var(--bg)); }
+nav.see-also a .nm { color: var(--fg); }
+nav.see-also a .ds { color: var(--grey-mid); font-size: 0.92em; }
+nav.see-also a::before {
+  content: "→ "; color: var(--highlight);
+}
+
+/* — In-page TOC —
+   For long system pages. Float in the right margin on wide viewports;
+   collapse to a <details> at the top on narrow ones. The page must have
+   id-anchored h2/h3s for this to be useful (the per-page consistency
+   pass already added those). */
+nav.toc {
+  position: sticky;
+  top: var(--space-4);
+  align-self: start;
+  font-size: var(--text-caption);
+}
+nav.toc .lbl-row {
+  font-size: var(--text-micro);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--grey-mid);
+  margin-bottom: var(--space-2);
+}
+nav.toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  border-left: var(--border-thin) solid var(--hairline);
+}
+nav.toc li a {
+  display: block;
+  padding: 0.18rem 0.6rem;
+  color: var(--grey-mid);
+  text-decoration: none;
+  border-left: var(--border-thick) solid transparent;
+  margin-left: -1px;
+}
+nav.toc li a:hover { color: var(--fg); border-left-color: var(--grey-soft); }
+nav.toc li a[aria-current="true"] {
+  color: var(--fg);
+  border-left-color: var(--highlight);
+}
+
+/* When a page uses the toc, the content gets a side gutter for it. */
+div.content.has-toc {
+  grid-template-columns: subgrid;
+}
+div.content.has-toc > nav.toc {
+  grid-column: 1;
+  text-align: left;
+  /* override h2's right-aligned column-1 styling */
+}
+
+/* Mobile: TOC collapses to a details at the top, hides the sticky version */
+@media (max-width: 920px) {
+  nav.toc { position: static; }
+}
+
+
+/* ═══════════════════ Tweaks ═══════════════════
+   Three expressive dimensions. Each is a class applied to <html>
+   by the design canvas; the embedded pages stay JS-free.
+     html.voice-editorial | voice-scholarly
+     html.cadence-dense   | cadence-generous
+     html.signal-quiet    | signal-loud
+   No class = baseline ("terminal", "standard", "tuned"). */
+
+/* — VOICE — */
+/* Editorial: a serif body for prose; monospace stays on data-bearing
+   elements (calendar, tables, time-anchored labels) so the chart
+   spine stays legible. */
+html.voice-editorial body {
+  font-family: "Source Serif 4", "Source Serif Pro", "Iowan Old Style", "Georgia", "Times New Roman", serif;
+}
+html.voice-editorial code,
+html.voice-editorial pre,
+html.voice-editorial time,
+html.voice-editorial table,
+html.voice-editorial .when,
+html.voice-editorial .axis,
+html.voice-editorial .axis .month,
+html.voice-editorial .col-head,
+html.voice-editorial .stage svg.cumulative text,
+html.voice-editorial .density .scale,
+html.voice-editorial .reading .scale,
+html.voice-editorial .chart .ax,
+html.voice-editorial .fig .ax,
+html.voice-editorial nav.site,
+html.voice-editorial .pn .when,
+html.voice-editorial .pn .label,
+html.voice-editorial .crumbs,
+html.voice-editorial .article-head .kind-row,
+html.voice-editorial .article-head .kind,
+html.voice-editorial dl.facts,
+html.voice-editorial .topics,
+html.voice-editorial .stats,
+html.voice-editorial .cooc,
+html.voice-editorial .status,
+html.voice-editorial ol.outputs .when,
+html.voice-editorial .pgnt,
+html.voice-editorial .bread,
+html.voice-editorial .topic-bars .scale {
+  font-family: "Iosevka Nerd Font", "IosevkaNerdFont", "Iosevka NF", "Iosevka", monospace;
+}
+html.voice-editorial .prose p.lede,
+html.voice-editorial .stage article[data-kind="thought"] p,
+html.voice-editorial blockquote p {
+  font-style: italic;
+}
+
+/* Scholarly: serif throughout, looser letter-spacing on titles,
+   running-head style for section labels. */
+html.voice-scholarly body {
+  font-family: "Source Serif 4", "Source Serif Pro", "Iowan Old Style", "Georgia", "Times New Roman", serif;
+  line-height: 1.6;
+}
+html.voice-scholarly h1 {
+  letter-spacing: 0.18em;
+  font-variant: small-caps;
+  text-transform: lowercase;
+}
+html.voice-scholarly div.content h2 {
+  letter-spacing: 0.12em;
+  font-variant: small-caps;
+  text-transform: lowercase;
+}
+html.voice-scholarly .stage h3,
+html.voice-scholarly .article-head h3.title,
+html.voice-scholarly .pn .ttl {
+  font-style: italic;
+}
+html.voice-scholarly code,
+html.voice-scholarly pre,
+html.voice-scholarly time,
+html.voice-scholarly .when,
+html.voice-scholarly table {
+  font-family: "Iosevka Nerd Font", "Iosevka", monospace;
+  font-style: normal;
+}
+
+
+/* — CADENCE — */
+/* Dense: a research feed. Tighter line-height, smaller body, tighter
+   gaps. The timeline structure keeps its day-anchored positions but
+   the content inside each entry is denser. */
+html.cadence-dense body {
+  line-height: 1.42;
+  font-size: 14px;
+}
+html.cadence-dense main {
+  padding: clamp(0.5rem, 1.2vw, 1.2rem);
+}
+html.cadence-dense div.content {
+  row-gap: clamp(0.6rem, 1.2vw, 1.1rem);
+}
+html.cadence-dense h1 {
+  margin: clamp(0.3rem, 1vw, 0.8rem) 0;
+  font-size: clamp(1.1rem, 2.2vw, 2rem);
+}
+html.cadence-dense .stage p,
+html.cadence-dense .stage h3 { font-size: 0.86em; }
+html.cadence-dense .prose { font-size: 0.95em; }
+html.cadence-dense ol.entries li { padding: 0.18rem 0; }
+html.cadence-dense .month-group { margin-top: 1rem; }
+
+/* Generous: a printed essay. Wider line-height, larger body, more
+   space between everything. */
+html.cadence-generous body {
+  line-height: 1.78;
+  font-size: 16.5px;
+}
+html.cadence-generous main {
+  padding: clamp(1.8rem, 3.6vw, 3.4rem);
+}
+html.cadence-generous div.content {
+  row-gap: clamp(1.8rem, 3.4vw, 2.8rem);
+}
+html.cadence-generous h1 {
+  margin: clamp(1.6rem, 3vw, 3rem) 0;
+}
+html.cadence-generous .stage p,
+html.cadence-generous .stage h3 { font-size: 1em; }
+html.cadence-generous .prose { font-size: 1.04em; }
+html.cadence-generous .prose p { margin: 0.95rem 0; }
+html.cadence-generous ol.entries li { padding: 0.45rem 0; }
+html.cadence-generous .month-group { margin-top: 1.8rem; }
+
+
+/* — SIGNAL — */
+/* Quiet: prose dominates. Charts recede to faint chrome — the time
+   axis still calibrates, but barely. */
+html.signal-quiet .density .bar { opacity: 0.35; height: 2px; }
+html.signal-quiet .reading svg { opacity: 0.45; }
+html.signal-quiet .stage svg.cumulative path { opacity: 0.22; }
+html.signal-quiet .axis .week { opacity: 0.5; }
+html.signal-quiet .stage article::after,
+html.signal-quiet ol.entries .dot,
+html.signal-quiet ol.related .dot,
+html.signal-quiet .axis-frag .e {
+  transform: scale(0.82);
+  transform-origin: center;
+}
+html.signal-quiet .chart svg { opacity: 0.68; }
+html.signal-quiet .topic-bars .axis .bar { opacity: 0.55; }
+html.signal-quiet .hero-fig svg { opacity: 0.75; }
+html.signal-quiet .theme .spark svg { opacity: 0.7; }
+html.signal-quiet .path .axis { opacity: 0.6; }
+
+/* Loud: data is the page. Bars thicker, dots larger, lines stronger,
+   chart areas more saturated. */
+html.signal-loud .density .bar { height: 7px; }
+html.signal-loud .stage svg.cumulative path { stroke-width: 1.7; opacity: 0.85; }
+html.signal-loud .reading svg path[fill]:not([fill="none"]) {
+  /* keep the area visible while the line is fuller */
+  opacity: 0.22;
+}
+html.signal-loud .stage article::after,
+html.signal-loud ol.entries .dot,
+html.signal-loud ol.related .dot,
+html.signal-loud .axis-frag .e {
+  transform: scale(1.25);
+  transform-origin: center;
+  filter: drop-shadow(0 0 2px color-mix(in oklab, currentColor 35%, transparent));
+}
+html.signal-loud .chart .ln,
+html.signal-loud .chart .seq,
+html.signal-loud .fig .seq { stroke-width: 1.6; }
+html.signal-loud .chart .area { opacity: 0.32; }
+html.signal-loud .chart .bar { opacity: 1; }
+html.signal-loud .topic-bars .axis .bar { opacity: 1; min-height: 4px; }
+html.signal-loud .theme .spark .area { opacity: 0.32; }
+html.signal-loud .theme .spark .line { stroke-width: 1.5; }

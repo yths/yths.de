@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en" data-screen-label="Topic · perception">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · topic · perception</title>
+  <link rel="icon" href="favicon.ico">
+  <meta name="description" content="22 entries on perception, 18% of the corpus. Recurring with method, tools and uncertainty.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="perception · YTHS">
+  <meta property="og:description" content="22 entries on perception, 18% of the corpus. Recurring with method, tools and uncertainty.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yths.de/topic-perception.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <style>
+    /* — Topic detail —
+       One topic, three blocks:
+         · a card with the topic's sparkline + share + co-occurrence
+         · a mini stream of entries tagged with this topic
+         · a row of related topics to jump to
+       Charts stay calibrated; lists reuse the archive's layout.
+       The topic's color (set on .topic-page via --c) drives all
+       accents on this page. */
+
+    .topic-page { --c: var(--accent-pink); }
+
+    /* Topic header card */
+    .topic-card {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.6rem;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--grey-soft);
+      border-radius: var(--radius-md);
+    }
+    .topic-card .head {
+      display: flex; align-items: baseline; gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+    .topic-card .name {
+      font-size: 1.2em; color: var(--fg);
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .topic-card .name i {
+      width: 0.6rem; height: 0.6rem; border-radius: 50%;
+      background: var(--c);
+    }
+    .topic-card .stats {
+      font-size: 0.82em; color: var(--grey-mid);
+      font-variant-numeric: tabular-nums;
+    }
+    .topic-card .stats strong { color: var(--fg); font-weight: inherit; }
+
+    /* Monthly bar chart of this topic's frequency */
+    .topic-bars {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+    .topic-bars .axis {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+      align-items: end;
+      height: 50px;
+    }
+    .topic-bars .axis .bar {
+      background: var(--c);
+      opacity: 0.85;
+      border-radius: 1px;
+      min-height: 2px;
+    }
+    .topic-bars .scale {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+      margin-top: 0.3rem;
+      font-size: 0.65em;
+      color: var(--grey-mid);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .topic-bars .scale span { text-align: center; }
+
+    /* Co-occurrence chips */
+    .cooc { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; margin-top: 0.4rem; font-size: 0.85em; }
+    .cooc .pair {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      color: var(--grey-strong);
+    }
+    .cooc .pair::before {
+      content: "↔ "; color: var(--c);
+    }
+    .cooc .pair small {
+      color: var(--grey-mid);
+      font-variant-numeric: tabular-nums;
+      margin-left: 0.2rem;
+    }
+    .cooc .pair a {
+      color: var(--grey-strong); text-decoration: none;
+      padding: 0.04em 0.4em; margin-left: -0.4em;
+      border: 1px solid transparent; border-radius: var(--radius-md);
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .cooc .pair a:hover {
+      color: var(--fg);
+      border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg));
+      background: color-mix(in oklab, var(--highlight) 12%, var(--bg));
+    }
+
+    /* Entry list (reused from archive) */
+    ol.entries {
+      list-style: none; padding: 0;
+      margin-top: 0.5rem;
+    }
+    ol.entries li {
+      display: grid;
+      grid-template-columns: 5rem 0.75rem 1fr auto;
+      column-gap: 0.7rem;
+      padding: 0.35rem 0;
+      align-items: baseline;
+      border-bottom: 1px dashed var(--hairline);
+    }
+    ol.entries li:last-child { border-bottom: none; }
+    ol.entries .when {
+      font-size: 0.8em; color: var(--grey-mid);
+      font-variant-numeric: tabular-nums;
+    }
+    ol.entries .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--bg);
+      box-shadow: 0 0 0 1px var(--grey-strong);
+      justify-self: center; align-self: center;
+    }
+    ol.entries li[data-kind="note"]    .dot { box-shadow: 0 0 0 1px var(--highlight); }
+    ol.entries li[data-kind="project"] .dot { background: var(--success); box-shadow: 0 0 0 1px var(--success); }
+    ol.entries li[data-kind="reading"] .dot { box-shadow: 0 0 0 1px var(--accent-lavender); }
+    ol.entries li[data-kind="thought"] .dot { box-shadow: 0 0 0 1px var(--grey-mid); }
+
+    ol.entries .title {
+      color: var(--fg); text-decoration: none;
+      padding: 0.04em 0.4em; margin-left: -0.4em;
+      border: 1px solid transparent; border-radius: var(--radius-md);
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+    ol.entries .title:hover { border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg)); background: color-mix(in oklab, var(--highlight) 12%, var(--bg)); }
+    ol.entries li[data-kind="thought"] .title em {
+      font-style: italic;
+      color: var(--grey-strong);
+    }
+    ol.entries .kind-lbl {
+      font-size: 0.7em; color: var(--grey-mid);
+      letter-spacing: 0.08em;
+    }
+
+    /* Other topics row */
+    .other-topics {
+      display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.4rem;
+    }
+    .other-topics a {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      color: var(--grey-strong); text-decoration: none;
+      padding: 0.25rem 0.5rem;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      font-size: 0.85em;
+      transition: border-color 120ms ease, color 120ms ease;
+    }
+    .other-topics a:hover { color: var(--fg); border-color: var(--highlight); }
+    .other-topics a i {
+      width: 0.55rem; height: 0.55rem; border-radius: 50%;
+      background: var(--ti, var(--grey-strong));
+    }
+    .other-topics .t-uncertainty i { background: var(--accent-mustard); }
+    .other-topics .t-tools i       { background: var(--accent-cyan); }
+    .other-topics .t-method i      { background: var(--failure); }
+    .other-topics .t-cartography i { background: var(--success); }
+    .other-topics .t-misc i        { background: var(--grey-strong); }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+  <header>
+    <nav class="site" aria-label="Main navigation">
+      <a href="index.html">stream</a>
+      <span class="sep">·</span>
+      <a href="archive.html">archive</a>
+      <span class="sep">·</span>
+      <a href="about.html">about</a>
+      <span class="sep">·</span>
+      <a href="widgets.html">widgets</a>
+      <span class="sep">·</span>
+      <a href="glyphs.html">glyphs</a>
+      <span class="sep">·</span>
+      <a class="urgent" href="mailto:yannikATyths.de">connect</a>
+    </nav>
+    <a class="hero-link" href="https://nuunamnir.com" rel="noopener">art portfolio</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>YTHS</h1>
+    <div class="content topic-page">
+
+    <h2 id="topic">Topic</h2>
+    <div>
+      <div class="topic-card">
+        <div class="head">
+          <span class="name"><i></i>perception</span>
+          <span class="stats"><strong>22</strong> entries · <strong>18%</strong> of the corpus · first mentioned 2024-09 · last 2026-05</span>
+        </div>
+
+        <div class="topic-bars" aria-label="Monthly count of entries tagged perception, last 12 months">
+          <div class="axis">
+            <div class="bar" style="height:8%"></div>
+            <div class="bar" style="height:22%"></div>
+            <div class="bar" style="height:14%"></div>
+            <div class="bar" style="height:8%"></div>
+            <div class="bar" style="height:30%"></div>
+            <div class="bar" style="height:46%"></div>
+            <div class="bar" style="height:24%"></div>
+            <div class="bar" style="height:60%"></div>
+            <div class="bar" style="height:38%"></div>
+            <div class="bar" style="height:52%"></div>
+            <div class="bar" style="height:80%"></div>
+            <div class="bar" style="height:100%"></div>
+          </div>
+          <div class="scale" aria-hidden="true">
+            <span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span>
+            <span>D</span><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span>
+          </div>
+        </div>
+
+        <div class="cooc">
+          <span class="pair"><a href="#">method</a><small>8</small></span>
+          <span class="pair"><a href="#">tools</a><small>4</small></span>
+          <span class="pair"><a href="#">uncertainty</a><small>3</small></span>
+          <span class="pair"><a href="#">cartography</a><small>1</small></span>
+        </div>
+      </div>
+    </div>
+
+    <h2 id="entries">Entries</h2>
+    <div>
+      <ol class="entries">
+        <li data-kind="thought">
+          <span class="when">21 May 2026</span>
+          <span class="dot"></span>
+          <a class="title" href="#"><em>A legend is itself a hypothesis about what the reader will look at first.</em></a>
+          <span class="kind-lbl">thought</span>
+        </li>
+        <li data-kind="note">
+          <span class="when">19 May 2026</span>
+          <span class="dot"></span>
+          <a class="title" href="post.html">On the persistence of truncated y-axes</a>
+          <span class="kind-lbl">note</span>
+        </li>
+        <li data-kind="reading">
+          <span class="when">17 May 2026</span>
+          <span class="dot"></span>
+          <a class="title" href="#">Cleveland · The Elements of Graphing Data</a>
+          <span class="kind-lbl">reading</span>
+        </li>
+        <li data-kind="reading">
+          <span class="when">28 Feb 2026</span>
+          <span class="dot"></span>
+          <a class="title" href="#">Tufte · Envisioning Information</a>
+          <span class="kind-lbl">reading</span>
+        </li>
+        <li data-kind="note">
+          <span class="when">12 Jan 2026</span>
+          <span class="dot"></span>
+          <a class="title" href="#">Reading speed vs. comprehension at small font sizes</a>
+          <span class="kind-lbl">note</span>
+        </li>
+        <li data-kind="thought">
+          <span class="when">04 Dec 2025</span>
+          <span class="dot"></span>
+          <a class="title" href="#"><em>The chart that lets you check its own assumption is rare and worth keeping.</em></a>
+          <span class="kind-lbl">thought</span>
+        </li>
+        <li data-kind="note">
+          <span class="when">22 Oct 2025</span>
+          <span class="dot"></span>
+          <a class="title" href="#">Colorblind safety isn't a palette — it's a fallback channel</a>
+          <span class="kind-lbl">note</span>
+        </li>
+        <li data-kind="thought">
+          <span class="when">11 Sep 2025</span>
+          <span class="dot"></span>
+          <a class="title" href="#"><em>What looks like a peak in a smoothed line is often an artefact of the smoothing.</em></a>
+          <span class="kind-lbl">thought</span>
+        </li>
+      </ol>
+    </div>
+
+    <h2 id="other-topics">Other topics</h2>
+    <div>
+      <div class="other-topics">
+        <a href="#" class="t-uncertainty"><i></i>uncertainty</a>
+        <a href="#" class="t-tools"><i></i>tools</a>
+        <a href="#" class="t-method"><i></i>method</a>
+        <a href="#" class="t-cartography"><i></i>cartography</a>
+        <a href="#" class="t-misc"><i></i>misc</a>
+      </div>
+    </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>This website was modified on <time class="content_modification_date" datetime="2026-05-23 07:02">2026-05-23 07:02</time>.</p>
+    <p class="meta"><a href="colophon.html">colophon</a> · <a href="imprint.html">imprint</a> · <a href="feed.xml">feed</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en" data-screen-label="404 Not Found">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · 404 · entry not in the stream</title>
+  <link rel="icon" href="favicon.ico">
+  <meta name="description" content="This entry has no position on the timeline.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="Not found · YTHS">
+  <meta property="og:description" content="This entry has no position on the timeline.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yths.de/404.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <style>
+    /* — 404 —
+       Small visual: a fragment of the stream's time axis with a gap
+       where the missing entry would have been. Restraint over wit. */
+
+    .gone {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1.5rem;
+      align-items: center;
+      padding: 1rem 0;
+    }
+    .gone .code {
+      font-size: clamp(3rem, 8vw, 5rem);
+      color: var(--grey-strong);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+    .gone .lead p {
+      color: var(--fg);
+      margin: 0;
+      max-width: 50ch;
+    }
+    .gone .lead p + p {
+      margin-top: 0.5rem;
+      color: var(--grey-mid);
+      font-size: 0.92em;
+    }
+
+    /* Tiny axis fragment with a gap */
+    .axis-frag {
+      position: relative;
+      margin: 2.4rem 0 1.6rem 0;
+      padding: 1.5rem 0 1.6rem 0;
+    }
+    .axis-frag .baseline {
+      position: relative;
+      height: 1px;
+      background: var(--grey-soft);
+    }
+    .axis-frag .gap {
+      position: absolute;
+      top: -1px;
+      height: 3px;
+      background: var(--bg);
+      box-shadow: 0 0 0 1px var(--failure) inset;
+    }
+    .axis-frag .e {
+      position: absolute;
+      top: -4px;
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--bg);
+      box-shadow: 0 0 0 1px var(--grey-strong);
+      transform: translateX(-50%);
+    }
+    .axis-frag .e[data-kind="note"]    { box-shadow: 0 0 0 1px var(--highlight); }
+    .axis-frag .e[data-kind="project"] { background: var(--success); box-shadow: 0 0 0 1px var(--success); }
+    .axis-frag .e[data-kind="reading"] { box-shadow: 0 0 0 1px var(--accent-lavender); }
+    .axis-frag .e[data-kind="thought"] { box-shadow: 0 0 0 1px var(--grey-mid); }
+
+    .axis-frag .lbl {
+      position: absolute;
+      top: 0.7rem;
+      transform: translateX(-50%);
+      font-size: 0.7em;
+      color: var(--failure);
+      white-space: nowrap;
+    }
+    .axis-frag .scale {
+      position: absolute;
+      top: -1.5rem;
+      transform: translateX(-50%);
+      font-size: 0.7em; letter-spacing: 0.1em;
+      color: var(--grey-mid);
+      text-transform: uppercase;
+    }
+
+    .links {
+      display: flex; gap: 1.5rem; flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    .links a {
+      color: var(--grey-strong);
+      text-decoration: none;
+      padding: 0.08em 0.45em;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .links a:hover {
+      color: var(--fg);
+      border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg));
+      background: color-mix(in oklab, var(--highlight) 12%, var(--bg));
+    }
+    .links a::before { content: "→ "; color: var(--highlight); }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+  <header>
+    <nav class="site" aria-label="Main navigation">
+      <a href="index.html">stream</a>
+      <span class="sep">·</span>
+      <a href="archive.html">archive</a>
+      <span class="sep">·</span>
+      <a href="about.html">about</a>
+      <span class="sep">·</span>
+      <a href="widgets.html">widgets</a>
+      <span class="sep">·</span>
+      <a href="glyphs.html">glyphs</a>
+      <span class="sep">·</span>
+      <a class="urgent" href="mailto:yannikATyths.de">connect</a>
+    </nav>
+    <a class="hero-link" href="https://nuunamnir.com" rel="noopener">art portfolio</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>YTHS</h1>
+    <div class="content">
+
+    <h2 id="404">404</h2>
+    <div>
+      <div class="gone">
+        <div class="code">404</div>
+        <div class="lead">
+          <p>This entry has no position on the timeline.</p>
+          <p>Either it was retracted, renamed, or never existed. The link that brought you here points to a date the stream does not know about.</p>
+        </div>
+      </div>
+
+      <div class="axis-frag" aria-label="Fragment of the stream timeline showing the missing entry">
+        <div class="baseline">
+          <span class="scale" style="left:0%;">earlier</span>
+          <span class="scale" style="left:100%;">later</span>
+          <span class="e" data-kind="reading" style="left:8%;"></span>
+          <span class="e" data-kind="note"    style="left:24%;"></span>
+          <span class="e" data-kind="thought" style="left:35%;"></span>
+          <span class="gap" style="left:48%; width:14%;"></span>
+          <span class="lbl" style="left:55%;">missing</span>
+          <span class="e" data-kind="project" style="left:75%;"></span>
+          <span class="e" data-kind="note"    style="left:90%;"></span>
+        </div>
+      </div>
+
+      <div class="links">
+        <a href="index.html">back to the stream</a>
+        <a href="about.html">about this site</a>
+        <a href="mailto:yannikATyths.de?subject=broken%20link">report a broken link</a>
+      </div>
+    </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>This website was modified on <time class="content_modification_date" datetime="2026-05-23 07:02">2026-05-23 07:02</time>.</p>
+    <p class="meta"><a href="colophon.html">colophon</a> · <a href="imprint.html">imprint</a> · <a href="feed.xml">feed</a></p>
+  </footer>
+</body>
+</html>

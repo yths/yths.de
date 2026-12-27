@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en" data-screen-label="Overlays">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · overlays</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <meta name="description" content="Overlay components: tooltip, popover, modal, drawer, toast, confirmation prompt.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="Overlays · YTHS">
+  <meta property="og:type" content="website">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <style>
+    /* — Overlays —
+       Six overlay primitives, with the static-first stance: tooltip
+       and popover are CSS-only; modal and drawer use the native
+       <dialog>; toast is shown stacked as a static demo. */
+
+    .lede { max-width: 62ch; color: var(--grey-strong); margin-bottom: 0.6rem; }
+    .lbl  { font-size: var(--text-micro); letter-spacing: 0.14em; color: var(--grey-mid); text-transform: uppercase; margin-bottom: 0.4rem; }
+
+    /* — Trigger button (used to open modal / drawer / etc.) — */
+    .ov-btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.3rem 0.7rem;
+      border: var(--border-thin) solid var(--highlight);
+      border-radius: var(--radius-md);
+      color: var(--highlight);
+      background: color-mix(in oklab, var(--highlight) 8%, var(--bg));
+      font: inherit; font-size: 0.88em;
+      cursor: pointer;
+    }
+    .ov-btn:hover { background: color-mix(in oklab, var(--highlight) 18%, var(--bg)); color: var(--fg); }
+
+    /* ──────────────────── TOOLTIP ──────────────────── */
+    /* CSS-only: any element with [data-tip] shows the tip on hover/focus. */
+    [data-tip] { position: relative; cursor: help; border-bottom: 1px dotted var(--grey-mid); }
+    [data-tip]::after, [data-tip]::before {
+      opacity: 0; visibility: hidden;
+      transition: opacity var(--motion-fast) var(--ease-out);
+      pointer-events: none;
+    }
+    [data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 0.5rem);
+      left: 50%; transform: translateX(-50%);
+      padding: 0.3rem 0.55rem;
+      background: var(--fg); color: var(--bg);
+      font-size: var(--text-small); white-space: nowrap;
+      border-radius: var(--radius-sm);
+      box-shadow: none;
+      z-index: var(--z-popover);
+    }
+    [data-tip]::before {
+      content: ""; position: absolute;
+      bottom: calc(100% + 0.2rem);
+      left: 50%; transform: translateX(-50%);
+      border: 5px solid transparent;
+      border-top-color: var(--fg);
+      z-index: var(--z-popover);
+    }
+    [data-tip]:hover::after, [data-tip]:focus::after,
+    [data-tip]:hover::before, [data-tip]:focus::before {
+      opacity: 1; visibility: visible;
+    }
+
+    /* ──────────────────── POPOVER ──────────────────── */
+    /* Uses native HTML popover attribute. */
+    [popover] {
+      margin: 0; padding: 0;
+      border: var(--border-thin) solid var(--grey-soft);
+      border-radius: var(--radius-md);
+      background: var(--bg); color: var(--fg);
+      box-shadow: none;
+      max-width: 22rem;
+      font: inherit;
+    }
+    [popover]::backdrop { background: transparent; }
+    .pop-body { padding: 0.65rem 0.85rem; }
+    .pop-body .ttl { font-size: var(--text-body); color: var(--fg); margin-bottom: 0.3rem; }
+    .pop-body p { font-size: var(--text-caption); color: var(--grey-strong); margin: 0; }
+    .pop-body .actions { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+
+    /* Static demo: a popover-shaped card always visible, plus the trigger */
+    .pop-demo {
+      display: inline-block; position: relative; padding-right: 1rem;
+    }
+    .pop-card {
+      position: absolute;
+      top: calc(100% + 0.4rem); left: 0;
+      width: 18rem;
+      border: var(--border-thin) solid var(--grey-soft);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      box-shadow: none;
+      z-index: var(--z-popover);
+    }
+    .pop-card::after {
+      content: ""; position: absolute; top: -7px; left: 0.8rem;
+      border: 7px solid transparent;
+      border-bottom-color: var(--grey-soft);
+    }
+    .pop-card::before {
+      content: ""; position: absolute; top: -6px; left: 0.8rem;
+      border: 7px solid transparent;
+      border-bottom-color: var(--bg);
+      z-index: 1;
+    }
+
+    /* ──────────────────── DIALOG (modal) ──────────────────── */
+    dialog.modal {
+      padding: 0;
+      border: var(--border-thin) solid var(--grey-soft);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      color: var(--fg);
+      box-shadow: none;
+      max-width: 28rem;
+      min-width: 22rem;
+      font: inherit;
+      z-index: var(--z-modal);
+    }
+    dialog.modal::backdrop {
+      background: color-mix(in oklab, #000 50%, transparent);
+      backdrop-filter: blur(2px);
+    }
+    .modal-head {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.7rem 0.9rem;
+      border-bottom: var(--border-thin) solid var(--hairline);
+    }
+    .modal-head .ttl { font-size: var(--text-title); }
+    .modal-head .spacer { flex: 1; }
+    .modal-head .x {
+      color: var(--grey-mid);
+      width: 1.4rem; height: 1.4rem;
+      display: inline-grid; place-items: center;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    .modal-head .x:hover { color: var(--fg); background: var(--surface); }
+    .modal-body { padding: 0.9rem; font-size: var(--text-body); }
+    .modal-body p { margin: 0; }
+    .modal-body p + p { margin-top: 0.5rem; }
+    .modal-foot {
+      display: flex; gap: 0.5rem; justify-content: flex-end;
+      padding: 0.7rem 0.9rem;
+      border-top: var(--border-thin) solid var(--hairline);
+    }
+    dialog.confirm .modal-head .ttl {
+      display: flex; align-items: center; gap: 0.5rem;
+      color: var(--failure);
+    }
+    dialog.confirm .modal-head .ttl::before {
+      content: "‼"; color: var(--failure);
+    }
+
+    /* ──────────────────── DRAWER ──────────────────── */
+    dialog.drawer {
+      position: fixed;
+      top: 0; right: 0; bottom: 0; left: auto;
+      margin: 0;
+      width: min(24rem, 90vw);
+      max-height: 100vh;
+      height: 100vh;
+      padding: 0;
+      border: none;
+      border-left: var(--border-thin) solid var(--grey-soft);
+      background: var(--bg);
+      color: var(--fg);
+      box-shadow: none;
+      z-index: var(--z-drawer);
+    }
+    dialog.drawer::backdrop {
+      background: color-mix(in oklab, #000 35%, transparent);
+    }
+    dialog.drawer[open] { animation: drawer-in var(--motion-slow) var(--ease-out); }
+    @keyframes drawer-in {
+      from { transform: translateX(100%); }
+      to   { transform: translateX(0); }
+    }
+    .drawer-head {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.8rem 1rem;
+      border-bottom: var(--border-thin) solid var(--hairline);
+    }
+    .drawer-head .ttl { font-size: var(--text-title); }
+    .drawer-head .spacer { flex: 1; }
+    .drawer-head .x {
+      color: var(--grey-mid);
+      width: 1.4rem; height: 1.4rem;
+      display: inline-grid; place-items: center;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    .drawer-body { padding: 1rem; }
+    .drawer-body dl { display: grid; grid-template-columns: 7rem 1fr; gap: 0.4rem 1rem; font-size: var(--text-caption); }
+    .drawer-body dt { color: var(--grey-mid); }
+    .drawer-body dd { color: var(--fg); }
+    .drawer-foot {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      display: flex; gap: 0.5rem; justify-content: flex-end;
+      padding: 0.7rem 1rem;
+      border-top: var(--border-thin) solid var(--hairline);
+      background: var(--bg);
+    }
+
+    /* ──────────────────── TOAST ──────────────────── */
+    .toast-stack {
+      display: flex; flex-direction: column;
+      gap: 0.5rem;
+      max-width: 22rem;
+    }
+    .toast {
+      display: grid;
+      grid-template-columns: 0.8rem 1fr auto;
+      gap: 0.6rem;
+      padding: 0.55rem 0.7rem;
+      background: var(--bg);
+      border: var(--border-thin) solid color-mix(in oklab, var(--c, var(--highlight)) 55%, var(--bg));
+      border-left: 3px solid var(--c, var(--highlight));
+      border-radius: var(--radius-md);
+      box-shadow: none;
+      align-items: baseline;
+      font-size: var(--text-caption);
+    }
+    .toast .ico { color: var(--c, var(--highlight)); font-size: 0.9rem; line-height: 1; }
+    .toast .msg { color: var(--fg); }
+    .toast .msg small { color: var(--grey-mid); margin-left: 0.4rem; }
+    .toast .x { color: var(--grey-mid); cursor: pointer; padding: 0 0.2rem; }
+    .toast .x:hover { color: var(--fg); }
+    .toast.info    { --c: var(--highlight); }
+    .toast.success { --c: var(--success); }
+    .toast.warn    { --c: var(--urgent); }
+    .toast.error   { --c: var(--failure); }
+
+    /* Group layout for examples */
+    .ex-block {
+      padding: 1rem;
+      border: var(--border-thin) solid var(--hairline);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+    .ex-block + .ex-block { margin-top: 0.6rem; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+  <header>
+    <nav class="site" aria-label="Main navigation">
+      <a href="index.html">stream</a>
+      <span class="sep">·</span>
+      <a href="archive.html">archive</a>
+      <span class="sep">·</span>
+      <a href="about.html">about</a>
+      <span class="sep">·</span>
+      <a href="widgets.html">widgets</a>
+      <span class="sep">·</span>
+      <a href="glyphs.html">glyphs</a>
+      <span class="sep">·</span>
+      <a class="urgent" href="mailto:yannikATyths.de">connect</a>
+    </nav>
+    <a class="hero-link" href="https://nuunamnir.com" rel="noopener">art portfolio</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>YTHS</h1>
+    <div class="content">
+
+    <h2 id="overlays">Overlays</h2>
+    <div>
+      <p class="lede">Six overlay primitives at increasing weight. Tooltip and popover are CSS-only; modal and drawer use the native <code>&lt;dialog&gt;</code>; toast is a static stack you would inject via your favourite framework. Every overlay obeys the same z-index scale (see <a href="tokens.html" style="color: var(--highlight); text-decoration: none;">tokens</a>).</p>
+    </div>
+
+    <!-- ════════════ TOOLTIP ════════════ -->
+    <h2 id="tooltip">Tooltip</h2>
+    <div>
+      <p class="lede">For short, on-hover hints. CSS-only via <code>[data-tip]</code> attribute.</p>
+      <div class="ex-block">
+        <p style="margin: 0;">Hover the underlined term: a <span tabindex="0" data-tip="The 0.95 quantile of session latencies.">p95</span> of 312 ms — that's the value above which 5% of sessions sit. See also <span tabindex="0" data-tip="The 0.99 quantile. Sensitive to outliers.">p99</span>, which behaves more like a tail measure.</p>
+      </div>
+    </div>
+
+    <!-- ════════════ POPOVER ════════════ -->
+    <h2 id="popover">Popover</h2>
+    <div>
+      <p class="lede">Anchored card with a title + body + actions. Use when the content needs to be readable, not just glanced at.</p>
+      <div class="ex-block">
+        <div class="pop-demo">
+          <button class="ov-btn">filter ⌄</button>
+          <div class="pop-card" role="dialog" aria-label="Filter">
+            <div class="pop-body">
+              <div class="ttl">Filter by topic</div>
+              <p>Choose one or more recurring topics. Saved filters can be promoted to the sidebar.</p>
+              <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.5rem;">
+                <label class="check" style="font-size: 0.85em;"><input type="checkbox" checked><span class="box" style="display:inline-block;width:13px;height:13px;border:1px solid var(--highlight);background:var(--highlight);box-shadow:inset 0 0 0 2px var(--bg);border-radius:2px;margin-right:0.3rem;vertical-align:-2px;"></span>perception</label>
+                <label class="check" style="font-size: 0.85em;"><input type="checkbox"><span class="box" style="display:inline-block;width:13px;height:13px;border:1px solid var(--grey-mid);border-radius:2px;margin-right:0.3rem;vertical-align:-2px;"></span>tools</label>
+                <label class="check" style="font-size: 0.85em;"><input type="checkbox"><span class="box" style="display:inline-block;width:13px;height:13px;border:1px solid var(--grey-mid);border-radius:2px;margin-right:0.3rem;vertical-align:-2px;"></span>method</label>
+              </div>
+              <div class="actions">
+                <button class="ov-btn" style="background: var(--highlight); color: var(--bg); border-color: var(--highlight);">apply</button>
+                <button class="ov-btn" style="background: transparent; color: var(--grey-mid); border-color: var(--grey-soft);">cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="height: 8rem;"></div>
+      </div>
+    </div>
+
+    <!-- ════════════ MODAL ════════════ -->
+    <h2 id="modal">Modal</h2>
+    <div>
+      <p class="lede">For focused tasks that interrupt the page. Uses native <code>&lt;dialog&gt;</code>, with a backdrop blur and escape-to-close for free. Two demos shown — informational and destructive confirmation.</p>
+
+      <div class="ex-block">
+        <div class="lbl">informational</div>
+        <dialog class="modal" open>
+          <div class="modal-head">
+            <span class="ttl">Export sessions</span>
+            <span class="spacer"></span>
+            <span class="x">✗</span>
+          </div>
+          <div class="modal-body">
+            <p>Export 1,284 sessions filtered to the current date range as a CSV. The download will include all visible columns.</p>
+            <p style="color: var(--grey-mid); font-size: 0.85em;">File size estimate: ~ 280 KB.</p>
+          </div>
+          <div class="modal-foot">
+            <button class="ov-btn" style="border-color: var(--grey-soft); color: var(--grey-strong);">cancel</button>
+            <button class="ov-btn" style="background: var(--highlight); color: var(--bg); border-color: var(--highlight);">download .csv</button>
+          </div>
+        </dialog>
+      </div>
+
+      <div class="ex-block">
+        <div class="lbl">destructive · confirmation</div>
+        <dialog class="modal confirm" open>
+          <div class="modal-head">
+            <span class="ttl">Delete this view?</span>
+            <span class="spacer"></span>
+            <span class="x">✗</span>
+          </div>
+          <div class="modal-body">
+            <p>"Errors only — last 7 days" will be removed. Any sessions matching it will still appear in the unfiltered stream.</p>
+          </div>
+          <div class="modal-foot">
+            <button class="ov-btn" style="border-color: var(--grey-soft); color: var(--grey-strong);">keep</button>
+            <button class="ov-btn" style="background: var(--failure); color: var(--bg); border-color: var(--failure);">delete view</button>
+          </div>
+        </dialog>
+      </div>
+    </div>
+
+    <!-- ════════════ DRAWER ════════════ -->
+    <h2 id="drawer">Drawer</h2>
+    <div>
+      <p class="lede">A slide-in panel from the side — typically the right — for inspect/edit detail without leaving the page. Same <code>&lt;dialog&gt;</code> element, repositioned. Animation drops under <code>prefers-reduced-motion</code>.</p>
+      <div class="ex-block" style="position: relative; min-height: 22rem;">
+        <p style="margin: 0;">Imagine this card is the page underneath. The drawer slides in over the right edge.</p>
+        <dialog class="drawer" open style="position: absolute; height: 100%;">
+          <div class="drawer-head">
+            <span class="ttl">Session detail</span>
+            <span class="spacer"></span>
+            <span class="x">✗</span>
+          </div>
+          <div class="drawer-body">
+            <dl>
+              <dt>id</dt><dd>s_8f3a2c9d</dd>
+              <dt>started</dt><dd>09:14:22</dd>
+              <dt>user</dt><dd>a.b@yths.de</dd>
+              <dt>pages</dt><dd>5</dd>
+              <dt>duration</dt><dd>4m 12s</dd>
+              <dt>status</dt><dd><span style="color: var(--success);">● ok</span></dd>
+              <dt>device</dt><dd>desktop · firefox 142</dd>
+              <dt>referrer</dt><dd>direct</dd>
+            </dl>
+          </div>
+          <div class="drawer-foot">
+            <button class="ov-btn" style="border-color: var(--grey-soft); color: var(--grey-strong);">close</button>
+            <button class="ov-btn" style="background: var(--highlight); color: var(--bg); border-color: var(--highlight);">view full</button>
+          </div>
+        </dialog>
+      </div>
+    </div>
+
+    <!-- ════════════ TOAST ════════════ -->
+    <h2 id="toast">Toast</h2>
+    <div>
+      <p class="lede">Transient, non-blocking notifications. Stack in the bottom-right corner; auto-dismiss; can be dismissed with the ✗. Four semantic variants.</p>
+      <div class="ex-block">
+        <div class="toast-stack">
+          <div class="toast info">
+            <span class="ico">ⓘ</span>
+            <span class="msg">Atlas v0.1 reproducibility check passed. <small>just now</small></span>
+            <span class="x">✗</span>
+          </div>
+          <div class="toast success">
+            <span class="ico">✓</span>
+            <span class="msg">View "errors only" saved. <small>2s</small></span>
+            <span class="x">✗</span>
+          </div>
+          <div class="toast warn">
+            <span class="ico">⚠</span>
+            <span class="msg">Copernicus ingest is delayed by ~3 min. <small>1m</small></span>
+            <span class="x">✗</span>
+          </div>
+          <div class="toast error">
+            <span class="ico">‼</span>
+            <span class="msg">Export failed — retry from the modal. <small>1m</small></span>
+            <span class="x">✗</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <nav class="see-also" aria-label="See also">
+      <div class="lbl-row">See also</div>
+      <a href="widgets.html"><span class="nm">Widgets</span><span class="ds">Inputs and buttons used inside overlays.</span></a>
+      <a href="states.html"><span class="nm">States</span><span class="ds">Loading and error inside dialogs.</span></a>
+      <a href="tokens.html"><span class="nm">Tokens</span><span class="ds">Shadow, motion, z-index used here.</span></a>
+    </nav>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>This website was modified on <time class="content_modification_date" datetime="2026-05-23 07:02">2026-05-23 07:02</time>.</p>
+    <p class="meta"><a href="colophon.html">colophon</a> · <a href="imprint.html">imprint</a> · <a href="feed.xml">feed</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en" data-screen-label="Glyphs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · glyphs</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <meta name="description" content="A minimalist Unicode glyph library — semantic marks for state, action, direction, time, layout, data, signal and keyboards.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="Glyphs · YTHS">
+  <meta property="og:description" content="A minimalist Unicode glyph library — semantic marks for state, action, direction, time, layout, data, signal and keyboards.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yths.de/glyphs.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <style>
+    /* — Glyphs —
+       A curated set of Unicode marks the design system uses for state,
+       action, direction, time, layout, data, signal, and keys. Pure
+       Unicode (no icon fonts beyond the existing Iosevka), so they
+       render everywhere the body font is loaded.
+
+       Every cell carries the glyph + a short name + a one-line role.
+       Color is by semantic role: highlight by default, semantic
+       colors on cells whose meaning maps onto one (success ✓, failure
+       ✗, urgent ⚠ ‼, mustard for warnings, grey-mid for neutral). */
+
+    .lede {
+      max-width: 62ch;
+      color: var(--grey-strong);
+      margin-bottom: 0.4rem;
+    }
+
+    .glyph-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+      gap: 0.5rem;
+    }
+    .glyph {
+      display: grid;
+      grid-template-rows: 2rem auto;
+      padding: 0.55rem 0.7rem 0.55rem 0.7rem;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      background: transparent;
+    }
+    .glyph .ch {
+      font-size: 1.55rem;
+      line-height: 1;
+      color: var(--c, var(--highlight));
+      letter-spacing: 0;
+    }
+    .glyph .name {
+      font-size: 0.85em;
+      color: var(--fg);
+    }
+    .glyph .role {
+      font-size: 0.72em;
+      color: var(--grey-mid);
+      margin-top: 0.15rem;
+      line-height: 1.4;
+    }
+
+    /* Semantic color hints */
+    .glyph.success { --c: var(--success); }
+    .glyph.failure { --c: var(--failure); }
+    .glyph.urgent  { --c: var(--urgent); }
+    .glyph.mustard { --c: var(--accent-mustard); }
+    .glyph.cyan    { --c: var(--accent-cyan); }
+    .glyph.lavender{ --c: var(--accent-lavender); }
+    .glyph.pink    { --c: var(--accent-pink); }
+    .glyph.dim     { --c: var(--grey-mid); }
+    .glyph.faint   { --c: var(--grey-soft); }
+
+    /* For block-bar ramps and shade-ramps shown side-by-side */
+    .ramp {
+      display: inline-flex;
+      gap: 0.05rem;
+      color: var(--highlight);
+      font-size: 1.4rem;
+      line-height: 1;
+    }
+    .ramp + .ramp { margin-left: 0.6rem; }
+    .ramp.shade { color: var(--grey-strong); }
+
+    /* The intro panel after each h2 (small caption) */
+    .group-intro {
+      font-size: 0.85em;
+      color: var(--grey-strong);
+      max-width: 62ch;
+      margin-bottom: 0.6rem;
+    }
+
+    /* The "rules" panel at the bottom — how the system stays consistent */
+    .rules {
+      max-width: 62ch;
+      font-size: 0.9em;
+    }
+    .rules dl {
+      display: grid;
+      grid-template-columns: 7rem 1fr;
+      gap: 0.4rem 1rem;
+    }
+    .rules dt { color: var(--grey-mid); letter-spacing: 0.04em; }
+    .rules dd { color: var(--fg); }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+  <header>
+    <nav class="site" aria-label="Main navigation">
+      <a href="index.html">stream</a>
+      <span class="sep">·</span>
+      <a href="archive.html">archive</a>
+      <span class="sep">·</span>
+      <a href="about.html">about</a>
+      <span class="sep">·</span>
+      <a href="widgets.html">widgets</a>
+      <span class="sep">·</span>
+      <a class="current" href="glyphs.html">glyphs</a>
+      <span class="sep">·</span>
+      <a class="urgent" href="mailto:yannikATyths.de">connect</a>
+    </nav>
+    <a class="hero-link" href="https://nuunamnir.com" rel="noopener">art portfolio</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>YTHS</h1>
+    <div class="content">
+
+    <h2 id="system">System</h2>
+    <div>
+      <p class="lede">A curated set of Unicode characters that carry meaning in this design — small enough to fit in a status bar, abstract enough to read across contexts (in a window-manager widget, a data cell, a button, a prompt). The selection favours Geometric Shapes, Box Drawing, Mathematical Operators and Miscellaneous Technical because they exist in every monospace font and behave like punctuation, not pictures.</p>
+      <p class="lede">Filled marks are positive / present / active; open marks are negative / absent / inactive. Semantic colors map onto status: highlight for default attention, success for confirmation, failure for negation, urgent for "look at this", greys for chrome.</p>
+    </div>
+
+    <!-- ════════════ STATE ════════════ -->
+    <h2 id="state">State</h2>
+    <div>
+      <p class="group-intro">Presence / absence and the partial states between. Use these to mark whether a thing is active, focused, loading, or empty.</p>
+      <div class="glyph-grid">
+        <div class="glyph"><div class="ch">●</div><div><div class="name">filled · active</div><div class="role">present, on, focused, current</div></div></div>
+        <div class="glyph faint"><div class="ch">○</div><div><div class="name">open · inactive</div><div class="role">absent, off, unfocused, unselected</div></div></div>
+        <div class="glyph mustard"><div class="ch">◐</div><div><div class="name">half</div><div class="role">loading, in-progress, partial</div></div></div>
+        <div class="glyph"><div class="ch">◉</div><div><div class="name">selected</div><div class="role">chosen from a set, primary</div></div></div>
+        <div class="glyph faint"><div class="ch">◌</div><div><div class="name">placeholder</div><div class="role">empty slot that will be filled</div></div></div>
+        <div class="glyph"><div class="ch">■</div><div><div class="name">box · filled</div><div class="role">cell hit, on, present</div></div></div>
+        <div class="glyph faint"><div class="ch">□</div><div><div class="name">box · open</div><div class="role">cell empty, off, unchecked</div></div></div>
+        <div class="glyph"><div class="ch">◆</div><div><div class="name">diamond · filled</div><div class="role">primary marker, important</div></div></div>
+        <div class="glyph faint"><div class="ch">◇</div><div><div class="name">diamond · open</div><div class="role">secondary, optional</div></div></div>
+        <div class="glyph dim"><div class="ch">▪</div><div><div class="name">tick · filled</div><div class="role">small confirmation marker</div></div></div>
+        <div class="glyph faint"><div class="ch">▫</div><div><div class="name">tick · open</div><div class="role">small negative marker</div></div></div>
+        <div class="glyph cyan"><div class="ch">◯</div><div><div class="name">ring</div><div class="role">active session, ongoing</div></div></div>
+      </div>
+    </div>
+
+    <!-- ════════════ ACTION ════════════ -->
+    <h2 id="action">Action</h2>
+    <div>
+      <p class="group-intro">Verbs you do to a thing. Math-style operators read as commands without competing with the data.</p>
+      <div class="glyph-grid">
+        <div class="glyph success"><div class="ch">⊕</div><div><div class="name">add</div><div class="role">create, plus, new entry</div></div></div>
+        <div class="glyph failure"><div class="ch">⊖</div><div><div class="name">remove</div><div class="role">delete, minus, drop</div></div></div>
+        <div class="glyph failure"><div class="ch">⊘</div><div><div class="name">disabled</div><div class="role">forbidden, blocked, denied</div></div></div>
+        <div class="glyph"><div class="ch">⊙</div><div><div class="name">target</div><div class="role">focus on, locate, aim</div></div></div>
+        <div class="glyph dim"><div class="ch">⊠</div><div><div class="name">dismiss</div><div class="role">close, cancel, x</div></div></div>
+        <div class="glyph"><div class="ch">⊡</div><div><div class="name">select</div><div class="role">pick, choose, mark</div></div></div>
+        <div class="glyph failure"><div class="ch">⌧</div><div><div class="name">kill</div><div class="role">force close, terminate</div></div></div>
+        <div class="glyph mustard"><div class="ch">⊜</div><div><div class="name">freeze</div><div class="role">lock state, snapshot</div></div></div>
+        <div class="glyph cyan"><div class="ch">⊛</div><div><div class="name">touch</div><div class="role">update mtime without changing</div></div></div>
+        <div class="glyph"><div class="ch">⊞</div><div><div class="name">expand</div><div class="role">open, show more, +</div></div></div>
+        <div class="glyph dim"><div class="ch">⊟</div><div><div class="name">collapse</div><div class="role">close, show less, −</div></div></div>
+        <div class="glyph"><div class="ch">⌖</div><div><div class="name">crosshair</div><div class="role">precise position</div></div></div>
+      </div>
+    </div>
+
+    <!-- ════════════ DIRECTION ════════════ -->
+    <h2 id="direction">Direction</h2>
+    <div>
+      <p class="group-intro">Movement, navigation, ordering. Arrows for explicit direction; refresh + swap + sort for symmetric flows.</p>
+      <div class="glyph-grid">
+        <div class="glyph"><div class="ch">←</div><div><div class="name">left</div><div class="role">back, previous, decrease x</div></div></div>
+        <div class="glyph"><div class="ch">→</div><div><div class="name">right</div><div class="role">forward, next, increase x</div></div></div>
+        <div class="glyph"><div class="ch">↑</div><div><div class="name">up</div><div class="role">higher, increase y</div></div></div>
+        <div class="glyph"><div class="ch">↓</div><div><div class="name">down</div><div class="role">lower, decrease y</div></div></div>
+        <div class="glyph dim"><div class="ch">↖</div><div><div class="name">up-left</div><div class="role">diagonal, NW</div></div></div>
+        <div class="glyph dim"><div class="ch">↗</div><div><div class="name">up-right</div><div class="role">external, NE, "open in new"</div></div></div>
+        <div class="glyph dim"><div class="ch">↘</div><div><div class="name">down-right</div><div class="role">diagonal, SE</div></div></div>
+        <div class="glyph dim"><div class="ch">↙</div><div><div class="name">down-left</div><div class="role">diagonal, SW</div></div></div>
+        <div class="glyph cyan"><div class="ch">↻</div><div><div class="name">refresh</div><div class="role">reload, retry, sync</div></div></div>
+        <div class="glyph cyan"><div class="ch">↺</div><div><div class="name">undo</div><div class="role">revert, go back in history</div></div></div>
+        <div class="glyph"><div class="ch">⇄</div><div><div class="name">swap</div><div class="role">exchange, transpose</div></div></div>
+        <div class="glyph"><div class="ch">⇅</div><div><div class="name">sort</div><div class="role">reorder, ascending/descending</div></div></div>
+        <div class="glyph mustard"><div class="ch">⤴</div><div><div class="name">jump out</div><div class="role">break, leave the flow</div></div></div>
+        <div class="glyph mustard"><div class="ch">⤵</div><div><div class="name">jump in</div><div class="role">enter, continue</div></div></div>
+        <div class="glyph"><div class="ch">↳</div><div><div class="name">branch</div><div class="role">child, derived, follow-up</div></div></div>
+        <div class="glyph"><div class="ch">↩</div><div><div class="name">return</div><div class="role">back to, undo step</div></div></div>
+      </div>
+    </div>
+
+    <!-- ════════════ TIME / PLAYBACK ════════════ -->
+    <h2 id="time">Time</h2>
+    <div>
+      <p class="group-intro">Tape-deck verbs for time-based flows. Live and pending use color rather than shape.</p>
+      <div class="glyph-grid">
+        <div class="glyph success"><div class="ch">⏵</div><div><div class="name">play</div><div class="role">start, resume</div></div></div>
+        <div class="glyph mustard"><div class="ch">⏸</div><div><div class="name">pause</div><div class="role">hold, halt temporarily</div></div></div>
+        <div class="glyph dim"><div class="ch">⏹</div><div><div class="name">stop</div><div class="role">end, terminate</div></div></div>
+        <div class="glyph failure"><div class="ch">⏺</div><div><div class="name">record</div><div class="role">capture, live recording</div></div></div>
+        <div class="glyph dim"><div class="ch">⏮</div><div><div class="name">first</div><div class="role">jump to start</div></div></div>
+        <div class="glyph dim"><div class="ch">⏭</div><div><div class="name">last</div><div class="role">jump to end</div></div></div>
+        <div class="glyph dim"><div class="ch">⏪</div><div><div class="name">rewind</div><div class="role">step back, scrub</div></div></div>
+        <div class="glyph dim"><div class="ch">⏩</div><div><div class="name">forward</div><div class="role">step ahead, scrub</div></div></div>
+        <div class="glyph mustard"><div class="ch">⌛</div><div><div class="name">pending</div><div class="role">waiting, hourglass</div></div></div>
+        <div class="glyph cyan"><div class="ch">◷</div><div><div class="name">elapsed</div><div class="role">time spent, clock face</div></div></div>
+        <div class="glyph"><div class="ch">⌚</div><div><div class="name">timestamp</div><div class="role">point in time</div></div></div>
+        <div class="glyph success"><div class="ch">⚡</div><div><div class="name">live</div><div class="role">streaming now, real-time</div></div></div>
+        <div class="glyph"><div class="ch">∞</div><div><div class="name">indefinite</div><div class="role">no end, continuous</div></div></div>
+      </div>
+    </div>
+
+    <!-- ════════════ LAYOUT / WM ════════════ -->
+    <h2 id="layout">Layout</h2>
+    <div>
+      <p class="group-intro">Window-manager and dashboard primitives. Split shapes for panes, patterned squares for view modes, quadrants for workspaces. Useable in a qtile bar, in a settings menu, or as cell renderers in a layout picker.</p>
+      <div class="glyph-grid">
+        <div class="glyph"><div class="ch">◧</div><div><div class="name">split · left</div><div class="role">left pane focus</div></div></div>
+        <div class="glyph"><div class="ch">◨</div><div><div class="name">split · right</div><div class="role">right pane focus</div></div></div>
+        <div class="glyph"><div class="ch">⬓</div><div><div class="name">split · top</div><div class="role">top pane focus</div></div></div>
+        <div class="glyph"><div class="ch">⬒</div><div><div class="name">split · bottom</div><div class="role">bottom pane focus</div></div></div>
+        <div class="glyph"><div class="ch">⊞</div><div><div class="name">tile · grid</div><div class="role">equal tiles, master+stack</div></div></div>
+        <div class="glyph dim"><div class="ch">▤</div><div><div class="name">view · rows</div><div class="role">stacked list</div></div></div>
+        <div class="glyph dim"><div class="ch">▥</div><div><div class="name">view · columns</div><div class="role">side-by-side columns</div></div></div>
+        <div class="glyph dim"><div class="ch">▦</div><div><div class="name">view · grid</div><div class="role">cards or tiles</div></div></div>
+        <div class="glyph dim"><div class="ch">▨</div><div><div class="name">view · diag</div><div class="role">timeline / sequence</div></div></div>
+        <div class="glyph dim"><div class="ch">▩</div><div><div class="name">view · detail</div><div class="role">dense table, every cell</div></div></div>
+        <div class="glyph mustard"><div class="ch">◰</div><div><div class="name">ws · 1</div><div class="role">workspace, top-left quadrant</div></div></div>
+        <div class="glyph mustard"><div class="ch">◱</div><div><div class="name">ws · 2</div><div class="role">workspace, bot-left quadrant</div></div></div>
+        <div class="glyph mustard"><div class="ch">◲</div><div><div class="name">ws · 3</div><div class="role">workspace, bot-right quadrant</div></div></div>
+        <div class="glyph mustard"><div class="ch">◳</div><div><div class="name">ws · 4</div><div class="role">workspace, top-right quadrant</div></div></div>
+        <div class="glyph cyan"><div class="ch">⌘</div><div><div class="name">floating</div><div class="role">unmanaged, freely placed</div></div></div>
+        <div class="glyph"><div class="ch">▣</div><div><div class="name">maximized</div><div class="role">single window, full screen</div></div></div>
+        <div class="glyph faint"><div class="ch">▢</div><div><div class="name">minimized</div><div class="role">iconified, off-screen</div></div></div>
+        <div class="glyph"><div class="ch">⊓</div><div><div class="name">group</div><div class="role">tabbed group, stack</div></div></div>
+      </div>
+    </div>
+
+    <!-- ════════════ DATA / MATH ════════════ -->
+    <h2 id="data">Data</h2>
+    <div>
+      <p class="group-intro">Math symbols for aggregates and operations; block-element ramps for inline data bars and shading.</p>
+      <div class="glyph-grid">
+        <div class="glyph"><div class="ch">∑</div><div><div class="name">sum</div><div class="role">aggregate, total</div></div></div>
+        <div class="glyph"><div class="ch">∏</div><div><div class="name">product</div><div class="role">multiplicative aggregate</div></div></div>
+        <div class="glyph"><div class="ch">∫</div><div><div class="name">integral</div><div class="role">cumulative, area under</div></div></div>
+        <div class="glyph"><div class="ch">∆</div><div><div class="name">delta</div><div class="role">change, diff</div></div></div>
+        <div class="glyph"><div class="ch">∇</div><div><div class="name">nabla</div><div class="role">gradient, decrease</div></div></div>
+        <div class="glyph"><div class="ch">µ</div><div><div class="name">mean</div><div class="role">average, mu</div></div></div>
+        <div class="glyph"><div class="ch">σ</div><div><div class="name">stddev</div><div class="role">std deviation, sigma</div></div></div>
+        <div class="glyph"><div class="ch">±</div><div><div class="name">range</div><div class="role">plus-minus interval</div></div></div>
+        <div class="glyph"><div class="ch">≈</div><div><div class="name">approx</div><div class="role">about equal</div></div></div>
+        <div class="glyph"><div class="ch">≠</div><div><div class="name">not</div><div class="role">not equal</div></div></div>
+        <div class="glyph"><div class="ch">‰</div><div><div class="name">per-mille</div><div class="role">per thousand</div></div></div>
+        <div class="glyph"><div class="ch">×</div><div><div class="name">times</div><div class="role">multiply, cross</div></div></div>
+        <div class="glyph"><div class="ch">÷</div><div><div class="name">divide</div><div class="role">obelus, ratio</div></div></div>
+        <div class="glyph"><div class="ch">⌀</div><div><div class="name">diameter / null</div><div class="role">empty set, unmeasured</div></div></div>
+        <div class="glyph"><div class="ch">∂</div><div><div class="name">partial</div><div class="role">derivative, slice</div></div></div>
+        <div class="glyph"><div class="ch">π</div><div><div class="name">pi</div><div class="role">constant, ratio</div></div></div>
+      </div>
+
+      <p class="group-intro" style="margin-top: 1rem;">Inline ramps. Use as text-level sparkbars or shading. The bar-ramp encodes a value 0–7 in monospace; the shade-ramp encodes low/mid/high density.</p>
+      <div class="row" style="display:flex; gap:1.2rem; flex-wrap:wrap; align-items:flex-end; font-size:0.85em; color: var(--grey-mid);">
+        <div>
+          <div class="ramp">▁▂▃▄▅▆▇█</div>
+          <div style="margin-top:0.25rem;">bar ramp · 8 steps</div>
+        </div>
+        <div>
+          <div class="ramp shade">░▒▓█</div>
+          <div style="margin-top:0.25rem;">shade ramp · 4 steps</div>
+        </div>
+        <div>
+          <div class="ramp" style="color: var(--grey-mid);">▏▎▍▌▋▊▉█</div>
+          <div style="margin-top:0.25rem;">column bar · 8 steps</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ SIGNAL ════════════ -->
+    <h2 id="signal">Signal</h2>
+    <div>
+      <p class="group-intro">Status communication. Color is the primary signal; the glyph echoes it so the meaning survives a monochrome render.</p>
+      <div class="glyph-grid">
+        <div class="glyph"><div class="ch">ⓘ</div><div><div class="name">info</div><div class="role">FYI, neutral note</div></div></div>
+        <div class="glyph mustard"><div class="ch">⚠</div><div><div class="name">warn</div><div class="role">careful, soft caution</div></div></div>
+        <div class="glyph failure"><div class="ch">‼</div><div><div class="name">critical</div><div class="role">attention required</div></div></div>
+        <div class="glyph mustard"><div class="ch">‽</div><div><div class="name">uncertain</div><div class="role">probably not, check this</div></div></div>
+        <div class="glyph success"><div class="ch">✓</div><div><div class="name">done</div><div class="role">success, completed, ok</div></div></div>
+        <div class="glyph failure"><div class="ch">✗</div><div><div class="name">fail</div><div class="role">error, no, denied</div></div></div>
+        <div class="glyph success"><div class="ch">⚡</div><div><div class="name">live</div><div class="role">streaming, realtime</div></div></div>
+        <div class="glyph cyan"><div class="ch">◌</div><div><div class="name">queued</div><div class="role">waiting in line</div></div></div>
+        <div class="glyph mustard"><div class="ch">◐</div><div><div class="name">running</div><div class="role">in progress</div></div></div>
+        <div class="glyph faint"><div class="ch">⏻</div><div><div class="name">power</div><div class="role">on / off toggle</div></div></div>
+      </div>
+    </div>
+
+    <!-- ════════════ POINTER / OVERFLOW ════════════ -->
+    <h2 id="pointer">Pointer</h2>
+    <div>
+      <p class="group-intro">Overflow menus, more-context indicators, and small chevrons for affordance.</p>
+      <div class="glyph-grid">
+        <div class="glyph"><div class="ch">⋯</div><div><div class="name">more</div><div class="role">horizontal ellipsis, "etc"</div></div></div>
+        <div class="glyph"><div class="ch">⋮</div><div><div class="name">menu</div><div class="role">vertical ellipsis, kebab</div></div></div>
+        <div class="glyph dim"><div class="ch">⋱</div><div><div class="name">trailing</div><div class="role">continues offscreen</div></div></div>
+        <div class="glyph dim"><div class="ch">⌃</div><div><div class="name">up · chevron</div><div class="role">collapse upward</div></div></div>
+        <div class="glyph dim"><div class="ch">⌄</div><div><div class="name">down · chevron</div><div class="role">expand, select dropdown</div></div></div>
+        <div class="glyph dim"><div class="ch">‹</div><div><div class="name">prev</div><div class="role">single guillemet, page back</div></div></div>
+        <div class="glyph dim"><div class="ch">›</div><div><div class="name">next</div><div class="role">single guillemet, page forward</div></div></div>
+        <div class="glyph"><div class="ch">«</div><div><div class="name">first</div><div class="role">jump to first page</div></div></div>
+        <div class="glyph"><div class="ch">»</div><div><div class="name">last</div><div class="role">jump to last page</div></div></div>
+        <div class="glyph"><div class="ch">↪</div><div><div class="name">indent · in</div><div class="role">enter sub-context</div></div></div>
+        <div class="glyph"><div class="ch">↩</div><div><div class="name">indent · out</div><div class="role">leave sub-context</div></div></div>
+      </div>
+    </div>
+
+    <!-- ════════════ KEYBOARD ════════════ -->
+    <h2 id="keys">Keys</h2>
+    <div>
+      <p class="group-intro">Modifier and named-key marks. Use in hotkey hints (e.g. <code>⌘ K</code>, <code>⌃ ⇧ P</code>), shell prompts, and qtile keybinding tables.</p>
+      <div class="glyph-grid">
+        <div class="glyph"><div class="ch">⌘</div><div><div class="name">command</div><div class="role">⌘ key (mac)</div></div></div>
+        <div class="glyph"><div class="ch">⌥</div><div><div class="name">option</div><div class="role">alt / option key</div></div></div>
+        <div class="glyph"><div class="ch">⇧</div><div><div class="name">shift</div><div class="role">shift key</div></div></div>
+        <div class="glyph"><div class="ch">⌃</div><div><div class="name">control</div><div class="role">ctrl key</div></div></div>
+        <div class="glyph"><div class="ch">⎇</div><div><div class="name">alt</div><div class="role">alternate key</div></div></div>
+        <div class="glyph"><div class="ch">⎈</div><div><div class="name">helm</div><div class="role">control (alternate glyph)</div></div></div>
+        <div class="glyph"><div class="ch">⏎</div><div><div class="name">return</div><div class="role">enter, commit</div></div></div>
+        <div class="glyph"><div class="ch">⇥</div><div><div class="name">tab</div><div class="role">tab forward</div></div></div>
+        <div class="glyph"><div class="ch">⇤</div><div><div class="name">shift-tab</div><div class="role">tab back</div></div></div>
+        <div class="glyph"><div class="ch">⎋</div><div><div class="name">escape</div><div class="role">cancel, dismiss</div></div></div>
+        <div class="glyph"><div class="ch">⌫</div><div><div class="name">backspace</div><div class="role">delete left</div></div></div>
+        <div class="glyph"><div class="ch">⌦</div><div><div class="name">forward-del</div><div class="role">delete right</div></div></div>
+        <div class="glyph"><div class="ch">␣</div><div><div class="name">space</div><div class="role">space key</div></div></div>
+        <div class="glyph"><div class="ch">↑</div><div><div class="name">arrow · up</div><div class="role">arrow key</div></div></div>
+      </div>
+    </div>
+
+    <!-- ════════════ STRUCTURE / PROMPT ════════════ -->
+    <h2 id="structure">Structure</h2>
+    <div>
+      <p class="group-intro">Prompt markers, dividers, and box-drawing primitives. Useful for shell prompts, status-bar separators, and ASCII-art frames inside content.</p>
+      <div class="glyph-grid">
+        <div class="glyph"><div class="ch">$</div><div><div class="name">prompt</div><div class="role">shell · user</div></div></div>
+        <div class="glyph"><div class="ch">#</div><div><div class="name">prompt · root</div><div class="role">shell · root</div></div></div>
+        <div class="glyph"><div class="ch">%</div><div><div class="name">prompt · zsh</div><div class="role">shell · zsh user</div></div></div>
+        <div class="glyph"><div class="ch">›</div><div><div class="name">prompt · ›</div><div class="role">soft prompt</div></div></div>
+        <div class="glyph"><div class="ch">λ</div><div><div class="name">prompt · λ</div><div class="role">lambda prompt</div></div></div>
+        <div class="glyph"><div class="ch">·</div><div><div class="name">separator · dot</div><div class="role">middle dot, joiner</div></div></div>
+        <div class="glyph dim"><div class="ch">|</div><div><div class="name">separator · pipe</div><div class="role">vertical separator</div></div></div>
+        <div class="glyph dim"><div class="ch">/</div><div><div class="name">separator · slash</div><div class="role">path / breadcrumb</div></div></div>
+        <div class="glyph dim"><div class="ch">—</div><div><div class="name">em dash</div><div class="role">long dash, break</div></div></div>
+        <div class="glyph dim"><div class="ch">–</div><div><div class="name">en dash</div><div class="role">range, span</div></div></div>
+        <div class="glyph"><div class="ch">╰</div><div><div class="name">corner</div><div class="role">box-drawing, footer hook</div></div></div>
+        <div class="glyph"><div class="ch">┃</div><div><div class="name">heavy vert</div><div class="role">strong vertical rule</div></div></div>
+        <div class="glyph"><div class="ch">━</div><div><div class="name">heavy horiz</div><div class="role">strong horizontal rule</div></div></div>
+        <div class="glyph"><div class="ch">─</div><div><div class="name">light horiz</div><div class="role">divider, ruled line</div></div></div>
+        <div class="glyph"><div class="ch">┴</div><div><div class="name">byte tick</div><div class="role">size indicator (footer)</div></div></div>
+      </div>
+    </div>
+
+    <h2 id="system-rules">System rules</h2>
+    <div>
+      <div class="rules">
+        <dl>
+          <dt>filled</dt>
+          <dd>active, present, selected, focused — the affirmative state.</dd>
+
+          <dt>open</dt>
+          <dd>inactive, absent, unselected — the negative or chrome state.</dd>
+
+          <dt>partial</dt>
+          <dd>half-filled glyphs encode "loading" / "in progress" / "partial truth".</dd>
+
+          <dt>color</dt>
+          <dd>highlight is default attention. Success / failure / urgent / mustard carry meaning by themselves; the glyph reinforces it so monochrome is still legible.</dd>
+
+          <dt>size</dt>
+          <dd>One glyph per cell at body-font size. No emoji, no two-tone, no scaling above the line. They must sit in a status bar without throwing off the baseline.</dd>
+
+          <dt>fallback</dt>
+          <dd>Every glyph above is in the BMP and covered by Iosevka. If the body font fails to load, the OS monospace will substitute and the meaning will survive (with looser shape fidelity).</dd>
+        </dl>
+      </div>
+    </div>
+    <nav class="see-also" aria-label="See also">
+      <div class="lbl-row">See also</div>
+      <a href="tokens.html"><span class="nm">Tokens</span><span class="ds">Color, size, motion behind the marks.</span></a>
+      <a href="principles.html"><span class="nm">Principles</span><span class="ds">Filled is present; color is meaning.</span></a>
+      <a href="widgets.html"><span class="nm">Widgets</span><span class="ds">Marks composed into components.</span></a>
+    </nav>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>This website was modified on <time class="content_modification_date" datetime="2026-05-23 07:02">2026-05-23 07:02</time>.</p>
+    <p class="meta"><a href="colophon.html">colophon</a> · <a href="imprint.html">imprint</a> · <a href="feed.xml">feed</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,1305 @@
+<!doctype html>
+<html lang="en" data-screen-label="04 Widgets (library)">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · widgets</title>
+  <link rel="icon" href="favicon.ico">
+  <meta name="description" content="Component library: palette, buttons, inputs, charts, heatmaps, networks, maps, content components.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="Widgets · YTHS">
+  <meta property="og:description" content="Component library: palette, buttons, inputs, charts, heatmaps, networks, maps, content components.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yths.de/widgets.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <style>
+    /* — Widgets — a reference page.
+       Every component uses the site palette and the same monospace
+       voice. Charts share the calibration discipline of the stream:
+       axis labels, scales, captions in dim grey; data in
+       category colors; no chart chrome beyond what is needed. */
+
+    /* — Generic widget rows — */
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.2rem; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 0.6rem; }
+    .row   { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+
+    .cap {
+      font-size: 0.75em; color: var(--grey-mid);
+      margin-top: 0.35rem; line-height: 1.4; max-width: 60ch;
+    }
+    .lbl {
+      font-size: 0.7em; letter-spacing: 0.14em;
+      color: var(--grey-soft); text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .panel {
+      padding: 0.9rem;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+    }
+    .divider { height: 1px; background: var(--hairline); margin: 0.5rem 0; }
+
+    /* — Palette swatches — */
+    .swatches { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 0.5rem; }
+    .sw {
+      display: grid; grid-template-rows: 2.4rem auto;
+      border: 1px solid var(--hairline); border-radius: var(--radius-md); overflow: hidden;
+    }
+    .sw .ch {
+      background: var(--c);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .sw .meta {
+      padding: 0.35rem 0.5rem;
+      font-size: 0.78em;
+      display: flex; justify-content: space-between; align-items: baseline;
+    }
+    .sw .role { color: var(--fg); }
+    .sw .hex { color: var(--grey-mid); font-size: 0.85em; }
+    .sw[data-on-dark] .ch { box-shadow: inset 0 0 0 1px var(--hairline); }
+
+    /* — Buttons — */
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.3rem 0.7rem;
+      border: 1px solid var(--c, var(--grey-strong));
+      border-radius: var(--radius-md);
+      color: var(--c, var(--grey-strong));
+      background: color-mix(in oklab, var(--c, var(--grey-strong)) 8%, var(--bg));
+      font: inherit; font-size: 0.88em;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .btn:hover {
+      background: color-mix(in oklab, var(--c, var(--grey-strong)) 18%, var(--bg));
+      color: var(--fg);
+    }
+    .btn:disabled, .btn.disabled {
+      color: var(--grey-soft); border-color: var(--hairline); background: transparent;
+      cursor: not-allowed;
+    }
+    .btn.solid { background: var(--c, var(--grey-strong)); color: var(--bg); border-color: var(--c, var(--grey-strong)); }
+    .btn.ghost  { background: transparent; border-color: transparent; color: var(--c, var(--grey-strong)); padding-left: 0; padding-right: 0; border-radius: 0; }
+    .btn-highlight { --c: var(--highlight); }
+    .btn-urgent    { --c: var(--urgent); }
+    .btn-success   { --c: var(--success); }
+    .btn-failure   { --c: var(--failure); }
+    .btn-quiet     { --c: var(--grey-strong); }
+
+    /* — Inputs — */
+    input[type="text"], input[type="email"], input[type="search"] {
+      background: transparent; color: var(--fg);
+      border: 1px solid var(--grey-soft); border-radius: var(--radius-md);
+      padding: 0.35rem 0.55rem;
+      font: inherit; font-size: 0.9em;
+      width: 100%;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="email"]:focus, input[type="search"]:focus {
+      border-color: var(--highlight);
+    }
+    input::placeholder { color: var(--grey-soft); }
+
+    .check, .radio {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      cursor: pointer; user-select: none; font-size: 0.92em;
+    }
+    .check input, .radio input { appearance: none; margin: 0; }
+    .check .box, .radio .box {
+      width: 14px; height: 14px; border: 1px solid var(--grey-soft);
+      display: inline-block;
+    }
+    .check .box { border-radius: 2px; }
+    .radio .box { border-radius: 50%; }
+    .check input:checked + .box {
+      background: var(--highlight); border-color: var(--highlight);
+      box-shadow: inset 0 0 0 2px var(--bg);
+    }
+    .radio input:checked + .box {
+      background: var(--highlight); border-color: var(--highlight);
+      box-shadow: inset 0 0 0 3px var(--bg);
+    }
+    .check.urgent input:checked + .box { background: var(--urgent); border-color: var(--urgent); }
+    .check.success input:checked + .box { background: var(--success); border-color: var(--success); }
+
+    .toggle {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      cursor: pointer; user-select: none; font-size: 0.92em;
+    }
+    .toggle input { appearance: none; margin: 0; }
+    .toggle .track {
+      width: 30px; height: 16px; border-radius: 999px;
+      background: transparent;
+      border: 1px solid var(--grey-soft);
+      position: relative;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+    .toggle .track::after {
+      content: "";
+      position: absolute; top: 1px; left: 1px;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--grey-mid);
+      transition: left 120ms ease, background 120ms ease;
+    }
+    .toggle input:checked + .track { background: color-mix(in oklab, var(--highlight) 13%, var(--bg)); border-color: var(--highlight); }
+    .toggle input:checked + .track::after { left: 15px; background: var(--highlight); }
+
+    /* — Sliders (native, restyled) — */
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; background: transparent;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 2px; background: var(--grey-soft);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 2px; background: var(--grey-soft);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--highlight); margin-top: -5px;
+      border: 1px solid var(--highlight);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--highlight); border: 1px solid var(--highlight);
+    }
+    .slider-row { display: grid; grid-template-columns: 1fr 3rem; gap: 0.8rem; align-items: center; }
+    .slider-row .val { font-size: 0.8em; color: var(--grey-strong); text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* Dual-thumb range mockup */
+    .range-static {
+      position: relative; height: 12px; margin: 0.5rem 0;
+    }
+    .range-static .rail { position: absolute; left: 0; right: 0; top: 5px; height: 2px; background: var(--grey-soft); }
+    .range-static .fill { position: absolute; top: 5px; height: 2px; background: var(--highlight); }
+    .range-static .thumb {
+      position: absolute; top: 0; width: 12px; height: 12px; border-radius: 50%;
+      background: var(--highlight); transform: translateX(-50%);
+    }
+
+    /* — Progress — */
+    .progress-bar {
+      height: 6px; background: var(--grey-soft); border-radius: 3px; overflow: hidden;
+    }
+    .progress-bar > i {
+      display: block; height: 100%; background: var(--c, var(--highlight));
+    }
+    .stepped { display: flex; gap: 4px; }
+    .stepped > i {
+      flex: 1; height: 4px; background: var(--grey-soft); border-radius: 1px;
+    }
+    .stepped > i.on { background: var(--c, var(--highlight)); }
+    .ring { display: inline-grid; place-items: center; position: relative; }
+    .ring svg { transform: rotate(-90deg); }
+    .ring .v { position: absolute; font-size: 0.78em; color: var(--fg); font-variant-numeric: tabular-nums; }
+    .ring .track { fill: none; stroke: var(--grey-soft); stroke-width: 3; }
+    .ring .arc   { fill: none; stroke: var(--c, var(--highlight)); stroke-width: 3; stroke-linecap: round; }
+
+    /* — Tables — */
+    table.t {
+      width: 100%; border-collapse: collapse;
+      font-size: 0.9em;
+      font-variant-numeric: tabular-nums;
+    }
+    table.t th, table.t td {
+      padding: 0.4rem 0.5rem; text-align: left;
+      border-bottom: 1px solid var(--hairline);
+    }
+    table.t th {
+      font-weight: inherit;
+      color: var(--grey-mid);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.72em;
+      padding-bottom: 0.45rem;
+    }
+    table.t td.num, table.t th.num { text-align: right; }
+    table.t tr:last-child td { border-bottom: none; }
+    table.t td .delta-up { color: var(--success); }
+    table.t td .delta-dn { color: var(--failure); }
+
+    /* — Charts: shared — */
+    .chart { color: var(--fg); }
+    .chart svg { width: 100%; height: auto; display: block; }
+    .chart .ax { fill: var(--grey-mid); font-size: 7px; font-family: inherit; }
+    .chart .gd { stroke: var(--grey-soft); stroke-width: 0.4; opacity: 0.4; }
+    .chart .ln { stroke: var(--c, var(--highlight)); fill: none; stroke-width: 1.1; }
+    .chart .area { fill: var(--c, var(--highlight)); opacity: 0.16; }
+    .chart .bar  { fill: var(--c, var(--highlight)); }
+    .chart .dot  { fill: var(--c, var(--highlight)); }
+
+    /* — Sparkline inline — */
+    .sparkline {
+      display: inline-block;
+      width: 72px; height: 16px;
+      vertical-align: -3px;
+      color: var(--highlight);
+    }
+    .sparkline svg { width: 100%; height: 100%; display: block; }
+
+    /* — Heatmap (calendar grid) — */
+    .heatmap {
+      display: grid;
+      grid-template-columns: repeat(20, 1fr);
+      gap: 2px;
+    }
+    .heatmap .c {
+      aspect-ratio: 1; background: var(--surface);
+    }
+    .heatmap .c[data-v="1"] { background: color-mix(in oklab, var(--highlight) 20%, var(--bg)); }
+    .heatmap .c[data-v="2"] { background: color-mix(in oklab, var(--highlight) 40%, var(--bg)); }
+    .heatmap .c[data-v="3"] { background: color-mix(in oklab, var(--highlight) 60%, var(--bg)); }
+    .heatmap .c[data-v="4"] { background: color-mix(in oklab, var(--highlight) 80%, var(--bg)); }
+    .heatmap-scale {
+      display: flex; gap: 0.35rem; align-items: center; margin-top: 0.5rem;
+      font-size: 0.72em; color: var(--grey-mid);
+    }
+    .heatmap-scale .ramp { display: flex; gap: 1px; }
+    .heatmap-scale .ramp i {
+      width: 10px; height: 10px; display: inline-block;
+    }
+
+    /* — Density (figure placeholder) — */
+    .figure {
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background:
+        repeating-linear-gradient(
+          135deg,
+          transparent 0 8px,
+          color-mix(in oklab, var(--grey-soft) 13%, var(--bg)) 8px 9px
+        ),
+        var(--bg);
+    }
+    .figure .slot {
+      aspect-ratio: 16 / 9;
+      display: grid; place-items: center;
+      color: var(--grey-mid); font-size: 0.85em;
+    }
+    .figure .caption {
+      padding: 0.4rem 0.6rem;
+      border-top: 1px solid var(--hairline);
+      font-size: 0.78em; color: var(--grey-strong);
+      background: var(--bg);
+      display: flex; justify-content: space-between;
+    }
+    .figure .caption small { color: var(--grey-mid); }
+
+    /* — Network — */
+    .network svg { color: var(--fg); }
+    .network .edge { stroke: var(--grey-soft); stroke-width: 0.8; opacity: 0.7; }
+    .network .node { fill: var(--bg); stroke: var(--c, var(--highlight)); stroke-width: 1.2; }
+    .network text { fill: var(--grey-strong); font-size: 7px; font-family: inherit; }
+
+    /* — Map — */
+    .map svg { color: var(--fg); }
+    .map text { fill: var(--grey-mid); font-size: 7px; font-family: inherit; }
+    .map .land { fill: var(--surface); stroke: var(--grey-mid); stroke-width: 0.4; }
+    .map .pin  { fill: var(--c, var(--highlight)); }
+    .map .pin.urgent { fill: var(--urgent); }
+
+    /* — Code — */
+    pre.code {
+      background: color-mix(in oklab, var(--fg) 5%, var(--bg));
+      border: 1px solid var(--grey-soft);
+      border-radius: var(--radius-md);
+      padding: 0.7rem 0.9rem;
+      font-size: 0.86em;
+      overflow-x: auto;
+      color: var(--fg);
+      position: relative;
+      max-width: 62ch;
+      line-height: 1.55;
+    }
+    pre.code .lang {
+      position: absolute;
+      top: 0.35rem; right: 0.6rem;
+      font-size: 0.65em;
+      letter-spacing: 0.12em;
+      color: var(--grey-mid);
+      text-transform: uppercase;
+    }
+    pre.code .ln {
+      display: inline-block;
+      width: 1.8rem;
+      color: var(--grey-mid);
+      text-align: right;
+      padding-right: 0.6rem;
+      user-select: none;
+    }
+    pre.code .kw { color: var(--highlight); }      /* keyword */
+    pre.code .st { color: var(--success); }        /* string  */
+    pre.code .nm { color: var(--accent-mustard); } /* number  */
+    pre.code .cm { color: var(--grey-mid); font-style: italic; } /* comment */
+    code.inline {
+      background: color-mix(in oklab, var(--fg) 7%, var(--bg));
+      padding: 0.05rem 0.35rem;
+      border-radius: var(--radius-md);
+      font-size: 0.92em;
+      color: var(--fg);
+      border: 1px solid var(--hairline);
+    }
+
+    /* — Callouts — */
+    .callout {
+      padding: 0.7rem 0.9rem 0.7rem 0.95rem;
+      border-left: 3px solid var(--c, var(--highlight));
+      background: color-mix(in oklab, var(--c, var(--highlight)) 7%, var(--bg));
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      max-width: 62ch;
+      font-size: 0.94em;
+    }
+    .callout + .callout { margin-top: 0.5rem; }
+    .callout .title {
+      font-size: 0.74em;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--c);
+      margin-bottom: 0.3rem;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .callout .title::before {
+      content: ""; display: inline-block;
+      width: 0.5rem; height: 0.5rem;
+      background: var(--c);
+      border-radius: 50%;
+    }
+    .callout p { color: var(--fg); margin: 0; }
+    .callout p + p { margin-top: 0.35rem; }
+    .callout.note    { --c: var(--highlight); }
+    .callout.success { --c: var(--success); }
+    .callout.urgent  { --c: var(--urgent); }
+    .callout.warning { --c: var(--failure); }
+
+    /* — Footnotes — */
+    sup.fn { font-size: 0.7em; line-height: 0; vertical-align: super; margin-left: 0.05rem; }
+    sup.fn a {
+      color: var(--highlight);
+      text-decoration: none;
+      padding: 0 0.15rem;
+      border-radius: 2px;
+    }
+    sup.fn a:hover { background: color-mix(in oklab, var(--highlight) 12%, var(--bg)); }
+    sup.fn a:target,
+    sup.fn a:focus { outline: 1px solid var(--highlight); outline-offset: 1px; }
+
+    ol.footnotes {
+      list-style: none;
+      counter-reset: fn;
+      padding-left: 0;
+      margin-top: 1.2rem;
+      padding-top: 0.8rem;
+      border-top: 1px dashed var(--hairline);
+      font-size: 0.88em;
+      color: var(--grey-strong);
+      max-width: 62ch;
+    }
+    ol.footnotes li {
+      counter-increment: fn;
+      padding: 0.25rem 0 0.25rem 2.4rem;
+      position: relative;
+    }
+    ol.footnotes li::before {
+      content: counter(fn);
+      position: absolute; left: 0; top: 0.25rem;
+      width: 1.8rem; text-align: right; padding-right: 0.5rem;
+      color: var(--grey-mid);
+      font-size: 0.85em;
+    }
+    ol.footnotes li a.back {
+      color: var(--highlight);
+      text-decoration: none;
+      margin-left: 0.4rem;
+    }
+    ol.footnotes li:target {
+      background: color-mix(in oklab, var(--highlight) 8%, var(--bg));
+      border-radius: var(--radius-md);
+    }
+
+    /* — Disclosure (details / summary) — */
+    details.disc {
+      border: 1px solid var(--grey-soft);
+      border-radius: var(--radius-md);
+      padding: 0.5rem 0.8rem;
+      max-width: 62ch;
+    }
+    details.disc + details.disc { margin-top: 0.4rem; }
+    details.disc summary {
+      cursor: pointer; font-size: 0.95em;
+      list-style: none;
+      display: flex; align-items: baseline; gap: 0.5rem;
+      color: var(--fg);
+    }
+    details.disc summary::-webkit-details-marker { display: none; }
+    details.disc summary::before {
+      content: "+";
+      display: inline-block;
+      width: 0.8rem;
+      color: var(--highlight);
+      font-weight: bold;
+      transition: transform 120ms ease;
+    }
+    details.disc[open] summary::before { content: "−"; }
+    details.disc .body {
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed var(--hairline);
+      color: var(--grey-strong);
+      font-size: 0.92em;
+    }
+
+    /* — Breadcrumbs — */
+    nav.bread { font-size: 0.85em; color: var(--grey-mid); }
+    nav.bread a {
+      color: var(--grey-strong); text-decoration: none;
+      padding: 0.08em 0.45em;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    nav.bread a:hover {
+      color: var(--fg);
+      border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg));
+      background: color-mix(in oklab, var(--highlight) 12%, var(--bg));
+    }
+    nav.bread .sep { color: var(--grey-soft); margin: 0 0.35rem; }
+    nav.bread .here { color: var(--fg); }
+
+    /* — Pagination — */
+    nav.pgnt {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 1rem;
+      align-items: center;
+      font-size: 0.9em;
+      color: var(--grey-mid);
+    }
+    nav.pgnt .pages { font-variant-numeric: tabular-nums; text-align: center; }
+    nav.pgnt a {
+      color: var(--grey-strong); text-decoration: none;
+      padding: 0.08em 0.45em;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    nav.pgnt a:hover {
+      color: var(--fg);
+      border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg));
+      background: color-mix(in oklab, var(--highlight) 12%, var(--bg));
+    }
+    nav.pgnt .next { text-align: right; }
+    nav.pgnt .disabled { color: var(--grey-soft); padding: 0.08em 0.45em; border: 1px solid transparent; }
+
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="site" aria-label="Main navigation">
+      <a href="index.html">stream</a>
+      <span class="sep">·</span>
+      <a href="archive.html">archive</a>
+      <span class="sep">·</span>
+      <a href="about.html">about</a>
+      <span class="sep">·</span>
+      <a class="current" href="widgets.html">widgets</a>
+      <span class="sep">·</span>
+      <a href="glyphs.html">glyphs</a>
+      <span class="sep">·</span>
+      <a class="urgent" href="mailto:yannikATyths.de">connect</a>
+    </nav>
+    <a class="hero-link" href="https://nuunamnir.com" rel="noopener">art portfolio</a>
+  </header>
+
+  <main>
+    <h1>YTHS</h1>
+    <div class="content">
+
+    <!-- ════════════ PALETTE ════════════ -->
+    <h2 id="palette">Palette</h2>
+    <div>
+      <div class="lbl">semantic</div>
+      <div class="swatches">
+        <div class="sw" style="--c:var(--highlight)"><div class="ch" style="background:var(--highlight)"></div><div class="meta"><span class="role">highlight</span><span class="hex">4d91c7</span></div></div>
+        <div class="sw" style="--c:var(--urgent)"><div class="ch" style="background:var(--urgent)"></div><div class="meta"><span class="role">urgent</span><span class="hex">c07726</span></div></div>
+        <div class="sw" style="--c:var(--success)"><div class="ch" style="background:var(--success)"></div><div class="meta"><span class="role">success</span><span class="hex">569c67</span></div></div>
+        <div class="sw" style="--c:var(--failure)"><div class="ch" style="background:var(--failure)"></div><div class="meta"><span class="role">failure</span><span class="hex">cd6869</span></div></div>
+      </div>
+
+      <div class="lbl" style="margin-top:0.9rem;">accents</div>
+      <div class="swatches">
+        <div class="sw"><div class="ch" style="background:var(--accent-mustard)"></div><div class="meta"><span class="role">mustard</span><span class="hex">958e28</span></div></div>
+        <div class="sw"><div class="ch" style="background:var(--accent-cyan)"></div><div class="meta"><span class="role">cyan</span><span class="hex">229ca0</span></div></div>
+        <div class="sw"><div class="ch" style="background:var(--accent-lavender)"></div><div class="meta"><span class="role">lavender</span><span class="hex">877ece</span></div></div>
+        <div class="sw"><div class="ch" style="background:var(--accent-pink)"></div><div class="meta"><span class="role">pink</span><span class="hex">b66cac</span></div></div>
+      </div>
+
+      <div class="lbl" style="margin-top:0.9rem;">neutrals</div>
+      <div class="swatches">
+        <div class="sw" data-on-dark><div class="ch" style="background:var(--fg)"></div><div class="meta"><span class="role">foreground</span><span class="hex">d5d1d1</span></div></div>
+        <div class="sw"><div class="ch" style="background:var(--grey-strong)"></div><div class="meta"><span class="role">grey-1</span><span class="hex">afabab</span></div></div>
+        <div class="sw"><div class="ch" style="background:var(--grey-mid)"></div><div class="meta"><span class="role">grey-2</span><span class="hex">8d8989</span></div></div>
+        <div class="sw"><div class="ch" style="background:var(--grey-soft)"></div><div class="meta"><span class="role">grey-3</span><span class="hex">6d6a6a</span></div></div>
+        <div class="sw" data-on-dark><div class="ch" style="background:var(--bg)"></div><div class="meta"><span class="role">background</span><span class="hex">322f2f</span></div></div>
+      </div>
+      <p class="cap">Semantic colors carry meaning. Accents are categorical, used for topics and series. Neutrals carry hierarchy and chrome.</p>
+    </div>
+
+    <!-- ════════════ BUTTONS ════════════ -->
+    <h2 id="buttons">Buttons</h2>
+    <div>
+      <div class="lbl">outline · default</div>
+      <div class="row">
+        <button class="btn btn-highlight">primary</button>
+        <button class="btn btn-urgent">urgent</button>
+        <button class="btn btn-success">confirm</button>
+        <button class="btn btn-failure">delete</button>
+        <button class="btn btn-quiet">secondary</button>
+        <button class="btn" disabled>disabled</button>
+      </div>
+
+      <div class="lbl" style="margin-top:0.9rem;">solid · for affirmative actions</div>
+      <div class="row">
+        <button class="btn solid btn-highlight">save</button>
+        <button class="btn solid btn-success">publish</button>
+        <button class="btn solid btn-urgent">send</button>
+      </div>
+
+      <div class="lbl" style="margin-top:0.9rem;">ghost · for inline actions</div>
+      <div class="row">
+        <button class="btn ghost btn-highlight">edit</button>
+        <button class="btn ghost btn-quiet">cancel</button>
+        <button class="btn ghost btn-failure">remove</button>
+      </div>
+      <p class="cap">Three weights, four semantic colors. Default is outline; solid for one primary action per surface; ghost for tertiary or inline.</p>
+    </div>
+
+    <!-- ════════════ INPUTS ════════════ -->
+    <h2 id="inputs">Inputs</h2>
+    <div>
+      <div class="grid2">
+        <div>
+          <div class="lbl">text</div>
+          <input type="text" placeholder="search the stream…" value="">
+          <p class="cap">Transparent fill, grey border, highlight on focus.</p>
+        </div>
+        <div>
+          <div class="lbl">email</div>
+          <input type="email" placeholder="you@somewhere.org">
+          <p class="cap">Same surface. Validation states use semantic colors.</p>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="lbl">checkbox &amp; radio</div>
+      <div class="row">
+        <label class="check"><input type="checkbox" checked><span class="box"></span><span>only notes</span></label>
+        <label class="check"><input type="checkbox"><span class="box"></span><span>only projects</span></label>
+        <label class="check urgent"><input type="checkbox" checked><span class="box"></span><span>flagged</span></label>
+        <label class="check success"><input type="checkbox"><span class="box"></span><span>published</span></label>
+      </div>
+      <div class="row" style="margin-top:0.5rem;">
+        <label class="radio"><input type="radio" name="r" checked><span class="box"></span><span>all</span></label>
+        <label class="radio"><input type="radio" name="r"><span class="box"></span><span>this year</span></label>
+        <label class="radio"><input type="radio" name="r"><span class="box"></span><span>this month</span></label>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="lbl">toggles</div>
+      <div class="row">
+        <label class="toggle"><input type="checkbox" checked><span class="track"></span><span>dark mode</span></label>
+        <label class="toggle"><input type="checkbox"><span class="track"></span><span>compact</span></label>
+        <label class="toggle"><input type="checkbox" checked><span class="track"></span><span>tabular numerals</span></label>
+      </div>
+    </div>
+
+    <!-- ════════════ SLIDERS ════════════ -->
+    <h2 id="sliders">Sliders</h2>
+    <div>
+      <div class="lbl">single</div>
+      <div class="slider-row">
+        <input type="range" min="0" max="100" value="34">
+        <span class="val">34</span>
+      </div>
+      <div class="slider-row">
+        <input type="range" min="0" max="100" value="78">
+        <span class="val">78</span>
+      </div>
+
+      <div class="lbl" style="margin-top:0.8rem;">range · two thumbs</div>
+      <div class="range-static" aria-label="From 24 to 62">
+        <div class="rail"></div>
+        <div class="fill" style="left:24%; right:38%;"></div>
+        <div class="thumb" style="left:24%;"></div>
+        <div class="thumb" style="left:62%;"></div>
+      </div>
+      <div class="row" style="font-size:0.78em; color:var(--grey-mid); justify-content:space-between;">
+        <span>24</span><span>62</span>
+      </div>
+      <p class="cap">Native range, custom track and thumb. The dual-thumb mockup demonstrates the visual; bind values in JS.</p>
+    </div>
+
+    <!-- ════════════ PROGRESS ════════════ -->
+    <h2 id="progress">Progress</h2>
+    <div>
+      <div class="grid2">
+        <div>
+          <div class="lbl">linear</div>
+          <div class="progress-bar"><i style="width:62%; --c:var(--highlight);"></i></div>
+          <div class="row" style="font-size:0.78em;color:var(--grey-mid);justify-content:space-between;margin-top:0.25rem;"><span>62%</span><span>upload</span></div>
+          <div class="progress-bar" style="margin-top:0.6rem;"><i style="width:88%; --c:var(--success);"></i></div>
+          <div class="row" style="font-size:0.78em;color:var(--grey-mid);justify-content:space-between;margin-top:0.25rem;"><span>88%</span><span>build</span></div>
+          <div class="progress-bar" style="margin-top:0.6rem;"><i style="width:24%; --c:var(--urgent);"></i></div>
+          <div class="row" style="font-size:0.78em;color:var(--grey-mid);justify-content:space-between;margin-top:0.25rem;"><span>24%</span><span>quota</span></div>
+        </div>
+        <div>
+          <div class="lbl">stepped · 5/8</div>
+          <div class="stepped">
+            <i class="on" style="--c:var(--highlight)"></i><i class="on" style="--c:var(--highlight)"></i>
+            <i class="on" style="--c:var(--highlight)"></i><i class="on" style="--c:var(--highlight)"></i>
+            <i class="on" style="--c:var(--highlight)"></i><i></i><i></i><i></i>
+          </div>
+          <p class="cap">Use stepped for discrete progress: onboarding, drafts in queue, days into a sprint.</p>
+
+          <div class="lbl" style="margin-top:0.9rem;">radial</div>
+          <div class="row" style="gap:1rem;">
+            <div class="ring">
+              <svg width="48" height="48" viewBox="0 0 48 48">
+                <circle class="track" cx="24" cy="24" r="20"/>
+                <circle class="arc" style="--c:var(--highlight)" cx="24" cy="24" r="20"
+                        stroke-dasharray="125.6" stroke-dashoffset="50.2"/>
+              </svg>
+              <span class="v">60%</span>
+            </div>
+            <div class="ring">
+              <svg width="48" height="48" viewBox="0 0 48 48">
+                <circle class="track" cx="24" cy="24" r="20"/>
+                <circle class="arc" style="--c:var(--success)" cx="24" cy="24" r="20"
+                        stroke-dasharray="125.6" stroke-dashoffset="12.6"/>
+              </svg>
+              <span class="v">90%</span>
+            </div>
+            <div class="ring">
+              <svg width="48" height="48" viewBox="0 0 48 48">
+                <circle class="track" cx="24" cy="24" r="20"/>
+                <circle class="arc" style="--c:var(--urgent)" cx="24" cy="24" r="20"
+                        stroke-dasharray="125.6" stroke-dashoffset="100.5"/>
+              </svg>
+              <span class="v">20%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ TABLES ════════════ -->
+    <h2 id="tables">Tables</h2>
+    <div>
+      <table class="t">
+        <thead>
+          <tr><th>entry</th><th>kind</th><th>topics</th><th class="num">words</th><th class="num">read</th><th class="num">Δ wk</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>On truncated y-axes</td><td>note</td><td>perception · tools</td><td class="num">812</td><td class="num">~4m</td><td class="num"><span class="delta-up">+18%</span></td></tr>
+          <tr><td>Atlas of uncertain coastlines</td><td>project</td><td>cartography · uncertainty</td><td class="num">2,204</td><td class="num">~10m</td><td class="num"><span class="delta-up">+6%</span></td></tr>
+          <tr><td>Cleveland, EGD</td><td>reading</td><td>perception</td><td class="num">—</td><td class="num">~2m</td><td class="num"><span class="delta-dn">−4%</span></td></tr>
+          <tr><td>Legends as hypotheses</td><td>thought</td><td>perception</td><td class="num">118</td><td class="num">~1m</td><td class="num">—</td></tr>
+          <tr><td>Reproducibility tooling</td><td>note</td><td>tools · method</td><td class="num">1,402</td><td class="num">~6m</td><td class="num"><span class="delta-up">+12%</span></td></tr>
+        </tbody>
+      </table>
+      <p class="cap">Thin row dividers, dim uppercase header, tabular figures right-aligned, deltas in success/failure.</p>
+    </div>
+
+    <!-- ════════════ CHARTS · CARTESIAN ════════════ -->
+    <h2 id="cartesian">Cartesian</h2>
+    <div>
+      <div class="grid2">
+        <div class="chart" style="--c:var(--highlight)">
+          <div class="lbl">line · with grid</div>
+          <svg viewBox="0 0 220 110" preserveAspectRatio="xMidYMid meet">
+            <g transform="translate(20,8)">
+              <line class="gd" x1="0" y1="0" x2="190" y2="0"/>
+              <line class="gd" x1="0" y1="22" x2="190" y2="22"/>
+              <line class="gd" x1="0" y1="44" x2="190" y2="44"/>
+              <line class="gd" x1="0" y1="66" x2="190" y2="66"/>
+              <line class="gd" x1="0" y1="88" x2="190" y2="88"/>
+              <polyline class="ln" points="0,72 24,68 48,52 72,55 96,40 120,30 144,38 168,22 190,18"/>
+              <circle class="dot" cx="190" cy="18" r="2"/>
+              <text class="ax" x="-4" y="2" text-anchor="end">100</text>
+              <text class="ax" x="-4" y="90" text-anchor="end">0</text>
+              <text class="ax" x="0" y="104">Jan</text>
+              <text class="ax" x="190" y="104" text-anchor="end">Sep</text>
+            </g>
+          </svg>
+          <p class="cap">Line is the workhorse: time on x, a single metric on y. Latest value carries a dot.</p>
+        </div>
+
+        <div class="chart" style="--c:var(--success)">
+          <div class="lbl">bar · grouped</div>
+          <svg viewBox="0 0 220 110" preserveAspectRatio="xMidYMid meet">
+            <g transform="translate(20,8)">
+              <line class="gd" x1="0" y1="88" x2="190" y2="88"/>
+              <g>
+                <rect class="bar" x="6"   y="60" width="8" height="28"/>
+                <rect class="bar" x="18"  y="44" width="8" height="44" opacity="0.6"/>
+                <rect class="bar" x="38"  y="50" width="8" height="38"/>
+                <rect class="bar" x="50"  y="30" width="8" height="58" opacity="0.6"/>
+                <rect class="bar" x="70"  y="40" width="8" height="48"/>
+                <rect class="bar" x="82"  y="22" width="8" height="66" opacity="0.6"/>
+                <rect class="bar" x="102" y="34" width="8" height="54"/>
+                <rect class="bar" x="114" y="14" width="8" height="74" opacity="0.6"/>
+                <rect class="bar" x="134" y="28" width="8" height="60"/>
+                <rect class="bar" x="146" y="10" width="8" height="78" opacity="0.6"/>
+                <rect class="bar" x="166" y="20" width="8" height="68"/>
+                <rect class="bar" x="178" y="4"  width="8" height="84" opacity="0.6"/>
+              </g>
+              <text class="ax" x="0"   y="104">Q1</text>
+              <text class="ax" x="64"  y="104">Q2</text>
+              <text class="ax" x="128" y="104">Q3</text>
+              <text class="ax" x="190" y="104" text-anchor="end">Q4</text>
+            </g>
+          </svg>
+          <p class="cap">Solid + 60% paired bars for two-series quarterly comparison.</p>
+        </div>
+
+        <div class="chart" style="--c:var(--accent-lavender)">
+          <div class="lbl">area · stacked feel</div>
+          <svg viewBox="0 0 220 110" preserveAspectRatio="xMidYMid meet">
+            <g transform="translate(20,8)">
+              <line class="gd" x1="0" y1="88" x2="190" y2="88"/>
+              <path class="area" d="M0,80 L24,72 L48,62 L72,55 L96,48 L120,42 L144,32 L168,28 L190,22 L190,88 L0,88 Z"/>
+              <polyline class="ln" points="0,80 24,72 48,62 72,55 96,48 120,42 144,32 168,28 190,22"/>
+            </g>
+          </svg>
+          <p class="cap">Area when the cumulative or volume reading matters as much as the slope.</p>
+        </div>
+
+        <div class="chart" style="--c:var(--accent-pink)">
+          <div class="lbl">scatter · with regression</div>
+          <svg viewBox="0 0 220 110" preserveAspectRatio="xMidYMid meet">
+            <g transform="translate(20,8)">
+              <line class="gd" x1="0" y1="88" x2="190" y2="88"/>
+              <line class="gd" x1="0" y1="0" x2="0" y2="88"/>
+              <line class="ln" x1="0" y1="80" x2="190" y2="12" stroke-dasharray="3 3" opacity="0.5"/>
+              <g class="dot">
+                <circle cx="14" cy="74" r="2"/>
+                <circle cx="28" cy="68" r="2"/>
+                <circle cx="46" cy="76" r="2"/>
+                <circle cx="60" cy="58" r="2"/>
+                <circle cx="78" cy="62" r="2"/>
+                <circle cx="94" cy="44" r="2"/>
+                <circle cx="112" cy="50" r="2"/>
+                <circle cx="128" cy="32" r="2"/>
+                <circle cx="146" cy="36" r="2"/>
+                <circle cx="162" cy="22" r="2"/>
+                <circle cx="180" cy="26" r="2"/>
+              </g>
+            </g>
+          </svg>
+          <p class="cap">Eleven points, a dashed best-fit line. Use sparingly — dots are intentionally small.</p>
+        </div>
+
+        <div class="chart" style="--c:var(--accent-cyan)">
+          <div class="lbl">box plot · distribution</div>
+          <svg viewBox="0 0 220 70" preserveAspectRatio="xMidYMid meet">
+            <g transform="translate(10,16)">
+              <line x1="0" y1="20" x2="200" y2="20" style="stroke: var(--grey-mid);" stroke-width="0.5" opacity="0.6"/>
+              <line x1="10" y1="10" x2="10" y2="30" stroke="currentColor" stroke-width="1"/>
+              <line x1="170" y1="10" x2="170" y2="30" stroke="currentColor" stroke-width="1"/>
+              <rect x="56" y="8" width="68" height="24" fill="none" stroke="currentColor" stroke-width="1"/>
+              <line x1="84" y1="8" x2="84" y2="32" stroke="currentColor" stroke-width="2"/>
+              <circle cx="184" cy="20" r="1.5" fill="currentColor"/>
+              <circle cx="192" cy="20" r="1.5" fill="currentColor"/>
+              <text class="ax" x="10" y="48">min</text>
+              <text class="ax" x="84" y="48" text-anchor="middle">median</text>
+              <text class="ax" x="198" y="48" text-anchor="end">outliers</text>
+            </g>
+          </svg>
+          <p class="cap">Whiskers, quartile box, median line, outliers. Keep one per row.</p>
+        </div>
+
+        <div class="chart" style="--c:var(--accent-mustard)">
+          <div class="lbl">bullet · target with thresholds</div>
+          <svg viewBox="0 0 220 40" preserveAspectRatio="xMidYMid meet">
+            <g transform="translate(10,8)">
+              <rect x="0" y="6" width="60" height="14" style="fill: var(--failure);" opacity="0.18"/>
+              <rect x="60" y="6" width="80" height="14" style="fill: var(--urgent);" opacity="0.18"/>
+              <rect x="140" y="6" width="60" height="14" style="fill: var(--success);" opacity="0.18"/>
+              <rect x="0" y="9" width="155" height="8" fill="currentColor"/>
+              <line x1="170" y1="2" x2="170" y2="24" style="stroke: var(--fg);" stroke-width="1.5"/>
+              <text class="ax" x="0" y="36">0</text>
+              <text class="ax" x="200" y="36" text-anchor="end">100</text>
+            </g>
+          </svg>
+          <p class="cap">Actual value (solid), target (tick), qualitative bands behind. KPI in 220 × 40 pixels.</p>
+        </div>
+      </div>
+
+      <div class="lbl" style="margin-top:0.9rem;">sparklines · inline</div>
+      <p style="color:var(--grey-strong);font-size:0.95em;">
+        Reading minutes per day held steady this fortnight
+        <span class="sparkline" style="color:var(--accent-lavender)">
+          <svg viewBox="0 0 72 16" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="1" points="2,12 10,9 18,11 26,7 34,9 42,4 50,7 58,3 66,6 70,4"/><circle cx="70" cy="4" r="1.4" fill="currentColor"/></svg>
+        </span>
+        while publishing cadence ticked up
+        <span class="sparkline" style="color:var(--success)">
+          <svg viewBox="0 0 72 16" preserveAspectRatio="none"><polyline fill="none" stroke="currentColor" stroke-width="1" points="2,13 10,12 18,13 26,10 34,11 42,8 50,9 58,6 66,7 70,3"/><circle cx="70" cy="3" r="1.4" fill="currentColor"/></svg>
+        </span>
+        — net: less reading, more writing.
+      </p>
+    </div>
+
+    <!-- ════════════ CHARTS · POLAR ════════════ -->
+    <h2 id="polar">Polar</h2>
+    <div>
+      <div class="grid3">
+        <div class="chart" style="--c:var(--highlight)">
+          <div class="lbl">radial bar</div>
+          <svg viewBox="0 0 120 120">
+            <g transform="translate(60,60)" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round">
+              <circle r="20" style="stroke: var(--grey-soft);" stroke-width="6" opacity="0.4"/>
+              <circle r="32" style="stroke: var(--grey-soft);" stroke-width="6" opacity="0.4"/>
+              <circle r="44" style="stroke: var(--grey-soft);" stroke-width="6" opacity="0.4"/>
+              <circle r="20" pathLength="100" stroke-dasharray="60 100" transform="rotate(-90)"/>
+              <circle r="32" pathLength="100" stroke-dasharray="40 100" transform="rotate(-90)" style="stroke: var(--success);"/>
+              <circle r="44" pathLength="100" stroke-dasharray="78 100" transform="rotate(-90)" style="stroke: var(--urgent);"/>
+            </g>
+          </svg>
+          <p class="cap">Three concentric rings, three series.</p>
+        </div>
+
+        <div class="chart" style="--c:var(--accent-mustard)">
+          <div class="lbl">radar · 6 axes</div>
+          <svg viewBox="0 0 120 120">
+            <g transform="translate(60,60)">
+              <g class="gd" fill="none" stroke-width="0.5">
+                <polygon points="0,-40 34.64,-20 34.64,20 0,40 -34.64,20 -34.64,-20"/>
+                <polygon points="0,-28 24.25,-14 24.25,14 0,28 -24.25,14 -24.25,-14"/>
+                <polygon points="0,-16 13.86,-8 13.86,8 0,16 -13.86,8 -13.86,-8"/>
+              </g>
+              <polygon fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1"
+                points="0,-34 28,-16 22,12 0,36 -30,18 -26,-14"/>
+            </g>
+          </svg>
+          <p class="cap">Hexagonal grid, single filled shape. Good for skill / capability profiles.</p>
+        </div>
+
+        <div class="chart" style="--c:var(--success)">
+          <div class="lbl">donut · with center</div>
+          <svg viewBox="0 0 120 120">
+            <g transform="translate(60,60)">
+              <circle r="36" fill="none" style="stroke: var(--grey-soft);" stroke-width="10" opacity="0.35"/>
+              <circle r="36" pathLength="100" stroke-dasharray="58 100" style="stroke: var(--highlight);" stroke-width="10" fill="none" transform="rotate(-90)"/>
+              <circle r="36" pathLength="100" stroke-dasharray="22 100" stroke-dashoffset="-58" style="stroke: var(--success);" stroke-width="10" fill="none" transform="rotate(-90)"/>
+              <circle r="36" pathLength="100" stroke-dasharray="14 100" stroke-dashoffset="-80" style="stroke: var(--urgent);" stroke-width="10" fill="none" transform="rotate(-90)"/>
+              <text text-anchor="middle" dy="-2" style="fill: var(--fg);" font-size="10">94</text>
+              <text text-anchor="middle" dy="9" style="fill: var(--grey-mid);" font-size="6">entries</text>
+            </g>
+          </svg>
+          <p class="cap">Three shares of a whole. Center label carries the total.</p>
+        </div>
+
+        <div class="chart" style="--c:var(--accent-pink)">
+          <div class="lbl">rose · polar histogram</div>
+          <svg viewBox="0 0 120 120">
+            <g transform="translate(60,60)">
+              <g fill="currentColor" fill-opacity="0.55">
+                <path d="M0,0 L0,-30 A30,30 0 0,1 21.2,-21.2 Z"/>
+                <path d="M0,0 L21.2,-21.2 A30,30 0 0,1 30,0 Z" fill-opacity="0.7"/>
+                <path d="M0,0 L30,0 A22,22 0 0,1 15.56,15.56 Z"/>
+                <path d="M0,0 L15.56,15.56 A18,18 0 0,1 0,18 Z" fill-opacity="0.4"/>
+                <path d="M0,0 L0,18 A26,26 0 0,1 -18.38,18.38 Z" fill-opacity="0.55"/>
+                <path d="M0,0 L-18.38,18.38 A36,36 0 0,1 -36,0 Z" fill-opacity="0.7"/>
+                <path d="M0,0 L-36,0 A28,28 0 0,1 -19.8,-19.8 Z" fill-opacity="0.5"/>
+                <path d="M0,0 L-19.8,-19.8 A22,22 0 0,1 0,-22 Z" fill-opacity="0.4"/>
+              </g>
+              <circle r="30" fill="none" style="stroke: var(--grey-soft);" stroke-width="0.4" opacity="0.5"/>
+            </g>
+          </svg>
+          <p class="cap">Direction-bucketed counts. Same axis as the compass under it.</p>
+        </div>
+
+        <div class="chart" style="--c:var(--accent-cyan)">
+          <div class="lbl">half-gauge</div>
+          <svg viewBox="0 0 120 70">
+            <g transform="translate(60,60)">
+              <path d="M -50,0 A 50,50 0 0,1 50,0" fill="none" style="stroke: var(--grey-soft);" stroke-width="6"/>
+              <path d="M -50,0 A 50,50 0 0,1 35,-35.3" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+              <text text-anchor="middle" dy="-5" style="fill: var(--fg);" font-size="11">72%</text>
+            </g>
+          </svg>
+          <p class="cap">Single value on a half-arc. Good for top-of-page status indicators.</p>
+        </div>
+
+        <div class="chart" style="--c:var(--accent-lavender)">
+          <div class="lbl">spiral · 12-month</div>
+          <svg viewBox="0 0 120 120">
+            <g transform="translate(60,60)" fill="none" stroke="currentColor" stroke-width="1.2">
+              <path d="
+                M 36,0
+                A 36,36 0 0,1 0,36
+                A 32,32 0 0,1 -32,0
+                A 28,28 0 0,1 0,-28
+                A 24,24 0 0,1 24,0
+                A 20,20 0 0,1 0,20
+                A 16,16 0 0,1 -16,0
+                A 12,12 0 0,1 0,-12
+              "/>
+              <circle r="2" fill="currentColor" stroke="none"/>
+            </g>
+          </svg>
+          <p class="cap">Cyclic data without a year-boundary discontinuity.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ HEATMAPS ════════════ -->
+    <h2 id="heatmaps">Heatmaps</h2>
+    <div>
+      <div class="lbl">calendar · 100 days</div>
+      <div class="heatmap" id="heat-cal" aria-label="Daily activity over the last 100 days"></div>
+      <div class="heatmap-scale">
+        <span>less</span>
+        <span class="ramp">
+          <i style="background:var(--surface)"></i>
+          <i style="background:color-mix(in oklab, var(--highlight) 20%, var(--bg))"></i>
+          <i style="background:color-mix(in oklab, var(--highlight) 40%, var(--bg))"></i>
+          <i style="background:color-mix(in oklab, var(--highlight) 60%, var(--bg))"></i>
+          <i style="background:color-mix(in oklab, var(--highlight) 80%, var(--bg))"></i>
+        </span>
+        <span>more</span>
+      </div>
+
+      <div class="divider" style="margin:1rem 0;"></div>
+
+      <div class="lbl">matrix · co-occurrence</div>
+      <div class="chart">
+        <svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid meet">
+          <g transform="translate(34,20)">
+            <!-- col labels -->
+            <g class="ax">
+              <text x="10"  y="-6" text-anchor="middle">unc</text>
+              <text x="30"  y="-6" text-anchor="middle">per</text>
+              <text x="50"  y="-6" text-anchor="middle">too</text>
+              <text x="70"  y="-6" text-anchor="middle">met</text>
+              <text x="90"  y="-6" text-anchor="middle">car</text>
+              <text x="110" y="-6" text-anchor="middle">mis</text>
+            </g>
+            <g class="ax">
+              <text x="-6" y="14" text-anchor="end">unc</text>
+              <text x="-6" y="34" text-anchor="end">per</text>
+              <text x="-6" y="54" text-anchor="end">too</text>
+              <text x="-6" y="74" text-anchor="end">met</text>
+              <text x="-6" y="94" text-anchor="end">car</text>
+              <text x="-6" y="114" text-anchor="end">mis</text>
+            </g>
+            <!-- cells -->
+            <g>
+              <!-- diagonal -->
+              <rect x="2"  y="2"  width="16" height="16" style="fill: var(--surface);"/>
+              <rect x="22" y="22" width="16" height="16" style="fill: var(--surface);"/>
+              <rect x="42" y="42" width="16" height="16" style="fill: var(--surface);"/>
+              <rect x="62" y="62" width="16" height="16" style="fill: var(--surface);"/>
+              <rect x="82" y="82" width="16" height="16" style="fill: var(--surface);"/>
+              <rect x="102" y="102" width="16" height="16" style="fill: var(--surface);"/>
+              <!-- co-occurrences (symmetric, opacity ∝ count) -->
+              <rect x="22" y="2"   width="16" height="16" style="fill: var(--highlight);" opacity="0.55"/>
+              <rect x="2"  y="22"  width="16" height="16" style="fill: var(--highlight);" opacity="0.55"/>
+              <rect x="42" y="2"   width="16" height="16" style="fill: var(--highlight);" opacity="0.4"/>
+              <rect x="2"  y="42"  width="16" height="16" style="fill: var(--highlight);" opacity="0.4"/>
+              <rect x="82" y="2"   width="16" height="16" style="fill: var(--highlight);" opacity="0.55"/>
+              <rect x="2"  y="82"  width="16" height="16" style="fill: var(--highlight);" opacity="0.55"/>
+              <rect x="62" y="22"  width="16" height="16" style="fill: var(--highlight);" opacity="0.7"/>
+              <rect x="22" y="62"  width="16" height="16" style="fill: var(--highlight);" opacity="0.7"/>
+              <rect x="42" y="22"  width="16" height="16" style="fill: var(--highlight);" opacity="0.4"/>
+              <rect x="22" y="42"  width="16" height="16" style="fill: var(--highlight);" opacity="0.4"/>
+              <rect x="62" y="42"  width="16" height="16" style="fill: var(--highlight);" opacity="0.55"/>
+              <rect x="42" y="62"  width="16" height="16" style="fill: var(--highlight);" opacity="0.55"/>
+              <rect x="82" y="42"  width="16" height="16" style="fill: var(--highlight);" opacity="0.4"/>
+              <rect x="42" y="82"  width="16" height="16" style="fill: var(--highlight);" opacity="0.4"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <p class="cap">Two heatmaps share the same idea: dim baseline cells + a single-hue ramp encoding intensity.</p>
+    </div>
+
+    <!-- ════════════ DENSITY ════════════ -->
+    <h2 id="density">Density</h2>
+    <div>
+      <div class="grid2">
+        <div class="chart" style="--c:var(--highlight)">
+          <div class="lbl">density curve</div>
+          <svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
+            <g transform="translate(20,8)">
+              <line class="gd" x1="0" y1="100" x2="190" y2="100"/>
+              <path class="area" d="M0,100 C25,98 50,92 70,72 C90,42 105,18 120,28 C135,42 150,68 170,90 C180,98 190,100 190,100 L0,100 Z"/>
+              <path class="ln" d="M0,100 C25,98 50,92 70,72 C90,42 105,18 120,28 C135,42 150,68 170,90 C180,98 190,100 190,100"/>
+              <line class="gd" x1="120" y1="100" x2="120" y2="20" stroke-dasharray="2 3"/>
+              <text class="ax" x="120" y="114" text-anchor="middle">mode</text>
+            </g>
+          </svg>
+          <p class="cap">Smoothed kernel density. Mode dashed in.</p>
+        </div>
+
+        <div class="chart" style="--c:var(--accent-lavender)">
+          <div class="lbl">violin · three groups</div>
+          <svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
+            <g transform="translate(30,8)">
+              <g fill="currentColor" fill-opacity="0.4" stroke="currentColor" stroke-width="0.8">
+                <path d="M 30,100 C 20,90 18,70 22,50 C 26,30 34,30 38,50 C 42,70 40,90 30,100 Z" transform="translate(0,0)"/>
+                <path d="M 80,100 C 65,85 60,55 70,30 C 80,10 90,10 100,30 C 110,55 105,85 90,100 Z" transform="translate(-5,0)"/>
+                <path d="M 145,100 C 135,95 132,75 138,55 C 144,35 156,35 162,55 C 168,75 165,95 155,100 Z" transform="translate(0,0)"/>
+              </g>
+              <line class="gd" x1="-10" y1="100" x2="180" y2="100"/>
+              <text class="ax" x="30" y="115" text-anchor="middle">A</text>
+              <text class="ax" x="85" y="115" text-anchor="middle">B</text>
+              <text class="ax" x="150" y="115" text-anchor="middle">C</text>
+            </g>
+          </svg>
+          <p class="cap">When you need to show the shape, not just the median.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════ NETWORKS ════════════ -->
+    <h2 id="networks">Networks</h2>
+    <div>
+      <div class="network" style="--c:var(--highlight)">
+        <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid meet">
+          <g class="edge">
+            <line x1="60"  y1="60"  x2="140" y2="80"/>
+            <line x1="60"  y1="60"  x2="80"  y2="140"/>
+            <line x1="140" y1="80"  x2="200" y2="50"/>
+            <line x1="140" y1="80"  x2="180" y2="130"/>
+            <line x1="80"  y1="140" x2="180" y2="130"/>
+            <line x1="200" y1="50"  x2="260" y2="90"/>
+            <line x1="260" y1="90"  x2="240" y2="160"/>
+            <line x1="180" y1="130" x2="240" y2="160"/>
+            <line x1="140" y1="80"  x2="220" y2="100"/>
+            <line x1="220" y1="100" x2="260" y2="90"/>
+          </g>
+          <g>
+            <circle class="node" cx="60"  cy="60"  r="6"/>
+            <circle class="node" cx="140" cy="80"  r="9" style="--c:var(--urgent)"/>
+            <circle class="node" cx="80"  cy="140" r="5"/>
+            <circle class="node" cx="200" cy="50"  r="6"/>
+            <circle class="node" cx="180" cy="130" r="7" style="--c:var(--success)"/>
+            <circle class="node" cx="260" cy="90"  r="6"/>
+            <circle class="node" cx="240" cy="160" r="5"/>
+            <circle class="node" cx="220" cy="100" r="4"/>
+          </g>
+          <g>
+            <text x="60" y="48">tools</text>
+            <text x="140" y="68">method</text>
+            <text x="80" y="156">misc</text>
+            <text x="200" y="40">perception</text>
+            <text x="180" y="146">uncertainty</text>
+            <text x="260" y="80">cartography</text>
+          </g>
+        </svg>
+      </div>
+      <p class="cap">Node radius = degree centrality; ring color = community; edges dim. No physics — static for reliable layout.</p>
+    </div>
+
+    <!-- ════════════ MAPS ════════════ -->
+    <h2 id="maps">Maps</h2>
+    <div>
+      <div class="map" style="--c:var(--highlight)">
+        <svg viewBox="0 0 360 180" preserveAspectRatio="xMidYMid meet" aria-label="World map placeholder with three locations marked">
+          <!-- ultra-stylized continent shapes — placeholders -->
+          <g class="land">
+            <path d="M 30,60 C 50,40 90,40 110,50 C 130,60 140,90 120,100 C 100,110 70,108 50,98 C 30,90 20,80 30,60 Z"/>
+            <path d="M 145,55 C 175,40 210,40 235,55 C 250,65 250,90 240,108 C 220,124 195,128 175,116 C 155,108 140,80 145,55 Z"/>
+            <path d="M 90,128 C 100,118 122,118 132,128 C 142,142 130,158 116,160 C 100,162 86,150 90,128 Z"/>
+            <path d="M 250,118 C 270,108 296,110 312,124 C 322,136 318,150 304,156 C 286,162 264,156 254,144 C 246,136 244,124 250,118 Z"/>
+            <path d="M 200,138 C 218,132 232,140 230,150 C 226,162 210,166 200,158 C 190,150 192,142 200,138 Z"/>
+          </g>
+          <g>
+            <circle class="pin" cx="98" cy="78" r="3"/>
+            <circle class="pin" cx="190" cy="80" r="3"/>
+            <circle class="pin urgent" cx="282" cy="138" r="4"/>
+            <circle class="pin" cx="118" cy="142" r="3"/>
+          </g>
+          <g class="ax">
+            <text x="98"  y="68"  text-anchor="middle">NY</text>
+            <text x="190" y="70"  text-anchor="middle">DE</text>
+            <text x="282" y="128" text-anchor="middle">TYO</text>
+            <text x="118" y="156">SAO</text>
+          </g>
+        </svg>
+      </div>
+      <p class="cap">Stylized continent shapes are placeholders; for a real site, swap in a topojson outline. Pins inherit the semantic palette: highlight by default, urgent for the locus that matters.</p>
+    </div>
+
+    <!-- ════════════ FIGURES & IMAGES ════════════ -->
+    <h2 id="figures">Figures</h2>
+    <div>
+      <div class="grid2">
+        <figure class="figure">
+          <div class="slot">image placeholder · 16:9</div>
+          <figcaption class="caption">
+            <span>fig. 1 · the coast at low tide</span>
+            <small>jpg · ~120 kB</small>
+          </figcaption>
+        </figure>
+        <figure class="figure">
+          <div class="slot" style="aspect-ratio:1/1;">square · 1:1</div>
+          <figcaption class="caption">
+            <span>fig. 2 · field detail</span>
+            <small>png · ~84 kB</small>
+          </figcaption>
+        </figure>
+      </div>
+      <p class="cap">Aspect-ratio container with diagonal-stripe placeholder, caption bar at the bottom showing label + file weight. Replace .slot with an &lt;img&gt; or &lt;svg&gt; for the real figure.</p>
+    </div>
+
+    <!-- ════════════ CODE ════════════ -->
+    <h2 id="code">Code</h2>
+    <div>
+      <p style="color: var(--grey-strong); max-width: 62ch;">
+        Block code carries a small <code class="inline">.lang</code> badge top-right and an optional line-number gutter. Tokens are coloured with semantic palette: keywords in highlight, strings in success, numbers in mustard, comments in dim grey.
+      </p>
+      <pre class="code"><span class="lang">py</span><span class="ln">1</span><span class="cm"># tile_0042 · 200 draws of one coast</span>
+<span class="ln">2</span><span class="kw">def</span> sample_coast(tile, n=<span class="nm">200</span>):
+<span class="ln">3</span>    <span class="kw">return</span> [
+<span class="ln">4</span>        draw(tile, tide=phase(<span class="st">"NOAA"</span>), res=resolution(tile))
+<span class="ln">5</span>        <span class="kw">for</span> _ <span class="kw">in</span> <span class="kw">range</span>(n)
+<span class="ln">6</span>    ]</pre>
+      <p style="color: var(--grey-strong); max-width: 62ch; margin-top: 0.6rem;">
+        Inline code uses <code class="inline">code.inline</code>: a soft surface with a subtle border, tuned so it sits next to prose without breaking the line height. Refer to a short symbol like <code class="inline">tile_0042</code> or a flag like <code class="inline">--draws=200</code>.
+      </p>
+    </div>
+
+    <!-- ════════════ CALLOUTS ════════════ -->
+    <h2 id="callouts">Callouts</h2>
+    <div>
+      <div class="callout note">
+        <div class="title">note</div>
+        <p>The coastline figures on this site are vector. Resize the browser; they stay sharp.</p>
+      </div>
+      <div class="callout success">
+        <div class="title">confirmed</div>
+        <p>Atlas v0.1 reproducibility check passed: 200 draws from a frozen seed match the published tile to the pixel.</p>
+      </div>
+      <div class="callout urgent">
+        <div class="title">attention</div>
+        <p>The Copernicus North Sea data is pending a licence review. Tiles for that region are deferred.</p>
+      </div>
+      <div class="callout warning">
+        <div class="title">caution</div>
+        <p>The probability bundle is not a confidence interval in the statistical sense. Treat it as a visual proxy, not a substitute.</p>
+      </div>
+      <p class="cap">Four semantic colors, same shape. Title is uppercase + dot, body is a single short paragraph.</p>
+    </div>
+
+    <!-- ════════════ FOOTNOTES ════════════ -->
+    <h2 id="footnotes">Footnotes</h2>
+    <div>
+      <p style="color: var(--grey-strong); max-width: 62ch;">
+        Truncated y-axes outlive every effort to retire them<sup class="fn"><a href="#fn1" id="r1">1</a></sup>. The mechanism is that a bad default does not have to win each argument; it has only to never lose decisively<sup class="fn"><a href="#fn2" id="r2">2</a></sup>. Most replacements have to ship in tooling, not in essays<sup class="fn"><a href="#fn3" id="r3">3</a></sup>.
+      </p>
+      <ol class="footnotes">
+        <li id="fn1">Cleveland, <cite>The Elements of Graphing Data</cite>, 1985, ch. 3. <a class="back" href="#r1">↩</a></li>
+        <li id="fn2">A loose paraphrase of Schelling on the persistence of conventions. <a class="back" href="#r2">↩</a></li>
+        <li id="fn3">See the reproducibility-tooling note for an attempt in this direction. <a class="back" href="#r3">↩</a></li>
+      </ol>
+      <p class="cap">Anchored bidirectional footnotes. No JS — plain <code class="inline">href="#fnN"</code> + <code class="inline">href="#rN"</code>. The target shows a faint highlight tint when the reader jumps to it.</p>
+    </div>
+
+    <!-- ════════════ DISCLOSURE ════════════ -->
+    <h2 id="disclosure">Disclosure</h2>
+    <div>
+      <details class="disc">
+        <summary>What is a probabilistic coastline?</summary>
+        <div class="body">A coast rendered as N plausible boundaries, weighted by tide phase and source resolution. The single dark stroke a chartmaker normally draws is replaced by a bundle whose envelope expresses how confident the dataset is in that line.</div>
+      </details>
+      <details class="disc" open>
+        <summary>How are sources weighted?</summary>
+        <div class="body">Inverse to vintage: older surveys carry more weight where they have higher resolution, less where they have been superseded by newer high-resolution data. The weights are stored in a small CSV alongside the tile set.</div>
+      </details>
+      <details class="disc">
+        <summary>Can I cite a single tile?</summary>
+        <div class="body">Yes — every tile carries a DOI and a frozen seed. Re-rendering from the seed always produces the same bundle, so the visual is stable across reads.</div>
+      </details>
+      <p class="cap">Pure HTML <code class="inline">&lt;details&gt;&lt;summary&gt;</code>, no JS. Pre-expanded items use the <code class="inline">open</code> attribute.</p>
+    </div>
+
+    <!-- ════════════ WAYFINDING ════════════ -->
+    <h2 id="wayfinding">Wayfinding</h2>
+    <div>
+      <div class="lbl">breadcrumbs</div>
+      <nav class="bread" aria-label="Breadcrumb">
+        <a href="index.html">stream</a>
+        <span class="sep">/</span>
+        <a href="archive.html">2026</a>
+        <span class="sep">/</span>
+        <a href="#">May</a>
+        <span class="sep">/</span>
+        <span class="here">truncated y-axes</span>
+      </nav>
+
+      <div class="divider" style="margin: 0.9rem 0;"></div>
+
+      <div class="lbl">pagination</div>
+      <nav class="pgnt" aria-label="Pagination">
+        <a class="prev" href="#">← older entries</a>
+        <span class="pages">page 2 of 7</span>
+        <a class="next" href="#">newer entries →</a>
+      </nav>
+
+      <div class="divider" style="margin: 0.9rem 0;"></div>
+
+      <div class="lbl">pagination · boundary state</div>
+      <nav class="pgnt" aria-label="Pagination at first page">
+        <span class="prev disabled">← older entries</span>
+        <span class="pages">page 1 of 7</span>
+        <a class="next" href="#">newer entries →</a>
+      </nav>
+    </div>
+    <nav class="see-also" aria-label="See also">
+      <div class="lbl-row">See also</div>
+      <a href="tokens.html"><span class="nm">Tokens</span><span class="ds">The values every widget reads from.</span></a>
+      <a href="states.html"><span class="nm">States</span><span class="ds">Empty / loading / error for each widget.</span></a>
+      <a href="overlays.html"><span class="nm">Overlays</span><span class="ds">Tooltip, popover, modal, drawer.</span></a>
+      <a href="forms.html"><span class="nm">Forms</span><span class="ds">Form primitive and field types.</span></a>
+    </nav>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>This website was modified on <time class="content_modification_date" datetime="2026-05-23 07:02">2026-05-23 07:02</time> and its size is <data class="content_added content" value="+000003">┴</data><data class="content_added content" value="+000015">┴</data><data class="content_added content" value="+000192">┴</data><data class="content_added content" value="+000080">┴</data><data class="content_added content" value="+000003">┴</data> <data class="content_size" value="00007842">7842 bytes</data>.</p>
+    <p class="meta"><a href="colophon.html">colophon</a> · <a href="imprint.html">imprint</a> · <a href="feed.xml">feed</a></p>
+  </footer>
+
+  <script>
+    // Build the calendar heatmap — 100 cells, pseudo-random levels seeded
+    // so the layout is reproducible. Levels are 0-4.
+    (function () {
+      var grid = document.getElementById('heat-cal');
+      if (!grid) return;
+      var seed = 7;
+      function rng() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+      for (var i = 0; i < 100; i++) {
+        var r = rng();
+        var v = r < 0.45 ? 0 : r < 0.7 ? 1 : r < 0.85 ? 2 : r < 0.95 ? 3 : 4;
+        var c = document.createElement('div');
+        c.className = 'c';
+        if (v > 0) c.setAttribute('data-v', String(v));
+        grid.appendChild(c);
+      }
+    })();
+  </script>
+</body>
+</html>

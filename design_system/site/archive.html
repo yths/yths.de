@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en" data-screen-label="Archive">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yths · archive</title>
+  <link rel="icon" href="favicon.ico">
+  <meta name="description" content="Every entry, grouped by month — the flat-list reading mode of the stream.">
+  <meta property="og:site_name" content="YTHS">
+  <meta property="og:title" content="Archive · YTHS">
+  <meta property="og:description" content="Every entry, grouped by month — the flat-list reading mode of the stream.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yths.de/archive.html">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="application/atom+xml" title="YTHS feed" href="feed.xml">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="default.css">
+  <link rel="stylesheet" href="site.css">
+  <style>
+    /* — Archive —
+       The stream as a flat list: every entry, grouped by month,
+       no chart axis. Useful for finding things by title rather
+       than by date-position. */
+
+    .arch-head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      color: var(--grey-mid); font-size: 0.85em;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--grey-soft);
+    }
+    .arch-head a {
+      color: var(--grey-strong); text-decoration: none;
+      padding: 0.04em 0.4em;
+      border: 1px solid transparent; border-radius: var(--radius-md);
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .arch-head a:hover {
+      color: var(--fg);
+      border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg));
+      background: color-mix(in oklab, var(--highlight) 12%, var(--bg));
+    }
+
+    .month-group { margin-top: 1.4rem; }
+    .month-group:first-child { margin-top: 0.4rem; }
+
+    .month-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.5rem;
+      align-items: baseline;
+      padding-bottom: 0.4rem;
+      margin-bottom: 0.4rem;
+      border-bottom: 1px dashed var(--hairline);
+    }
+    .month-head .name {
+      font-size: 0.9em;
+      letter-spacing: 0.12em;
+      color: var(--fg);
+      text-transform: uppercase;
+    }
+    .month-head .count {
+      font-size: 0.75em;
+      color: var(--grey-mid);
+      font-variant-numeric: tabular-nums;
+    }
+
+    ol.entries {
+      list-style: none; padding: 0;
+      display: flex; flex-direction: column;
+    }
+    ol.entries li {
+      display: grid;
+      grid-template-columns: 4.5rem 0.75rem 1fr auto;
+      column-gap: 0.7rem;
+      padding: 0.3rem 0;
+      align-items: baseline;
+    }
+    ol.entries .when {
+      font-size: 0.8em;
+      color: var(--grey-mid);
+      font-variant-numeric: tabular-nums;
+    }
+    ol.entries .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--bg);
+      box-shadow: 0 0 0 1px var(--grey-strong);
+      justify-self: center;
+      align-self: center;
+    }
+    ol.entries li[data-kind="note"]    .dot { box-shadow: 0 0 0 1px var(--highlight); }
+    ol.entries li[data-kind="project"] .dot { background: var(--success); box-shadow: 0 0 0 1px var(--success); }
+    ol.entries li[data-kind="reading"] .dot { box-shadow: 0 0 0 1px var(--accent-lavender); }
+    ol.entries li[data-kind="thought"] .dot { box-shadow: 0 0 0 1px var(--grey-mid); }
+
+    ol.entries .title {
+      color: var(--fg);
+      text-decoration: none;
+      padding: 0.04em 0.4em; margin-left: -0.4em;
+      border: 1px solid transparent; border-radius: var(--radius-md);
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+    ol.entries .title:hover { border-color: color-mix(in oklab, var(--highlight) 45%, var(--bg)); background: color-mix(in oklab, var(--highlight) 12%, var(--bg)); }
+
+    ol.entries .topics {
+      font-size: 0.7em;
+      color: var(--grey-mid);
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    ol.entries .topics span {
+      color: color-mix(in oklab, var(--c, var(--grey-strong)) 60%, var(--grey-mid));
+    }
+    ol.entries .topics span::before {
+      content: "▍"; margin-right: 0.15rem; color: var(--c, var(--grey-strong));
+    }
+    .t-perception  { --c: var(--accent-pink); }
+    .t-tools       { --c: var(--accent-cyan); }
+    .t-method      { --c: var(--failure); }
+    .t-uncertainty { --c: var(--accent-mustard); }
+    .t-cartography { --c: var(--success); }
+    .t-misc        { --c: var(--grey-strong); }
+
+    /* Show only kind label in italic for thoughts (no title) */
+    ol.entries li[data-kind="thought"] .title em {
+      font-style: italic;
+      color: var(--grey-strong);
+    }
+
+    /* Sticky year separator */
+    .year-sep {
+      margin: 1.8rem 0 0.5rem 0;
+      font-size: 0.7em;
+      letter-spacing: 0.2em;
+      color: var(--grey-mid);
+      text-transform: uppercase;
+      text-align: right;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--grey-soft);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+  <header>
+    <nav class="site" aria-label="Main navigation">
+      <a href="index.html">stream</a>
+      <span class="sep">·</span>
+      <a class="current" href="archive.html">archive</a>
+      <span class="sep">·</span>
+      <a href="about.html">about</a>
+      <span class="sep">·</span>
+      <a href="widgets.html">widgets</a>
+      <span class="sep">·</span>
+      <a href="glyphs.html">glyphs</a>
+      <span class="sep">·</span>
+      <a class="urgent" href="mailto:yannikATyths.de">connect</a>
+    </nav>
+    <a class="hero-link" href="https://nuunamnir.com" rel="noopener">art portfolio</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>YTHS</h1>
+    <div class="content">
+
+    <h2 id="archive">Archive</h2>
+    <div>
+      <div class="arch-head">
+        <span>9 entries · Feb – May 2026</span>
+        <span>← back to <a href="index.html">stream</a></span>
+      </div>
+
+      <div class="year-sep">2026</div>
+
+      <div class="month-group">
+        <div class="month-head"><span class="name">May</span><span class="count">6 entries</span></div>
+        <ol class="entries">
+          <li data-kind="thought">
+            <span class="when">21 May</span>
+            <span class="dot"></span>
+            <a class="title" href="#"><em>A legend is itself a hypothesis about what the reader will look at first.</em></a>
+            <span class="topics"><span class="t-perception">perception</span></span>
+          </li>
+          <li data-kind="note">
+            <span class="when">19 May</span>
+            <span class="dot"></span>
+            <a class="title" href="post.html">On the persistence of truncated y-axes</a>
+            <span class="topics"><span class="t-perception">perception</span><span class="t-tools">tools</span><span class="t-method">method</span></span>
+          </li>
+          <li data-kind="reading">
+            <span class="when">17 May</span>
+            <span class="dot"></span>
+            <a class="title" href="#">Cleveland · The Elements of Graphing Data</a>
+            <span class="topics"><span class="t-perception">perception</span></span>
+          </li>
+          <li data-kind="project">
+            <span class="when">14 May</span>
+            <span class="dot"></span>
+            <a class="title" href="project-atlas.html">Atlas of uncertain coastlines</a>
+            <span class="topics"><span class="t-cartography">cartography</span><span class="t-uncertainty">uncertainty</span></span>
+          </li>
+          <li data-kind="thought">
+            <span class="when">11 May</span>
+            <span class="dot"></span>
+            <a class="title" href="#"><em>Emergence is not aggregation. A sum does not contain its order of operations.</em></a>
+            <span class="topics"><span class="t-uncertainty">uncertainty</span></span>
+          </li>
+          <li data-kind="note">
+            <span class="when">02 May</span>
+            <span class="dot"></span>
+            <a class="title" href="#">Reproducibility tooling for figures</a>
+            <span class="topics"><span class="t-tools">tools</span><span class="t-method">method</span></span>
+          </li>
+        </ol>
+      </div>
+
+      <div class="month-group">
+        <div class="month-head"><span class="name">April</span><span class="count">1 entry</span></div>
+        <ol class="entries">
+          <li data-kind="thought">
+            <span class="when">02 Apr</span>
+            <span class="dot"></span>
+            <a class="title" href="#"><em>The smallest honest unit of a visualization is not the data point — it is the assumption that made it one.</em></a>
+            <span class="topics"><span class="t-method">method</span></span>
+          </li>
+        </ol>
+      </div>
+
+      <div class="month-group">
+        <div class="month-head"><span class="name">March</span><span class="count">1 entry</span></div>
+        <ol class="entries">
+          <li data-kind="project">
+            <span class="when">19 Mar</span>
+            <span class="dot"></span>
+            <a class="title" href="#">Slow-system telemetry, vol. I</a>
+            <span class="topics"><span class="t-tools">tools</span><span class="t-uncertainty">uncertainty</span></span>
+          </li>
+        </ol>
+      </div>
+
+      <div class="month-group">
+        <div class="month-head"><span class="name">February</span><span class="count">1 entry</span></div>
+        <ol class="entries">
+          <li data-kind="reading">
+            <span class="when">28 Feb</span>
+            <span class="dot"></span>
+            <a class="title" href="#">Tufte · Envisioning Information</a>
+            <span class="topics"><span class="t-perception">perception</span></span>
+          </li>
+        </ol>
+      </div>
+    </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>This website was modified on <time class="content_modification_date" datetime="2026-05-23 07:02">2026-05-23 07:02</time>.</p>
+    <p class="meta"><a href="colophon.html">colophon</a> · <a href="imprint.html">imprint</a> · <a href="feed.xml">feed</a></p>
+  </footer>
+</body>
+</html>
